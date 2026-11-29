@@ -47,3 +47,6 @@ workspace/*/regression/report/evidence/
 
 # 回放截图属运行产物（差异证据在报告里文字记录）
 workspace/*/*.png
+
+# 宇宙第一工作台克隆沙盒：会话凭据不入库
+dev-examples/clone-yuzou-workbench/cookies.txt

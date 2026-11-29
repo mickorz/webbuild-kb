@@ -1,0 +1,166 @@
+/* Xiaohongshu creator upgrade — scoped to #xiaohongshu; no global nav / icon changes.
+   Visual language follows the workbench light-green liquid-glass theme:
+   #F1F6F2 canvas, deep-green accent (#21744C / #1B7A58), frosted panels, soft radius. */
+#xiaohongshu.xhs-studio-upgrade{
+  --xsu-ink:var(--text,#24382D);
+  --xsu-muted:var(--ink-3,var(--muted,#7C9488));
+  --xsu-green:var(--green,#1B7A58);
+  --xsu-green-deep:var(--green-deep,#0F5C40);
+  --xsu-line:var(--line,rgba(24,42,34,.10));
+  --xsu-border:rgba(27,122,88,.16);
+  --xsu-glass:rgba(255,255,255,.72);
+  --xsu-glass-strong:rgba(255,255,255,.9);
+}
+/* Desktop: wider form column so the three modes breathe on one row */
+@media(min-width:1001px){
+  #xiaohongshu.xhs-studio-upgrade .skill-shell{
+    grid-template-columns:minmax(400px,460px) minmax(0,1fr)!important;
+    gap:clamp(24px,3vw,48px)!important;
+  }
+}
+#xiaohongshu.xhs-studio-upgrade .skill-form-col{min-width:0}
+#xiaohongshu.xhs-studio-upgrade .skill-form-col>.micro-label,
+#xiaohongshu.xhs-studio-upgrade .skill-form-col>h1,
+#xiaohongshu.xhs-studio-upgrade .skill-form-col>p{display:none}
+#xiaohongshu.xhs-studio-upgrade .tool-heading{margin-bottom:18px}
+
+/* Intro */
+#xiaohongshu.xhs-studio-upgrade .xsu-intro{margin:0 0 20px}
+#xiaohongshu.xhs-studio-upgrade .xsu-intro>span,
+#xiaohongshu.xhs-studio-upgrade .xsu-result-head span{display:block;color:var(--xsu-green);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+#xiaohongshu.xhs-studio-upgrade .xsu-intro strong{display:block;color:var(--xsu-ink);font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.35;letter-spacing:-.03em}
+#xiaohongshu.xhs-studio-upgrade .xsu-intro p,
+#xiaohongshu.xhs-studio-upgrade .xsu-result-head p{font-size:13px;color:var(--xsu-muted);line-height:1.75;margin:8px 0 0}
+
+/* Form mirrors the tie-tu page: white outer card + light-green inner field card */
+#xiaohongshu.xhs-studio-upgrade #xhs-form{
+  display:block!important;padding:22px!important;border:1px solid var(--xsu-line)!important;
+  border-radius:18px!important;background:var(--xsu-glass-strong)!important;
+  box-shadow:0 8px 30px rgba(24,42,34,.05)!important;margin-top:20px!important
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-form-inner{
+  border:1px solid var(--xsu-line);border-radius:13px;background:rgba(27,122,88,.035);
+  padding:16px;margin:14px 0 4px
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-inner-head{margin-bottom:14px}
+#xiaohongshu.xhs-studio-upgrade .xsu-inner-head strong{display:block;font-size:13px;color:var(--xsu-ink)}
+#xiaohongshu.xhs-studio-upgrade .xsu-inner-head small{display:block;font-size:11px;color:var(--xsu-muted);margin-top:4px;line-height:1.5}
+/* hide the old 01/02 section headers; inner card now groups all fields */
+#xiaohongshu.xhs-studio-upgrade .form-section>.head{display:none}
+#xiaohongshu.xhs-studio-upgrade .form-section{margin-bottom:14px}
+#xiaohongshu.xhs-studio-upgrade .xsu-form-note{margin:10px 0 0}
+#xiaohongshu.xhs-studio-upgrade #xhs-generate{
+  margin:16px 0 0!important;width:100%;min-height:48px;border-radius:12px!important;
+  background:var(--xsu-green-deep)!important
+}
+
+/* Mode switcher — three equal columns, never wraps to a lonely second row */
+#xiaohongshu.xhs-studio-upgrade .xsu-mode{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;
+  border-radius:13px;background:rgba(27,122,88,.06);border:1px solid var(--xsu-line);margin-bottom:18px
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode label{
+  min-width:0;text-align:center;border-radius:9px;cursor:pointer;font-weight:550;font-size:12px;
+  padding:11px 4px;color:var(--xsu-muted);margin:0;white-space:nowrap;transition:.18s
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode label:has(input:checked){
+  background:var(--xsu-glass-strong);color:var(--xsu-green-deep);box-shadow:0 1px 10px rgba(27,122,88,.1)
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode input{position:absolute;width:1px;height:1px;opacity:0}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode label:has(input:focus-visible){outline:2px solid var(--xsu-green)}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode-hint{font-size:11px;line-height:1.6;color:var(--xsu-muted);margin:-8px 0 16px;padding:0 2px}
+#xiaohongshu.xhs-studio-upgrade .xsu-mode-hint b{color:var(--xsu-green-deep);font-weight:600}
+
+/* Form options & inputs */
+#xiaohongshu.xhs-studio-upgrade .xsu-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 12px}
+#xiaohongshu.xhs-studio-upgrade .xsu-options label{font-weight:550;font-size:12px;color:var(--xsu-muted);display:grid;gap:9px}
+#xiaohongshu.xhs-studio-upgrade .xsu-options select{
+  width:100%;min-height:43px;border:1px solid var(--xsu-border);border-radius:10px;padding:8px 10px;
+  background:var(--xsu-glass-strong);color:var(--xsu-ink);font:inherit;font-size:13px;transition:.18s
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-form-note{font-size:12px;line-height:1.6;color:var(--xsu-muted);margin:0 0 15px}
+#xiaohongshu.xhs-studio-upgrade .xsu-status{font-size:12px;line-height:1.6;color:var(--xsu-muted);min-height:20px;margin:10px 0}
+#xiaohongshu.xhs-studio-upgrade .xsu-status.is-error{color:#B4453F}
+#xiaohongshu.xhs-studio-upgrade .xsu-restore{margin-top:10px}
+
+/* Result panel — frosted glass */
+#xiaohongshu.xhs-studio-upgrade .xsu-result-head{display:flex;align-items:start;justify-content:space-between;gap:16px;margin:0 0 20px}
+#xiaohongshu.xhs-studio-upgrade .xsu-result-head h2{font-size:clamp(21px,2vw,28px);font-weight:600;letter-spacing:-.03em;color:var(--xsu-ink);margin:0}
+#xiaohongshu.xhs-studio-upgrade .xsu-plan-steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 25px}
+#xiaohongshu.xhs-studio-upgrade .xsu-plan-steps span{font-size:11px;padding:7px 11px;border:1px solid var(--xsu-border);border-radius:99px;color:var(--xsu-green-deep);background:rgba(27,122,88,.04)}
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields label{display:grid;align-content:start;gap:8px;font-size:12px;font-weight:550;color:var(--xsu-muted)}
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields label:nth-child(3){grid-column:1/-1}
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields input,
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields select,
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields textarea,
+#xiaohongshu.xhs-studio-upgrade .xsu-card input,
+#xiaohongshu.xhs-studio-upgrade .xsu-card textarea{
+  width:100%;background:var(--xsu-glass-strong);color:var(--xsu-ink);border:1px solid var(--xsu-border);
+  border-radius:10px;padding:11px 12px;line-height:1.65;font-size:13px;resize:vertical;box-sizing:border-box;transition:.18s
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields input:focus,
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields select:focus,
+#xiaohongshu.xhs-studio-upgrade .xsu-text-fields textarea:focus,
+#xiaohongshu.xhs-studio-upgrade .xsu-card input:focus,
+#xiaohongshu.xhs-studio-upgrade .xsu-card textarea:focus,
+#xiaohongshu.xhs-studio-upgrade .xsu-options select:focus{
+  outline:none;border-color:var(--xsu-green);box-shadow:0 0 0 3px rgba(27,122,88,.1)
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-check{
+  padding:14px 16px;border:1px solid var(--xsu-border);border-radius:12px;margin-bottom:22px;
+  background:rgba(27,122,88,.04)
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-check strong{font-size:12px;color:var(--xsu-green-deep)}
+#xiaohongshu.xhs-studio-upgrade .xsu-check p{font-size:12px;line-height:1.7;color:var(--xsu-muted);margin:5px 0 0}
+
+/* Preview grid */
+#xiaohongshu.xhs-studio-upgrade .xsu-grid-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:20px 0 15px}
+#xiaohongshu.xhs-studio-upgrade .xsu-grid-head h3{font-size:17px;font-weight:600;color:var(--xsu-ink);margin:0 0 5px}
+#xiaohongshu.xhs-studio-upgrade .xsu-grid-head p{font-size:12px;color:var(--xsu-muted);margin:0}
+#xiaohongshu.xhs-studio-upgrade .xsu-actions{display:flex;gap:8px;flex-wrap:wrap}
+#xiaohongshu.xhs-studio-upgrade .xsu-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#xiaohongshu.xhs-studio-upgrade .xsu-card{
+  overflow:hidden;border:1px solid var(--xsu-border);border-radius:15px;background:var(--xsu-glass);min-width:0;
+  box-shadow:0 6px 22px rgba(24,42,34,.05)
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-picture{aspect-ratio:3/4;background:rgba(27,122,88,.05)}
+#xiaohongshu.xhs-studio-upgrade .xsu-picture img{width:100%;height:100%;object-fit:cover;display:block}
+#xiaohongshu.xhs-studio-upgrade .xsu-placeholder{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--xsu-muted)}
+#xiaohongshu.xhs-studio-upgrade .xsu-placeholder span{font-size:42px;font-weight:300;letter-spacing:-.05em;opacity:.3;color:var(--xsu-green)}
+#xiaohongshu.xhs-studio-upgrade .xsu-placeholder small{font-size:11px}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form{padding:14px;display:grid;gap:10px}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form>small{font-size:11px;color:var(--xsu-green-deep);font-weight:600}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form label{display:grid;gap:6px;font-size:11px;color:var(--xsu-muted);font-weight:550}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form details{font-size:11px;color:var(--xsu-muted)}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form details textarea{margin-top:8px}
+#xiaohongshu.xhs-studio-upgrade .xsu-card-form button{font-size:11px;min-height:38px;white-space:normal}
+
+/* Export footer */
+#xiaohongshu.xhs-studio-upgrade .xsu-export{
+  margin-top:20px;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  padding-top:18px;border-top:1px solid var(--xsu-line)
+}
+#xiaohongshu.xhs-studio-upgrade .xsu-export p{font-size:11px;line-height:1.65;color:var(--xsu-muted);margin:0 auto 0 0;max-width:320px}
+#xiaohongshu.xhs-studio-upgrade [hidden]{display:none!important}
+
+@media(max-width:1000px){
+  #xiaohongshu.xhs-studio-upgrade .skill-shell{display:block}
+  #xiaohongshu.xhs-studio-upgrade .skill-output-col{margin-top:30px}
+}
+@media(max-width:600px){
+  #xiaohongshu.xhs-studio-upgrade .xsu-text-fields{grid-template-columns:1fr}
+  #xiaohongshu.xhs-studio-upgrade .xsu-text-fields label{grid-column:1/-1}
+  #xiaohongshu.xhs-studio-upgrade .xsu-cards{grid-template-columns:1fr 1fr;gap:9px}
+  #xiaohongshu.xhs-studio-upgrade .xsu-card-form{padding:10px}
+  #xiaohongshu.xhs-studio-upgrade .xsu-card-form button{font-size:10px}
+  #xiaohongshu.xhs-studio-upgrade .xsu-result-head,
+  #xiaohongshu.xhs-studio-upgrade .xsu-grid-head{align-items:start;flex-direction:column}
+  #xiaohongshu.xhs-studio-upgrade .xsu-options{gap:8px}
+  /* Mode labels stay one row even on 375px; tighten padding instead of wrapping */
+  #xiaohongshu.xhs-studio-upgrade .xsu-mode{gap:3px;padding:4px}
+  #xiaohongshu.xhs-studio-upgrade .xsu-mode label{font-size:11px;padding:10px 2px}
+  /* leave room for the global mobile bottom bar so the last control clears it */
+  #xiaohongshu.xhs-studio-upgrade .skill-output-col,
+  #xiaohongshu.xhs-studio-upgrade .skill-form-col{padding-bottom:76px}
+}

@@ -1,0 +1,23 @@
+/* Shared draft composer: quiet, mobile-first, scoped to its own component. */
+.wnp-panel{margin-top:18px;padding:18px;border:1px solid var(--border,#e1e8e4);border-radius:14px;background:var(--card,#fff);display:grid;gap:12px;min-width:0}
+.wnp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wnp-head strong{font-size:15px;font-weight:650;letter-spacing:-.2px}
+.wnp-muted,.wnp-account{font-size:12px;color:var(--text-muted,#66766e);margin:0;line-height:1.6;overflow-wrap:anywhere}
+.wnp-account{color:var(--text-secondary,#3c5b4d)}
+.wnp-title{display:grid;gap:6px;min-width:0;font-size:12px;color:var(--text-secondary,#4a5c54)}
+.wnp-title select{width:100%;max-width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#d6ded9);border-radius:9px;background:var(--card,#fff);color:var(--text-primary,#173d2b);font-size:13px}
+.wnp-submit{width:100%;min-height:44px;background:#176344;color:#fff;border:0;border-radius:10px;cursor:pointer;font-weight:650;font-size:14px}
+.wnp-submit:not(:disabled):hover{background:#125236}
+.wnp-submit:disabled{opacity:.5;cursor:not-allowed}
+.wnp-feedback{font-size:12px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.wnp-feedback:empty{display:none}
+.wnp-setup-link{border:1px solid #b8d4c4;border-radius:9px;background:transparent;color:#176344;padding:8px 12px;justify-self:start;font-size:13px;cursor:pointer}
+.wnp-bind{display:grid;gap:10px}
+.wnp-bind[hidden]{display:none}
+.wnp-bind input{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #ccd8d1;border-radius:9px;padding:8px 12px;background:var(--card,#fff);color:inherit}
+.wnp-bind button{min-height:40px;border:0;border-radius:9px;background:#176344;color:white;cursor:pointer}
+.wnp-bind small{font-size:12px;color:var(--text-muted,#66766e);line-height:1.6}
+@media(max-width:640px){.wnp-panel{padding:14px;margin-top:14px;border-radius:12px}.wnp-head{align-items:flex-start}.wnp-head .wnp-muted{max-width:170px;text-align:right}.wnp-submit{min-height:48px}}
+
+/* Single-account release: hide redundant target dropdown when auto-bound. */
+.wnp-panel .wnp-title[hidden]{display:none!important}

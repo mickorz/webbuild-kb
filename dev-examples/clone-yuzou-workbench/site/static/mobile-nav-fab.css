@@ -1,0 +1,93 @@
+/* ============================================================
+   手机底栏 · 创作加号居中最突出（2026-11-18）
+   ------------------------------------------------------------
+   独立覆盖层：不改动 home-bundle.css，避免与并行窗口的 studio 改动冲突。
+   必须在 home-bundle.css 之后加载。仅 ≤760px 生效，桌面端零影响。
+
+   DOM 里底栏顺序由 CSS order 决定：
+     首页(home) 0 · 找灵感(hotspots) 1 · 创作(.shell-mobile-more) 2
+     · 起号(ops-tools) 3 · 我的(.shell-mobile-my) 4
+   创作位于 5 个 tab 的正中间（index 2）。
+   ============================================================ */
+@media (max-width: 760px) {
+  /* 0) 放开底栏容器裁切：圆钮上浮后会超出 v3-topbar(overflow:hidden) 顶边，
+     被裁成半截。手机端放开 overflow，让加号圆完整浮出（桌面端不受此 media 影响）。 */
+  body.atelier .v3-topbar { overflow: visible !important; }
+
+  /* 1) 复刻爆图从底栏移除（页内其它入口与路由保留，只是不占底栏位）
+     特异性需 ≥ home-bundle 的 a[data-shell-primary]{display:flex!important}(0,4,2)，
+     故补 [data-shell-primary] 抬到 (0,4,2) + 后置加载取胜。 */
+  body.atelier .v3-topbar .app-tabs a[data-view="viral-remix"][data-shell-primary] {
+    display: none !important;
+  }
+
+  /* 2) order 显式锁定：首页 0 · 找灵感 1 · 创作 2(正中) · 起号 3 · 我的 4 */
+  body.atelier .v3-topbar .app-tabs a[data-view="home"] { order: 0 !important; }
+  body.atelier .v3-topbar .app-tabs a[data-view="hotspots"] { order: 1 !important; }
+  body.atelier .v3-topbar .app-tabs .shell-mobile-more { order: 2 !important; }
+  body.atelier .v3-topbar .app-tabs a[data-view="ops-tools"] { order: 3 !important; }
+  body.atelier .v3-topbar .app-tabs .shell-mobile-my { order: 4 !important; }
+
+  /* 3) 创作按钮 = A 融玻璃：浅绿玻璃圆 + 淡描边 + 绿加号，与底栏同材质 */
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view] {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+    align-self: center !important;
+    height: auto !important;
+    min-height: 0 !important;
+    transform: translateY(-11px) !important;
+  }
+  /* svg 自身即圆钮：浅绿玻璃底 + 淡描边 + 柔和投影，与底栏同材质 */
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view] .tab-icon {
+    box-sizing: border-box !important;
+    display: block !important;
+    flex: 0 0 50px !important;
+    width: 50px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 1.5px solid #cbe3d4 !important;
+    border-radius: 50% !important;
+    background: rgba(233, 244, 237, .96) !important;
+    color: #21744C !important;
+    stroke: #21744C !important;
+    stroke-width: 2 !important;
+    box-shadow: 0 5px 12px rgba(33, 116, 76, .16) !important;
+    filter: none !important;
+    transform: none !important;
+    transition: background .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+  }
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view] span {
+    margin-top: 3px !important;
+    color: #1f5137 !important;
+    font-weight: 500 !important;
+  }
+  /* active：不铺玻璃药丸，只让玻璃圆钮加深一档 */
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view].active {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view].active::before {
+    display: none !important;
+  }
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view].active .tab-icon {
+    background: rgba(219, 237, 224, .98) !important;
+    border-color: #a9cdb5 !important;
+    box-shadow: 0 5px 13px rgba(33, 116, 76, .20) !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view].active > .tab-icon {
+    color: #155a3c !important;
+    stroke: #155a3c !important;
+  }
+  body.atelier .v3-topbar .app-tabs button.shell-mobile-more[data-view].active span {
+    color: #155a3c !important;
+  }
+}

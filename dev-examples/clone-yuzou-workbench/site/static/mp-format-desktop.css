@@ -1,0 +1,414 @@
+/* mp-format 桌面增强层 · v11「一体」（≥1081px）
+   原则：突出重点、简约高效。一条操作底栏、一个大输入区、一个主 CTA。
+   纯样式覆盖，不改任何 DOM / data-mpf-* 钩子 / JS 逻辑。 */
+@media (min-width: 1081px) {
+
+  /* ── 环境：浅绿光池 ── */
+  #mp-format:not([hidden]) {
+    padding: 16px 30px 26px !important;
+    background: #EAF3EC;
+    background-image:
+      radial-gradient(700px 520px at 10% -14%, rgba(190,230,205,.66), transparent 70%),
+      radial-gradient(600px 540px at 98% 106%, rgba(163,213,185,.55), transparent 70%);
+    background-attachment: fixed;
+  }
+  /* 移动端组件在桌面绝不显示（防双操作栏） */
+  body.atelier #mp-format .mpf-mobile-header,
+  body.atelier #mp-format .mpf-mobile-dock,
+  body.atelier #mp-format .mpf-mobile-sheet,
+  body.atelier #mp-format .mpf-mobile-preview-head { display: none !important; }
+
+  /* ── 顶栏：胶囊玻璃带，唯一的复制 CTA 在右 ── */
+  body.atelier #mp-format .mpf-top {
+    background: linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.3));
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.74);
+    border-radius: 99px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 32px -20px rgba(30,90,60,.3);
+    padding: 9px 10px 9px 20px;
+    max-width: 1520px; margin: 0 auto 26px;
+  }
+  body.atelier #mp-format .mf-steps { display: none !important; }
+  body.atelier #mp-format .mpf-back { font-size: 12px; color: #71897B; }
+  body.atelier #mp-format .mpf-doc,
+  body.atelier #mp-format .mpf-badge { display: none !important; }
+  body.atelier #mp-format .mpf-seg {
+    background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.7);
+    border-radius: 99px; padding: 3px;
+  }
+  body.atelier #mp-format .mpf-seg [data-mpf-viewBtn] { border-radius: 99px; }
+  body.atelier #mp-format .mpf-seg [data-mpf-viewBtn].on {
+    background: linear-gradient(145deg,#2E9262,#21744C); color:#fff; box-shadow:none;
+  }
+  body.atelier #mp-format [data-mpf-drawerBtn].mpf-tool {
+    border-radius: 99px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.5);
+  }
+  body.atelier #mp-format [data-mpf-copy].mpf-primary {
+    background: linear-gradient(145deg,#36A06F,#1F7350 60%,#185C3F);
+    border-radius: 99px; height: 38px; padding: 0 24px; font-size: 12.5px; font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 20px -9px rgba(37,128,90,.72);
+    transition: transform .16s, filter .16s;
+  }
+  body.atelier #mp-format [data-mpf-copy].mpf-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  body.atelier #mp-format [data-mpf-copy].mpf-primary:active { transform: scale(.97); }
+
+  /* hero/meta 退场 */
+  body.atelier #mp-format .mpf-legacy { display: none; }
+
+  /* ── 主区：左输入 380 · 右纸，动线从左到右 ── */
+  body.atelier #mp-format .mpf-workspace {
+    display: grid; grid-template-columns: 380px minmax(0,1fr);
+    gap: 44px; align-items: start; max-width: 1440px; margin: 0 auto;
+    width: auto; padding: 0 0 130px !important;
+  }
+  body.atelier #mp-format .mpf-editor-panel {
+    position: sticky; top: 16px;
+    display: flex; flex-direction: column; gap: 0;
+    background: linear-gradient(150deg,rgba(255,255,255,.52),rgba(255,255,255,.26) 55%,rgba(255,255,255,.44));
+    -webkit-backdrop-filter: blur(34px) saturate(150%);
+    backdrop-filter: blur(34px) saturate(150%);
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.94), 0 22px 50px -28px rgba(30,90,60,.26);
+    padding: 22px 20px 18px;
+  }
+  body.atelier #mp-format .mf-src-hd { margin-bottom: 12px; }
+  body.atelier #mp-format .mf-src-hd .no,
+  body.atelier #mp-format .mf-src-hd .mpf-mobile-title { display: none !important; }
+  body.atelier #mp-format .mf-src-hd b { font-size: 12px; letter-spacing: .04em; font-weight: 600; }
+  body.atelier #mp-format .mf-src-hd .mf-cnt { font-size: 10.5px; color: #A6B9AC; }
+  /* 编辑器：无边框透明，融入玻璃板 */
+  body.atelier #mp-format .mpf-ed-head { display: none !important; }
+  body.atelier #mp-format .mpf-editor { border: 0; border-radius: 0; padding: 0; }
+  body.atelier #mp-format .mpf-editor [data-mpf-input] {
+    border: 0; border-bottom: 1px solid rgba(37,128,90,.18); border-radius: 0;
+    background: transparent; padding: 6px 2px 14px;
+    font-size: 13px; line-height: 1.95; min-height: 250px; resize: vertical;
+  }
+  body.atelier #mp-format .mpf-editor [data-mpf-input]:focus { border-bottom-color: rgba(37,128,90,.5); box-shadow: none; }
+  body.atelier #mp-format .mpf-ed-foot { display: flex; align-items: center; gap: 14px; font-size: 10.5px; margin-top: 10px; }
+  body.atelier #mp-format .mpf-ed-foot [data-mpf-source] { font-size: 10px; color: #A6B9AC; }
+  body.atelier #mp-format [data-mpf-mobilePaste] { display: none; }
+  body.atelier #mp-format .mpf-ed-foot .mpf-link {
+    border: 0; background: transparent; color: #25805A; font-weight: 600; font-size: 11px; padding: 0;
+  }
+  /* 自定义主题 */
+  body.atelier #mp-format .mpf-style-brief { padding: 18px 0 0; border-top: 1px solid rgba(37,128,90,.12); margin-top: 16px; }
+  body.atelier #mp-format .mpf-style-brief label { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #3E5A4A; }
+  body.atelier #mp-format .mpf-style-brief small { font-size: 10px; color: #A6B9AC; }
+  body.atelier #mp-format .mpf-style-row { gap: 10px; }
+  body.atelier #mp-format .mpf-style-row [data-mpf-styleInput] {
+    border: 0; border-bottom: 1px solid rgba(37,128,90,.18); border-radius: 0;
+    background: transparent; height: 36px; padding: 6px 2px; font-size: 12.5px;
+  }
+  body.atelier #mp-format .mpf-style-row [data-mpf-styleInput]:focus { border-bottom-color: rgba(37,128,90,.5); box-shadow: none; }
+  body.atelier #mp-format .mpf-mini-btn {
+    border: 0; background: transparent; color: #25805A; font-weight: 600;
+    border-radius: 0; height: 36px; font-size: 11.5px;
+  }
+  /* 门禁退场（明细在参数抽屉） */
+  body.atelier #mp-format .mf-gates { display: none !important; }
+
+  /* ── 预览：纸 ── */
+  body.atelier #mp-format .mpf-canvas {
+    background: linear-gradient(145deg,rgba(169,216,190,.22),rgba(255,255,255,.05) 45%,rgba(169,216,190,.15));
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.5); border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 20px 50px -28px rgba(30,90,60,.22);
+    padding: 14px; display: flex; flex-direction: column;
+  }
+  body.atelier #mp-format .mpf-paper {
+    border-radius: 6px; background: #FFFEFA;
+    border: 1px solid rgba(255,255,255,.92);
+    box-shadow: 0 26px 60px -30px rgba(28,78,52,.32), 0 4px 14px -8px rgba(28,78,52,.12), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  /* 纸上方的版式标签行与画布内重复元素退场 */
+  body.atelier #mp-format .mpf-stage-head.mf-plate,
+  body.atelier #mp-format .mpf-paper-foot,
+  body.atelier #mp-format .mpf-side-note { display: none !important; }
+
+  /* ── 底部操作条：版式选择 + 开始排版，唯一入口 ── */
+  body.atelier #mp-format footer.mpf-strip,
+  body.atelier #mp-format .mpf-strip {
+    position: fixed !important; bottom: 14px !important;
+    top: auto !important; right: auto !important;
+    left: 50% !important; transform: translateX(-50%) !important;
+    height: auto; padding: 13px 24px; gap: 22px;
+    max-width: 1080px;
+    width: calc(100% - 60px);
+    margin: 0 !important;
+    z-index: 30;
+    border-radius: 24px;
+    background: linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.42));
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.76);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 44px -22px rgba(30,90,60,.35);
+  }
+  body.atelier #mp-format .mf-strip-lab { width: auto; }
+  body.atelier #mp-format .mf-strip-lab .no { display: none; }
+  body.atelier #mp-format .mf-strip-lab b {
+    display: block; font-size: 12px; letter-spacing: .04em; white-space: nowrap;
+  }
+  body.atelier #mp-format .mf-strip-lab span { display: none; }
+  body.atelier #mp-format .mpf-strip .mpf-style { border: 0; padding: 0; flex: 1; min-width: 0; }
+  body.atelier #mp-format .mpf-strip .mpf-style-hd { display: none; }
+  body.atelier #mp-format .mpf-strip .mpf-themes {
+    display: flex; gap: 26px; align-items: flex-start; flex-wrap: nowrap;
+    justify-content: center;
+  }
+  /* 色液滴：26px 大圆 + 11px 名字 */
+  body.atelier #mp-format .mpf-strip .mpf-theme {
+    min-height: 0; height: auto; padding: 0; gap: 7px; border: 0; background: transparent;
+    border-radius: 0; display: flex; flex-direction: column; align-items: center;
+    box-shadow: none; transition: transform .18s;
+  }
+  body.atelier #mp-format .mpf-strip .mpf-theme:hover { transform: translateY(2px); background: transparent; }
+  body.atelier #mp-format .mpf-strip .mpf-theme .mpf-theme-n,
+  body.atelier #mp-format .mpf-strip .mpf-theme small { display: none; }
+  body.atelier #mp-format .mpf-strip .mpf-theme .mpf-ck { display: none; }
+  body.atelier #mp-format .mpf-strip .mpf-theme .mpf-mini {
+    width: 26px; height: 26px; min-height: 0; border-radius: 50%;
+    background: var(--c); border: 1px solid rgba(255,255,255,.75);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.65), 0 3px 8px rgba(30,60,45,.16);
+    transition: box-shadow .2s, transform .2s;
+  }
+  body.atelier #mp-format .mpf-strip .mpf-theme .mpf-mini::before,
+  body.atelier #mp-format .mpf-strip .mpf-theme .mpf-mini::after { display: none; }
+  body.atelier #mp-format .mpf-strip .mpf-theme:hover .mpf-mini { transform: scale(1.12); }
+  body.atelier #mp-format .mpf-strip .mpf-theme.on .mpf-mini {
+    transform: scale(1.12);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.7), 0 0 0 3px rgba(255,255,255,.9), 0 0 0 5px rgba(37,128,90,.32), 0 5px 14px rgba(37,128,90,.24);
+  }
+  body.atelier #mp-format .mpf-strip .mpf-theme b { font-size: 11px; font-weight: 500; color: #71897B; white-space: nowrap; }
+  body.atelier #mp-format .mpf-strip .mpf-theme.on b { color: #1F6E4B; font-weight: 650; }
+  /* 开始排版：状态按钮，主色果冻 */
+  body.atelier #mp-format .mpf-strip .mpf-primary.mpf-start {
+    height: 42px; padding: 0 28px; flex: none; white-space: nowrap;
+    background: linear-gradient(145deg,#36A06F,#1F7350 60%,#185C3F);
+    border: 0; border-radius: 14px; font-size: 13px; font-weight: 600; letter-spacing: .02em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 20px -9px rgba(37,128,90,.72);
+    transition: transform .16s, filter .16s;
+  }
+  body.atelier #mp-format .mpf-strip .mpf-primary.mpf-start:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+  body.atelier #mp-format .mpf-strip .mpf-primary.mpf-start:disabled {
+    background: linear-gradient(145deg,rgba(169,216,190,.36),rgba(169,216,190,.2));
+    color: #1F6E4B; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+    border: 1px solid rgba(37,128,90,.28); opacity: 1;
+  }
+  body.atelier #mp-format .mpf-strip .mpf-cost-note,
+  body.atelier #mp-format .mf-strip-end { display: none; }
+  /* 进度条浮在底栏上方 */
+  body.atelier #mp-format .mpf-strip .mpf-progress {
+    position: absolute; left: 24px; right: 24px; bottom: 5px;
+  }
+
+  /* ── 参数抽屉 ── */
+  body.atelier #mp-format .mpf-drawer {
+    background: rgba(248,252,248,.92);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
+    border-left: 1px solid rgba(255,255,255,.74);
+    box-shadow: -20px 0 60px -30px rgba(30,90,60,.3);
+    border-radius: 20px 0 0 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.atelier #mp-format .mpf-strip .mpf-theme,
+    body.atelier #mp-format [data-mpf-copy].mpf-primary,
+    body.atelier #mp-format .mpf-strip .mpf-primary.mpf-start { transition: none !important; }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     V2 · 桌面三卡布局（≥1081px）。左侧 01原文→02自定义→03预设，
+     右侧 04 阅读预览；顶栏唯一主按钮；浅绿玻璃沿用工作台 token。
+     手机端(≤760px)与平板(761–1080px)不加载本块，保持现有布局。
+     ═══════════════════════════════════════════════════════════ */
+  :root {
+    --v2-bg:#f6f8f5; --v2-card:#fff; --v2-ink:#1d2f25; --v2-ink2:#465f50;
+    --v2-mut:#6d8474; --v2-green:#14684A; --v2-green2:#2E9262; --v2-soft:#edf5ef;
+    --v2-line:rgba(20,104,74,.13); --v2-shadow:0 2px 14px rgba(31,65,45,.035);
+  }
+  body.atelier #mp-format:not([hidden]) {
+    background:#f4f8f4;
+    background-image:radial-gradient(760px 520px at 6% -12%,rgba(196,231,208,.55),transparent 68%),
+      radial-gradient(620px 520px at 100% 110%,rgba(176,220,194,.42),transparent 70%);
+    padding:22px 34px 40px !important;
+  }
+  /* 旧布局组件全部退场：底部 strip、旧顶栏复制键、旧步骤/seg、沉浸相关 */
+  body.atelier #mp-format .mpf-strip,
+  body.atelier #mp-format .mpf-legacy,
+  body.atelier #mp-format .mpf-top .mpf-seg,
+  body.atelier #mp-format .mpf-top [data-mpf-copy],
+  body.atelier #mp-format .mpf-ed-foot .mpf-aistate { display:none !important; }
+  /* V2 节点显示 */
+  body.atelier #mp-format .mpf-v2only { display:revert !important; }
+
+  /* ── 顶栏 ── */
+  body.atelier #mp-format .mpf-top {
+    background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.85);
+    border-radius:16px; padding:10px 14px 10px 22px; max-width:1520px; margin:0 auto 22px;
+    box-shadow:0 8px 26px -20px rgba(30,90,60,.28);
+  }
+  body.atelier #mp-format .mpf-back { font-size:12.5px; color:var(--v2-mut); }
+  body.atelier #mp-format .mpf-doc { display:inline !important; font-size:12px; color:var(--v2-ink2); font-weight:600; }
+  body.atelier #mp-format .mpf-top .mpf-tool[data-mpf-drawerBtn] {
+    border:1px solid var(--v2-line); background:#fff; color:var(--v2-ink2);
+    border-radius:10px; min-height:38px; padding:0 14px; font-size:12.5px;
+  }
+  body.atelier #mp-format .mpf-top .mpf-tool[data-mpf-v2Req] {
+    border:1px solid var(--v2-line); background:#fff; color:var(--v2-green);
+    border-radius:10px; min-height:38px; padding:0 14px; font-size:12.5px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  body.atelier #mp-format .mpf-top .mpf-tool[data-mpf-v2Req] svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.7; }
+  body.atelier #mp-format .mpf-primary.mpf-v2-main {
+    height:42px; padding:0 22px; border:0; border-radius:11px; font-size:13px; font-weight:650;
+    background:linear-gradient(145deg,#2E9262,#14684A); color:#fff;
+    box-shadow:0 8px 18px -10px rgba(20,104,74,.65); display:inline-flex; align-items:center; gap:9px;
+  }
+  body.atelier #mp-format .mpf-primary.mpf-v2-main svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; }
+  body.atelier #mp-format .mpf-primary.mpf-v2-main:disabled { background:#cfe0d4; color:#6b8b78; box-shadow:none; }
+  body.atelier #mp-format.v2-copy-mode .mpf-primary.mpf-v2-main { background:linear-gradient(145deg,#2E9262,#0F5138); }
+
+  /* ── 工作区两栏：左 420px / 右自适应 ── */
+  body.atelier #mp-format .mpf-workspace {
+    display:grid; grid-template-columns:minmax(390px,430px) minmax(0,1fr);
+    gap:22px; align-items:start; max-width:1520px; margin:0 auto; padding:0 !important;
+  }
+  body.atelier #mp-format .mpf-editor-panel {
+    position:static; display:flex; flex-direction:column; gap:16px;
+    background:none; border:0; box-shadow:none; backdrop-filter:none; padding:0;
+  }
+  /* 01 原文卡 */
+  body.atelier #mp-format .mpf-v2-src {
+    display:block; background:var(--v2-card); border:1px solid var(--v2-line);
+    border-radius:16px; box-shadow:var(--v2-shadow); padding:18px 20px 14px;
+  }
+  body.atelier #mp-format .mf-src-hd { display:flex; align-items:center; gap:9px; margin:0 0 14px; }
+  body.atelier #mp-format .mf-src-hd .no {
+    display:inline !important; font:700 13px/1 ui-monospace,Menlo,Consolas,monospace; color:var(--v2-green);
+  }
+  body.atelier #mp-format .mf-src-hd b { font-size:15px; font-weight:750; color:var(--v2-ink); }
+  body.atelier #mp-format .mf-src-hd .mpf-cnt { font-size:11.5px; color:var(--v2-mut); margin-left:6px !important; }
+  body.atelier #mp-format .mpf-v2-headacts { margin-left:auto; display:inline-flex !important; gap:12px; white-space:nowrap; }
+  body.atelier #mp-format .mpf-v2-headacts button {
+    border:0; background:none; color:var(--v2-green); font-size:12px; font-weight:650; padding:0; cursor:pointer;
+  }
+  body.atelier #mp-format .mpf-ed-head { display:none !important; }
+  body.atelier #mp-format .mpf-editor { border:1px solid #dceadf; border-radius:12px; background:#fcfefc; padding:0; overflow:hidden; }
+  body.atelier #mp-format .mpf-editor [data-mpf-input] {
+    border:0; border-radius:12px; background:transparent; padding:13px 14px;
+    font-size:13px; line-height:1.8; min-height:186px; resize:vertical; color:var(--v2-ink);
+  }
+  body.atelier #mp-format .mpf-editor [data-mpf-input]:focus { box-shadow:inset 0 0 0 2px rgba(20,104,74,.28); }
+  body.atelier #mp-format .mpf-ed-foot { display:flex !important; align-items:center; gap:12px; margin-top:10px; }
+  body.atelier #mp-format .mpf-ed-foot [data-mpf-source] { font-size:11px; color:var(--v2-mut); }
+  body.atelier #mp-format .mpf-ed-foot .mpf-link { color:var(--v2-green); font-size:11.5px; font-weight:600; }
+  body.atelier #mp-format .mpf-style-brief { display:none !important; }
+  body.atelier #mp-format .mf-gates { display:none !important; }
+  body.atelier #mp-format .mpf-mobile-style { display:none !important; }
+
+  /* 02 自定义输入卡 */
+  body.atelier #mp-format .mpf-v2-custom {
+    display:block !important; background:linear-gradient(138deg,#f8fcf8,#fff 62%);
+    border:1px solid rgba(20,104,74,.22); border-radius:16px; box-shadow:var(--v2-shadow);
+    padding:18px 20px 14px; transition:border-color .18s, box-shadow .18s;
+  }
+  body.atelier #mp-format .mpf-v2-custom.active { border-color:var(--v2-green); box-shadow:0 0 0 1px rgba(20,104,74,.16); }
+  body.atelier #mp-format .mpf-v2-pane-hd { display:flex; align-items:center; gap:8px; }
+  body.atelier #mp-format .mpf-v2-pane-hd h2 { margin:0; font-size:15px; font-weight:750; color:var(--v2-ink); }
+  body.atelier #mp-format .mpf-v2-spark { color:var(--v2-green2); font-size:17px; }
+  body.atelier #mp-format .mpf-v2-badge {
+    margin-left:auto; font-size:11.5px; font-weight:700; color:var(--v2-green);
+    background:var(--v2-soft); border-radius:999px; padding:4px 10px;
+  }
+  body.atelier #mp-format .mpf-v2-pane-desc { margin:9px 0 13px; font-size:12px; color:var(--v2-mut); line-height:1.6; }
+  body.atelier #mp-format .mpf-v2-label { display:block; font-size:12px; font-weight:650; color:#3E5A4A; margin:0 0 8px; }
+  body.atelier #mp-format .mpf-v2-textarea {
+    display:block; width:100%; min-height:104px; max-height:260px; resize:vertical;
+    padding:12px 13px; border:1px solid #cbded0; border-radius:11px; background:#fff;
+    color:var(--v2-ink); font-size:13px; line-height:1.75; outline:none;
+  }
+  body.atelier #mp-format .mpf-v2-textarea::placeholder { color:#93a79a; }
+  body.atelier #mp-format .mpf-v2-textarea:focus { border-color:var(--v2-green2); box-shadow:0 0 0 3px rgba(20,104,74,.1); }
+  body.atelier #mp-format .mpf-v2-counter { text-align:right; font-size:11px; color:#849589; margin:6px 2px 0; }
+  body.atelier #mp-format .mpf-v2-prompts { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:10px 0 4px; }
+  body.atelier #mp-format .mpf-v2-prompts > span { font-size:11.5px; color:#758879; }
+  body.atelier #mp-format .mpf-v2-prompts button {
+    height:29px; border:1px solid #dce9de; border-radius:999px; background:#fff;
+    color:#4c6b58; font-size:11.5px; padding:0 11px; cursor:pointer;
+  }
+  body.atelier #mp-format .mpf-v2-prompts button:hover,
+  body.atelier #mp-format .mpf-v2-prompts button.on { border-color:var(--v2-green2); background:#eff7f1; color:var(--v2-green); }
+  body.atelier #mp-format .mpf-v2-pane-foot {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    border-top:1px solid #eef3ed; margin-top:8px; padding-top:11px; font-size:11.5px; color:#7f9487;
+  }
+  body.atelier #mp-format .mpf-v2-pane-foot b { color:#56725e; }
+  body.atelier #mp-format .mpf-v2-clear { border:0; background:none; color:var(--v2-green); font-size:11.5px; font-weight:650; cursor:pointer; padding:4px; }
+
+  /* 03 预设卡 */
+  body.atelier #mp-format .mpf-v2-preset {
+    display:block !important; background:var(--v2-card); border:1px solid var(--v2-line);
+    border-radius:16px; box-shadow:var(--v2-shadow); padding:18px 20px 15px;
+  }
+  body.atelier #mp-format .mpf-v2-themes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  body.atelier #mp-format .mpf-v2-themes .mpf-theme {
+    min-height:96px; border:1px solid #e3ede5; border-radius:12px; background:#fcfefc;
+    padding:9px 6px 8px; gap:6px; cursor:pointer;
+  }
+  body.atelier #mp-format .mpf-v2-themes .mpf-theme:hover { border-color:#9dc5ab; background:#fff; }
+  body.atelier #mp-format .mpf-v2-themes .mpf-theme.on { border-color:var(--v2-green); background:#f2faf4; box-shadow:0 0 0 1px rgba(20,104,74,.15); }
+  body.atelier #mp-format .mpf-v2-themes .mpf-mini { height:40px; }
+  body.atelier #mp-format .mpf-v2-themes .mpf-theme b { font-size:12px; }
+  body.atelier #mp-format .mpf-v2-themes .mpf-theme small { font-size:10.5px; }
+  body.atelier #mp-format .mpf-v2-chosen { display:flex; align-items:center; gap:6px; margin-top:13px; font-size:12px; color:var(--v2-ink2); }
+  body.atelier #mp-format .mpf-v2-chosen .dot { width:6px; height:6px; border-radius:50%; background:var(--v2-green2); }
+  body.atelier #mp-format .mpf-v2-chosen b { color:var(--v2-green); }
+
+  /* 04 阅读预览 */
+  body.atelier #mp-format .mpf-canvas {
+    background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8); border-radius:16px;
+    box-shadow:0 12px 34px -26px rgba(30,90,60,.3); padding:18px 20px 14px;
+  }
+  body.atelier #mp-format .mpf-v2-preview-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:12px; }
+  body.atelier #mp-format .mpf-v2-preview-head h2 { margin:0; font-size:15px; font-weight:750; color:var(--v2-ink); }
+  body.atelier #mp-format .mpf-v2-status { display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11.5px; color:var(--v2-mut); }
+  body.atelier #mp-format .mpf-v2-status i { width:6px; height:6px; border-radius:50%; background:#c3d2c8; }
+  body.atelier #mp-format .mpf-v2-status.ready i { background:#5aa37c; }
+  body.atelier #mp-format .mpf-v2-status.done i { background:var(--v2-green); }
+  body.atelier #mp-format .mpf-v2-switch {
+    display:inline-flex; gap:3px; background:#eef4ef; border-radius:10px; padding:3px;
+  }
+  body.atelier #mp-format .mpf-v2-switch button {
+    border:0; background:transparent; color:var(--v2-mut); font-size:12px; font-weight:600;
+    min-height:31px; padding:0 15px; border-radius:8px; cursor:pointer;
+  }
+  body.atelier #mp-format .mpf-v2-switch button.on { background:#fff; color:var(--v2-green); box-shadow:0 1px 4px rgba(30,80,50,.1); }
+  body.atelier #mp-format .mpf-v2-demonote {
+    font-size:11.5px; color:var(--v2-mut); background:#fbfcf9; border-bottom:1px solid #edf0eb;
+    padding:8px 12px; margin:0 0 12px;
+  }
+  body.atelier #mp-format .mpf-v2-progress-slot .mpf-progress { position:static; margin:0 0 12px; }
+  body.atelier #mp-format .mpf-paper {
+    background:#FFFEFA; border-radius:6px; border:1px solid rgba(255,255,255,.92);
+    box-shadow:0 20px 46px -30px rgba(28,78,52,.3), inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  body.atelier #mp-format .mpf-endbar { display:none !important; }
+  body.atelier #mp-format .mpf-v2-preview-foot {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin-top:14px; padding-top:13px; border-top:1px solid var(--v2-line);
+  }
+  body.atelier #mp-format .mpf-v2-verify { display:flex; align-items:center; gap:9px; font-size:12px; color:var(--v2-ink2); }
+  body.atelier #mp-format .mpf-v2-verify svg { width:17px; height:17px; stroke:var(--v2-green2); fill:none; stroke-width:2; }
+  body.atelier #mp-format .mpf-v2-verify small { display:block; color:var(--v2-mut); font-size:11px; margin-top:2px; }
+  body.atelier #mp-format .mpf-v2-outline {
+    border:1px solid var(--v2-line); background:#fff; color:var(--v2-green);
+    border-radius:9px; min-height:34px; padding:0 13px; font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  body.atelier #mp-format .mpf-v2-outline svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; }
+}

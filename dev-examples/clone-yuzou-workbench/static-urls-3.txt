@@ -1,0 +1,10 @@
+/static/admin.css
+/static/design-parity.css
+/static/fonts.css
+/static/glass-theme.css
+/static/morning-studio.css
+/static/style.css
+/static/taste-chatgpt.css
+/static/theme-apple.css
+/static/tokens.css
+/static/type-system.css
