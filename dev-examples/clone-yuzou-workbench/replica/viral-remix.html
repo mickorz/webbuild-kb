@@ -1,0 +1,1893 @@
+<html lang="zh-CN" data-video-board-enabled="1"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>宇宙第一工作台｜公众号 AI 写作、贴图号与创作者 Skill 工作台</title>
+    
+    <style>html{scrollbar-gutter:stable}</style>
+    <style>
+      /* The mobile footer is rebuilt by shell.js. Keep the pre-rebuild tab set
+         out of the first paint so icons do not flash or shift. */
+      @media (max-width: 760px) {
+        .v3-topbar .app-tabs:not([data-shell-ready]) { visibility: hidden; }
+      }
+      .community-trigger:not([data-community-ready="true"]) { visibility: hidden; }
+      @media (max-width: 760px) {
+        .community-trigger { display: none !important; }
+      }
+    </style>
+    
+    <style>html:not([data-video-board-enabled="1"]) a[href="/video-board"]{display:none!important}</style>
+    <style>
+      /* A direct resource URL must never paint the homepage while app.js loads. */
+      html[data-initial-view]:not([data-initial-view="home"]) #home { display:none !important; }
+    </style>
+    <link rel="stylesheet" href="/static/home-bundle.css?v=20261128-owner-only-hidden-fix">
+    <link rel="stylesheet" href="/static/mp-format-mobile.css?v=20261118-mpf-v2">
+    <link rel="stylesheet" href="/static/mp-format-desktop.css?v=20261118-mpf-v2">
+    <link rel="stylesheet" href="/static/viral-remix-mobile.css?v=20261117-remix-mobile-9">
+      <link rel="stylesheet" href="/static/tie-tu-mobile.css?v=20261117-ttm-3">
+    <link rel="stylesheet" href="/static/one-click-image.css?v=20261118-download-fix-1">
+    <link rel="stylesheet" href="/static/wechat-newspic.css?v=20261122-single-account-1">    <link rel="stylesheet" href="/static/mobile-nav-fab.css?v=20261118-fab-3">
+    <link rel="stylesheet" href="/static/video-board.css?v=20261121-p0">
+    <style>
+      body.atelier #home.home-v2 .he-intro h1 {
+        font-family: "UW Serif SC", "Songti SC", "Noto Serif SC", SimSun, serif !important;
+        font-size: clamp(62px, 7vw, 150px) !important;
+        line-height: 1.06 !important;
+        font-weight: 500 !important;
+        letter-spacing: -.055em !important;
+        white-space: nowrap;
+        margin: 36px 0 24px !important;
+      }
+      @supports (container-type: inline-size) {
+        @media (min-width: 801px) {
+          body.atelier #home.home-v2 .he-intro h1 { font-size: clamp(62px, 19cqw, 150px) !important; }
+        }
+      }
+      @media (max-width: 800px) {
+        /* hero 压缩：首屏优先露功能卡；与 home-bundle.css 的 hero-compact 段保持一致 */
+        body.atelier #home.home-v2 .he-intro h1 {
+          font-size: 26px !important; line-height: 1.25 !important;
+          letter-spacing: -.03em !important; margin: 8px 0 8px !important;
+          white-space: normal !important;
+        }
+        body.atelier #home.home-v2 .he-intro h1 br { display: none !important; }
+      }
+    </style>
+    <link rel="stylesheet" href="/static/fonts-sans.css?v=20261118-dedup-1">
+    <link rel="stylesheet" href="/static/fonts-serif.css?v=20261118-dedup-1" media="all" onload="this.media='all'">
+    <!-- 苹果浅色翻新层：覆盖暗色 token + 润色 + 未来组件系统（必须位于旧表之后） -->
+  <style id="market-shell-fixes">
+  /* AI 超市在 shell 内的局部修正：分类数字右对齐、首页留白 */
+  #market .market-rail a{display:flex;align-items:baseline;gap:8px}
+  #market .market-rail a .n{margin-left:auto}
+  #market .market-hero{padding-top:10px}
+  #market .market-foot{border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:8px}
+  /* 管理员操作只在悬停/聚焦时出现，避免每行都挂着按钮 */
+  @media (hover:hover){
+    #market .market-row .admin-actions{opacity:0;transition:opacity .16s ease}
+    #market .market-row:hover .admin-actions,
+    #market .market-row:focus-within .admin-actions{opacity:1}
+  }</style>
+
+<meta name="description" content="宇宙第一工作台：面向中文内容创作者的 AI 工作台，提供公众号 AI 写作、贴图号策划与配图、小红书内容创作、账号诊断、爆文复核和创作者 Skill。">
+<link rel="canonical" href="https://yuzoudiyigongzuotai.cn/">
+<link rel="icon" type="image/svg+xml" href="/static/galaxy-logo.svg?v=20261025-galaxy-1">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v=20261025-galaxy-1">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261025-galaxy-1">
+
+<link rel="stylesheet" href="/static/xhs-upgrade.css?v=20261122-xhs-v4-tietu">
+<link rel="stylesheet" href="/static/community.css?v=20261110-agent-wechat-1"></head>
+  <body class="atelier">
+    
+    
+    <div class="app-shell workbench-active">
+
+      <!-- ============================================================
+           V3 顶 nav (取代旧 sidebar + command-bar)
+           ============================================================ -->
+      <header class="v3-topbar"><button type="button" class="workspace-menu-toggle" aria-controls="workspace-navigation" aria-expanded="false">菜单</button>
+        <div class="brand">
+          <a href="/" aria-label="宇宙第一工作台 首页">
+            <span class="mark" aria-hidden="true"><img class="galaxy-mark" src="/static/galaxy-logo.svg?v=20261025-galaxy-1" alt="" width="46" height="46"></span>
+            <h1 class="name">宇宙第一工作台</h1>
+            <span class="ver">v3.2.0</span>
+          </a>
+        </div>
+        <nav class="tabs app-tabs" aria-label="产品模块" data-shell-ready="true" id="workspace-navigation"><a data-view="home" href="/" class="" aria-label="首页" title="首页" data-shell-primary="true">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>首页</span>
+          <span class="nav-short" aria-hidden="true">首页</span></a><div class="nav-groups"><section class="nav-group" data-group="选题灵感"><button type="button" class="nav-group-label" aria-expanded="true">选题灵感</button><a href="/ops-tools" data-view="ops-tools" aria-label="一键起号" title="一键起号" data-shell-primary="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2.5 1.8 4 4.6 4 7.5 0 1.7-.7 3.3-1.8 4.5L12 21l-2.2-7C8.7 13.7 8 12.1 8 10c0-2.9 1.5-5.7 4-8z"></path><circle cx="12" cy="9.8" r="1.7"></circle></svg><span>一键起号</span><span class="nav-short" aria-hidden="true">起号</span></a><a data-view="hotspots" href="/hotspots" aria-label="热点广场" title="热点广场" data-shell-primary="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 5-7 4 5"></path><path d="M3 21h18"></path></svg><span>热点广场</span><span class="nav-short" aria-hidden="true">热点</span></a><a data-view="topic-library" href="/topic-library" aria-label="选题灵感库" title="选题灵感库"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0c-.8.6-1.2 1.2-1.2 2H9.2c0-.8-.4-1.4-1.2-2z"></path></svg><span>选题灵感库</span></a><a href="/benchmark" data-view="benchmark" aria-label="爆款对标" title="爆款对标"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 15v-3M12 15V8M16 15v-5"></path></svg><span>爆款对标</span></a><a data-view="lowfans" href="/lowfans" aria-label="低粉爆文" title="低粉爆文"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg><span>低粉爆文</span></a><a data-view="image-board" href="/image-board" aria-label="低粉爆图" title="低粉爆图"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5"></path><path d="M17 2.5l1 2 2 .5-2 .5-1 2-1-2-2-.5 2-.5z"></path></svg><span>低粉爆图</span></a><a data-view="video-board" href="/video-board" aria-label="低粉爆款视频" title="低粉爆款视频"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="m10 9 5 3-5 3z"></path></svg><span>低粉爆款视频</span></a></section><section class="nav-group" data-group="创作"><button type="button" class="nav-group-label" aria-expanded="true">创作</button><a data-view="wechat-accounts" href="/wechat-accounts" aria-label="公众号管理" title="公众号管理"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 9h8M8 13h5M8 17h8"></path></svg><span>公众号管理</span></a><a href="/autopublish" data-view="autopublish" aria-label="一键爆文" title="一键爆文"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span>一键爆文</span></a><a data-view="studio" href="/studio" aria-label="共创爆文" title="共创爆文"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16M12 9h5M12 13h5"></path></svg><span>共创爆文</span></a><a data-view="wechat-plus" href="/wechat-plus" aria-label="公众号创作 Plus" title="公众号创作 Plus" data-shell-primary="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"></path><path d="M9 10h6M12 7v6"></path></svg><span>公众号创作 Plus</span><span class="nav-short" aria-hidden="true">公众号 Plus</span></a><a data-view="mp-format" href="/mp-format" aria-label="公众号排版" title="公众号排版"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg><span>公众号排版</span></a><a data-view="remove-ai-flavor" href="/remove-ai-flavor" aria-label="去 AI 味" title="去 AI 味">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"></path><path d="M6 16 15 7l3 3-9 9z"></path><path d="m14 6 4 4"></path><path d="M18 3v3M21 5h-3"></path></svg>
+            <span>去 AI 味</span>
+          </a><a data-view="article-cover" href="/article-cover" aria-label="文章封面生成" title="文章封面生成"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h7"></path></svg><span>文章封面生成</span></a><a data-view="xiaohongshu" href="/xiaohongshu" aria-label="小红书" title="小红书">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>小红书</span>
+          </a><a data-view="tie-tu" href="/tie-tu" aria-label="贴图号" title="贴图号">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>贴图号</span>
+          </a><a data-view="viral-remix" href="/viral-remix" aria-label="爆款贴图复刻" title="爆款贴图复刻" data-shell-primary="true" class="active" aria-current="page">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="m8 15 3-3 2 2 3-4 2 3"></path><circle cx="8.5" cy="8.5" r="1.2"></circle><path d="M16 3v4M14 5h4"></path></svg>
+            <span>爆款贴图复刻</span>
+          <span class="nav-short" aria-hidden="true">爆图复刻</span></a><a data-view="article-visual" href="/article-visual" aria-label="爆文转贴图" title="爆文转贴图">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="1.6"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg>
+            <span>爆文转贴图</span>
+          </a><a data-view="one-click-image" href="/one-click-image" aria-label="一键生图" title="一键生图">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.4"></circle><path d="m4 17 5-5 3.5 3.5 3-3 5 5"></path></svg>
+            <span>一键生图</span>
+          </a></section><section class="nav-group nav-collapsed" data-group="工具"><button type="button" class="nav-group-label" aria-expanded="false">工具</button><a data-view="sticker-extract" href="/sticker-extract" aria-label="贴图号内容提取" title="贴图号内容提取"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8" cy="8" r="1.5"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg><span>贴图号内容提取</span></a><a data-view="xhs-extract" href="/xhs-extract" aria-label="小红书内容提取" title="小红书内容提取">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="12" height="17" rx="2.5"></rect><path d="M19 8.5v9a2.5 2.5 0 0 1-2.5 2.5H8"></path><path d="M7 8h4.5M7 12h3"></path></svg>
+            <span>小红书内容提取</span>
+          </a><a data-view="douyin-extract" href="/douyin-extract" aria-label="抖音内容提取" title="抖音内容提取">
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3v9.2a3.6 3.6 0 1 1-3.1-3.57"></path><path d="M15.5 5.4a5 5 0 0 0 4.3 4.2"></path><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" opacity=".35"></rect></svg>
+            <span>抖音内容提取</span>
+          </a></section><section class="nav-group nav-collapsed" data-group="资源"><button type="button" class="nav-group-label" aria-expanded="false">资源</button><a data-view="content-factory" href="/content-factory" aria-label="爆款成品库" title="爆款成品库"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h7"></path></svg><span>爆款成品库</span></a><a data-view="market" href="/market" aria-label="AI 超市" title="AI 超市"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18l-1.4 12.1a2 2 0 0 1-2 1.9H6.4a2 2 0 0 1-2-1.9z"></path><path d="M8 7V5.5a4 4 0 0 1 8 0V7"></path></svg><span>AI 超市</span></a><a data-library-link="" data-view="bookshelf" href="/bookshelf" aria-label="AI 书架" title="AI 书架"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4z"></path><path d="M12 5v15"></path></svg><span>AI 书架</span></a></section><section class="nav-group" data-group="账户"><button type="button" class="nav-group-label" aria-expanded="true">账户</button><a href="#creation-records" aria-label="创作记录" title="创作记录"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path><circle cx="18.5" cy="18" r="2.3"></circle></svg><span>创作记录</span></a><a href="/pricing" aria-label="积分套餐" title="积分套餐"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2.5"></rect><path d="M2 10h20"></path><path d="M6 15h4"></path></svg><span>积分套餐</span></a></section></div><button type="button" class="shell-mobile-more" data-view="more" aria-controls="shell-more-menu" aria-expanded="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="8" cy="12" r=".8" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"></circle><circle cx="16" cy="12" r=".8" fill="currentColor" stroke="none"></circle></svg><span>创作中心</span></button></nav>
+        <section class="daily-checkin daily-checkin-sidebar" data-checkin="" aria-label="每日签到"><span class="daily-checkin-icon" aria-hidden="true">✓</span><div class="daily-checkin-copy"><strong>每日签到</strong><small data-checkin-detail="">每天领取 5 积分</small></div><button type="button" data-checkin-button="">签到领 5 分</button><span class="daily-checkin-message" data-checkin-message="" role="status" aria-live="polite"></span></section>
+        <button type="button" class="community-trigger" title="反馈问题 · 加入群聊 · 查看更新" data-community-ready="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M18 11v6a3 3 0 0 1-3 3H8l-5 2V7a3 3 0 0 1 3-3h8"></path><path d="m19 1 1.2 3.8L24 6l-3.8 1.2L19 11l-1.2-3.8L14 6l3.8-1.2z"></path><path d="M7 10h5M7 14h8"></path></svg><span>快点我</span></button><div class="right">
+          <a class="stat" href="/pricing" title="购买积分套餐" style="text-decoration:none;color:inherit" data-pd-wrapped="1"><span class="pd-pl">本月积分</span><b id="wallet-balance">5</b></a>
+          <span class="menu-wrap" id="nav-menu-wrap">
+            <span class="avatar" id="nav-avatar" aria-hidden="true">M</span>
+            <button id="mint-settings-toggle" type="button" title="设置" aria-label="打开设置菜单" aria-haspopup="menu" aria-controls="settings-menu" aria-expanded="false" hidden=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3-.7 2.3-2 .9-2.2-.6-2.5 4.2 1.6 1.7v2.3L2.1 15l2.5 4.3 2.2-.6 2 .9.7 2.4h5l.7-2.4 2-.9 2.2.6 2.5-4.3-1.6-1.2v-2.3l1.6-1.7-2.5-4.2-2.2.6-2-.9L14.5 3z"></path><circle cx="12" cy="12.5" r="3"></circle></svg></button><div id="settings-menu" class="settings-popover" role="menu" hidden="">
+              <button id="settings-button" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings-2" class="lucide lucide-settings-2"><path d="M20 7h-9"></path><path d="M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>设置<i class="config-on ready" id="settings-config-dot"></i></button>
+              <button id="api-settings-button" type="button" role="menuitem" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="key-round" class="lucide lucide-key-round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>API 设置</button>
+              <button id="agent-center-button" type="button" role="menuitem" hidden="">代理中心</button>
+              <button id="wallet-settings-button" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="wallet-cards" class="lucide lucide-wallet-cards"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2"></path><path d="M3 11h3c.8 0 1.6.3 2.1.9l1.1.9c1.6 1.6 4.1 1.6 5.7 0l1.1-.9c.5-.5 1.3-.9 2.1-.9H21"></path></svg>我的积分</button>
+              <a id="invite-growth-menu" href="/invite" role="menuitem" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;color:var(--text-2);border-radius:6px;text-align:left;text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="gift" style="width:14px;height:14px;color:var(--text-3)" class="lucide lucide-gift"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>邀请好友领积分</a>
+              <button id="owner-center-button" type="button" role="menuitem" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-dashboard" class="lucide lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>站长中心</button>
+              <button id="bill-settings-button" type="button" role="menuitem" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt-text" class="lucide lucide-receipt-text"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M13 16H8"></path></svg>账单</button>
+                <button id="download-report" type="button" role="menuitem" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>下载报告</button>
+              <button id="logout-button" type="button" role="menuitem">退出登录</button>
+            </div>
+          </span>
+        </div>
+      </header>
+
+      <!-- ============================================================
+           Modals (未登录可见，但只激活 auth-modal)
+           ============================================================ -->
+      <div id="auth-modal" class="account-modal" hidden="">
+        <section class="auth-card" role="dialog" aria-labelledby="auth-title" aria-describedby="auth-description auth-action-reason">
+          <button id="auth-close" class="auth-home" type="button" aria-label="关闭登录弹窗">×</button>
+          <div class="auth-brand">
+            <img src="/static/galaxy-logo.svg?v=20261025-galaxy-1" alt="" width="42" height="42">
+            <div><strong>宇宙第一工作台</strong><small>Creator OS</small></div>
+          </div>
+          <div class="auth-copy">
+            <h1 id="auth-title">欢迎回来</h1>
+            <p id="auth-description">登录，继续你的创作。</p>
+            <p id="auth-action-reason" hidden=""></p>
+          </div>
+          <div class="auth-tabs" aria-label="账号操作"><button class="active" aria-pressed="true" data-auth-mode="login" type="button">登录</button><button aria-pressed="false" data-auth-mode="register" type="button">注册</button></div>
+          <button id="auth-back-login" type="button" hidden="">← 返回登录</button>
+          <form id="auth-form" class="auth-form" novalidate="">
+            <div id="display-name-field" class="auth-name-field" hidden="">
+              <label for="auth-display-name">昵称<span class="auth-name-hint">工作台里怎么称呼你</span></label>
+              <div class="auth-name-wrap"><input id="auth-display-name" type="text" autocomplete="name" placeholder="给个称呼，最多 10 个字" required=""><span id="auth-name-count" aria-live="polite">0/10</span></div>
+            </div>
+            <div class="auth-identity-fields">
+              <div class="auth-email-field"><label for="auth-email">邮箱</label><input id="auth-email" type="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="输入你的邮箱" required=""></div>
+              <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;"><label for="auth-hp">网址</label><input id="auth-hp" name="hp" type="text" tabindex="-1" autocomplete="off"></div>
+            </div>
+            <div class="auth-password-head"><label for="auth-password" id="auth-password-label">密码</label><button id="auth-forgot-link" type="button" hidden="">忘记密码？</button></div>
+            <div class="auth-password-wrap"><input id="auth-password" type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="至少 8 位" required=""><button id="auth-password-toggle" type="button" aria-label="显示密码" aria-pressed="false" aria-controls="auth-password">显示</button></div>
+            <div id="auth-challenge" hidden=""><div class="auth-verification-head"><span>安全验证</span><small class="auth-verification-note" role="status" aria-live="polite">验证通过后即可继续</small></div><div id="auth-challenge-widget"></div><button id="auth-challenge-retry" type="button" hidden="">重新验证</button></div>
+            <div id="auth-email-code-field" hidden=""><label for="auth-email-code">邮箱验证码</label><div><input id="auth-email-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位验证码"><button id="auth-send-code" type="button">发送验证码</button></div><small id="auth-code-status" role="status" aria-live="polite"></small></div>
+            <details id="auth-optional" class="auth-optional" hidden=""></details>
+            <p id="auth-error" class="auth-error" role="alert" hidden=""></p>
+            <button id="auth-submit" class="primary-action" type="submit">登录</button>
+            <a class="auth-phone-login" href="/api/auth/authing/login?visitor=9c0636cc6f15ae34cd627446d2797eb7"><span>用手机号验证码登录 / 注册</span><b aria-hidden="true">→</b></a>
+          </form>
+          <div class="auth-help"><span>登录遇到问题？联系 <strong>Gelen5</strong></span><button id="auth-copy-contact" type="button" aria-label="复制联系方式 Gelen5">复制</button><span id="auth-copy-status" class="sr-only" role="status" aria-live="polite"></span></div>
+          <p class="auth-footer">灵感在这里，慢慢成为作品。</p>
+          <button id="auth-browse" class="auth-browse" type="button">先逛逛，暂不登录 <span aria-hidden="true">→</span></button>
+        </section>
+      </div>
+
+      <div id="wallet-modal" class="account-modal" hidden="">
+        <section class="wallet-card" role="dialog" aria-labelledby="wallet-title">
+          <div class="wallet-head">
+            <div><span class="micro-label">POINTS WALLET</span><h2 id="wallet-title">我的积分</h2><p id="wallet-user-line">mickorz · 490113806@qq.com</p></div>
+            <button id="wallet-close" class="icon-command" type="button" aria-label="关闭"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+          </div>
+          <div class="wallet-total"><span>当前可用</span><strong><b id="wallet-modal-balance">5</b> 积分</strong><small>1 积分基础价值 0.1 元，仅用于平台功能</small></div>
+          <section class="daily-checkin daily-checkin-wallet" data-checkin="" aria-label="每日签到"><span class="daily-checkin-icon" aria-hidden="true">✓</span><div class="daily-checkin-copy"><strong>每日签到</strong><small data-checkin-detail="">每天领取 5 积分</small></div><button type="button" data-checkin-button="">签到领 5 分</button><span class="daily-checkin-message" data-checkin-message="" role="status" aria-live="polite"></span></section>
+          <button type="button" class="founder-partner-btn" id="founderPartnerOpen">成为初创合伙人</button>
+          <div class="wallet-buckets"><div><span>试用</span><strong id="wallet-trial">5</strong></div><div><span>赠送</span><strong id="wallet-bonus">0</strong></div><div><span>付费</span><strong id="wallet-paid">0</strong></div></div>
+          <section class="wallet-history"><div class="wallet-section-title"><strong>积分明细</strong><button id="wallet-refresh" type="button">刷新</button></div><div id="wallet-filters" class="wallet-filters" role="group" aria-label="积分明细筛选"><button type="button" class="active" data-filter="all">全部</button><button type="button" data-filter="recharge">充值</button><button type="button" data-filter="refund">退款</button><button type="button" data-filter="consume">消费</button></div><div id="wallet-transactions" class="wallet-transactions"><p>暂无积分记录</p></div></section>
+          <section id="admin-recharge-panel" class="admin-recharge" hidden="">
+            <div class="wallet-section-title"><strong>管理员充值</strong><span>人工收款与试用赠送必须分开记录</span></div>
+            <label>查找用户<input id="admin-user-query" type="search" placeholder="邮箱或昵称"></label>
+            <div id="admin-user-results" class="admin-user-results"></div>
+            <form id="admin-recharge-form" hidden="">
+              <input id="admin-user-id" type="hidden">
+              <p id="admin-selected-user"></p>
+              <div><label>积分<input id="admin-points" type="number" min="1" max="1000000" value="100" required=""></label><label>类型<select id="admin-bucket"><option value="trial">试用积分</option><option value="bonus">赠送积分</option><option value="paid">付费积分</option></select></label></div>
+              <label>备注<input id="admin-note" type="text" maxlength="300" placeholder="例如：新用户内测赠送" required=""></label>
+              <button class="primary-action compact" type="submit">确认充值</button>
+            </form>
+          </section>
+        </section>
+      </div>
+
+      <div id="impersonation-banner" class="impersonation-banner" hidden=""><span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="scan-face" class="lucide lucide-scan-face"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01"></path><path d="M15 9h.01"></path></svg>正在以 <strong id="impersonation-user-name"></strong> 的身份查看工作台</span><button id="stop-impersonation" type="button">返回管理员账号</button></div>
+
+      <div id="admin-users-modal" class="account-modal admin-users-modal" hidden="">
+        <section class="admin-users-card" role="dialog" aria-labelledby="admin-users-title">
+          <header class="admin-users-head">
+            <div><span class="micro-label">ADMIN CONSOLE</span><h2 id="admin-users-title">用户统计</h2><p>注册、活跃、积分和功能使用情况均来自工作台数据库。</p></div>
+            <button id="admin-users-close" class="icon-command" type="button" aria-label="关闭"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+          </header>
+          <div id="admin-stats" class="admin-stats"><article><span>累计注册</span><strong>—</strong></article><article><span>今日新增</span><strong>—</strong></article><article><span>近 7 天</span><strong>—</strong></article><article><span>30 天活跃</span><strong>—</strong></article></div>
+          <div class="admin-users-toolbar"><label><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><input id="admin-users-search" type="search" placeholder="搜索邮箱或昵称"></label><button id="admin-users-refresh" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" class="lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>刷新</button></div>
+          <div class="admin-users-layout"><div class="admin-users-table-wrap"><table class="admin-users-table"><thead><tr><th>用户</th><th>注册时间</th><th>最后登录</th><th>积分</th><th>任务</th><th></th></tr></thead><tbody id="admin-users-list"></tbody></table></div><aside id="admin-user-detail" class="admin-user-detail"><div class="admin-detail-empty"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="user-round-search" class="lucide lucide-user-round-search"><circle cx="10" cy="8" r="5"></circle><path d="M2 21a8 8 0 0 1 10.434-7.62"></path><circle cx="18" cy="18" r="3"></circle><path d="m22 22-1.9-1.9"></path></svg><strong>选择一个用户</strong><span>查看注册详情、积分构成和最近记录</span></div></aside></div>
+          <section class="admin-task-section"><div class="wallet-section-title"><strong>任务调度</strong><button id="admin-tasks-refresh" type="button">刷新任务</button></div><div class="admin-users-table-wrap"><table class="admin-users-table"><thead><tr><th>类型</th><th>队列</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="admin-tasks-list"></tbody></table></div></section>
+        </section>
+      </div>
+
+      <div id="api-settings-modal" class="api-settings-modal" hidden="">
+        <section class="api-settings-card" role="dialog" aria-labelledby="api-settings-title">
+          <div class="api-settings-head"><div><span class="micro-label">管理员专属</span><h2 id="api-settings-title">统一 API 设置</h2><p>密钥保存在服务器，不会返回浏览器，也不会写入代码仓库。</p></div><button id="api-settings-close" type="button" aria-label="关闭"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" class="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+          <div class="api-config-stack">
+            <section class="api-config-group"><div class="config-group-head"><div><span class="config-icon text"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="message-square-text" class="lucide lucide-message-square-text"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M13 8H7"></path><path d="M17 12H7"></path></svg></span><div><h3>文本模型</h3><p>选题、写作、策划和改稿</p></div></div><span id="text-config-status" class="connection-status ready">服务器托管</span></div><label>API Key<input id="shared-text-api-key" type="password" placeholder="留空则保留现有密钥" autocomplete="new-password"></label><div class="api-field-row"><label>Base URL<input id="shared-text-base-url" type="url" placeholder="留空则沿用当前地址"></label><label>模型<input id="shared-text-model" type="text" placeholder="留空则沿用当前模型"></label></div><button id="test-text-provider" class="test-provider" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="plug-zap" class="lucide lucide-plug-zap"><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"></path><path d="m2 22 3-3"></path><path d="M7.5 13.5 10 11"></path><path d="M10.5 16.5 13 14"></path><path d="m18 3-4 4h6l-4 4"></path></svg>测试文字连接</button></section>
+            <section class="api-config-group"><div class="config-group-head"><div><span class="config-icon image"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" class="lucide lucide-image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg></span><div><h3>图片模型</h3><p>封面、卡片和早安图</p></div></div><span id="image-config-status" class="connection-status ready">服务器托管</span></div><label>API Key<input id="shared-image-api-key" type="password" placeholder="留空则保留现有密钥" autocomplete="new-password"></label><div class="api-field-row"><label>Base URL<input id="shared-image-base-url" type="url" placeholder="留空则沿用当前地址"></label><label>模型<input id="shared-image-model" type="text" placeholder="留空则沿用当前模型"></label></div><button id="test-image-provider" class="test-provider" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="plug-zap" class="lucide lucide-plug-zap"><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"></path><path d="m2 22 3-3"></path><path d="M7.5 13.5 10 11"></path><path d="M10.5 16.5 13 14"></path><path d="m18 3-4 4h6l-4 4"></path></svg>测试图片连接</button></section>
+          </div>
+          <p class="api-settings-note"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" class="lucide lucide-shield-check"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>普通用户看不到此入口；服务端也会再次校验管理员邮箱。</p>
+          <div class="api-settings-actions"><button id="api-settings-save" class="primary-action compact" type="button">保存配置</button></div>
+        </section>
+      </div>
+
+      <!-- ============================================================
+           TAB 1 · / — 首页（产品 hero + 六个工具模块墙）
+           ============================================================ -->
+      <!-- ============================================================
+           TAB 1 · / — 首页（薄荷玻璃 v2）
+           ============================================================ -->
+      <section id="home" class="home-page home-v2" data-atelier="true" hidden=""><div class="mobile-site-brand"><a href="/" aria-label="宇宙第一工作台首页"><img src="/static/galaxy-logo.svg?v=20261025-galaxy-1" width="32" height="32" alt=""><span>宇宙第一工作台<small>Creator OS</small></span></a></div>
+        <section class="mobile-home-actions" aria-label="开始创作">
+          <div class="mobile-home-actions-head"><span>今天开始创作</span><small>把灵感变成一张能发布的图</small></div>
+          <a class="mobile-home-primary" href="/viral-remix"><span class="mobile-home-icon" aria-hidden="true">✦</span><span><strong>复刻爆图</strong><small>上传参考图，拆出可复用的爆图思路</small></span><b aria-hidden="true">↗</b></a>
+          <div class="mobile-home-secondary"><a href="/wechat-plus" data-view="wechat-plus">公众号创作 <span aria-hidden="true">↗</span></a><a href="/article-visual" data-view="article-visual">爆文转贴图 <span aria-hidden="true">↗</span></a><a href="/one-click-image" data-view="one-click-image">一键生图 <span aria-hidden="true">↗</span></a></div>
+        </section>
+        <section class="daily-checkin daily-checkin-home" data-checkin="" aria-label="每日签到"><span class="daily-checkin-icon" aria-hidden="true">✓</span><div class="daily-checkin-copy"><strong>每日签到</strong><small data-checkin-detail="">每天领取 5 积分</small></div><button type="button" data-checkin-button="">签到领 5 分</button><span class="daily-checkin-message" data-checkin-message="" role="status" aria-live="polite"></span></section>
+        <nav class="mobile-inspiration" aria-label="选题灵感"><div><strong>选题灵感</strong><span>不知道写什么？先看看正在火的内容</span></div><div class="mobile-inspiration-links"><a href="/hotspots" data-view="hotspots">热点广场 <span>↗</span></a><a href="/topic-library" data-view="topic-library">选题灵感库 <span>↗</span></a><a href="/lowfans" data-view="lowfans">低粉爆文 <span>↗</span></a><a href="/image-board" data-view="image-board">低粉爆图 <span>↗</span></a><a href="/video-board" data-view="video-board">低粉爆款视频 <span>↗</span></a></div></nav>
+        <section class="home-editorial" aria-label="创作首页">
+  <div class="he-main"><div class="he-intro"><span class="he-kicker">一个人的宇宙 / CREATOR OS</span><h1>宇宙第一<br>工作台<span>.</span></h1><p>你的想法，不必止于想想。</p><a class="he-start" href="/tie-tu">从一个想法开始 ↗</a><div class="he-orbit" aria-hidden="true"><i></i><b></b></div></div>
+          <div class="he-featured"><a class="he-feature he-writing" href="/remove-ai-flavor"><span><strong>一键去AI</strong><small>朱雀检测人工特征100%（目标）</small><em aria-hidden="true">↗</em></span><b aria-hidden="true">Aa</b></a><a class="he-feature he-visual" href="/viral-remix"><span><strong>爆款贴图复刻</strong><small>拆解参考图，做成自己的贴图。</small><em aria-hidden="true">↗</em></span><div class="he-papers" aria-hidden="true"><i></i><i></i><i></i></div></a></div></div>
+  <div class="he-member-pack"><div class="he-member-copy"><span>灵感会员 · 一份会员三项共用</span><strong>爆文 + 爆图 + 选题灵感库</strong><small>一个会员，覆盖图文选题发现与参考。</small></div><div class="he-member-links"><a href="/lowfans" data-view="lowfans">低粉爆文 <span>↗</span></a><a href="/image-board" data-view="image-board">低粉爆图 <span>↗</span></a><a href="/topic-library" data-view="topic-library">选题灵感库 <span>↗</span></a><a class="he-hotspot-link" href="/hotspots" data-view="hotspots"><span><strong>热点广场</strong><small>免费 · 实时找灵感</small></span><b>↗</b></a></div></div>
+  <div class="he-group-banner"><div class="he-group-badge" aria-hidden="true">👥</div><div class="he-group-copy"><strong>加入宇宙第一工作台核心股东群</strong><small>新功能优先体验 · 与站长直接对话 · 群内积分福利</small></div><button type="button" class="he-group-btn" id="groupQrOpen">查看入群方式</button></div>
+  <div class="he-grid"><a class="he-tool" href="/tie-tu"><strong>贴图号</strong><small>把想法做成一组图。</small><div class="he-art he-pictures" aria-hidden="true"><i></i><i></i></div><em>↗</em></a><a class="he-tool" href="/article-visual"><strong>爆文转贴图</strong><small>把文章转化为贴图内容。</small><div class="he-art he-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></div><em>↗</em></a><a class="he-tool" href="/one-click-image"><strong>一键生图</strong><small>提示词直接出一张图。</small><div class="he-art he-pictures" aria-hidden="true"><i></i><i></i></div><em>↗</em></a></div>
+  <div class="he-footer"><span>让灵感慢慢成为作品。</span><span>IDEAS TO WORKS</span></div>
+</section>
+      </section>
+
+      <dialog id="group-qr-dialog" class="group-qr-dialog">
+        <button type="button" class="group-qr-close" id="groupQrClose" aria-label="关闭">×</button>
+        <img src="/static/core-shareholder-group-qr-9.jpg?v=20261129-group9" alt="宇宙第一工作台核心股东 9 群二维码，微信扫码入群">
+        <p class="group-qr-foot">微信扫一扫加入群聊 · 二维码 12/6 前有效</p>
+      </dialog>
+      
+
+      <dialog id="founder-qr-dialog" class="group-qr-dialog founder-qr-dialog">
+        <button type="button" class="group-qr-close" id="founderQrClose" aria-label="关闭">×</button>
+        <img src="/static/founder-partner-qr.jpg" alt="站长微信二维码，扫码添加成为初创合伙人">
+        <p class="group-qr-foot">微信扫一扫添加站长 · 备注「初创合伙人」</p>
+        <div class="partner-copy-row">
+          <span class="partner-copy-label">点击复制添加：<b>Gelen5</b></span>
+          <button type="button" class="partner-copy-btn" id="partnerCopyBtn" data-copy-text="Gelen5">复制</button>
+        </div>
+      </dialog>
+      
+
+      <dialog id="invite-growth-dialog" class="cr-dialog invite-growth-dialog" aria-labelledby="igdTitle">
+        <div class="cr-dialog-inner">
+          <header class="cr-dialog-head">
+            <div class="cr-dialog-title"><h2 id="igdTitle">邀请好友领积分</h2><p>分享给朋友，积分一起涨</p></div>
+            <button type="button" class="cr-dialog-close" id="inviteGrowthClose" aria-label="关闭">×</button>
+          </header>
+          <div class="cr-dialog-body igd-body">
+            <iframe id="inviteGrowthFrame" title="邀请好友领积分" loading="lazy"></iframe>
+          </div>
+        </div>
+      </dialog>
+      
+
+      <section id="more" class="more-page" hidden="" aria-label="创作">
+        <header class="more-heading"><h1>创作</h1><p>挑一个工具，从选题走到成稿</p></header>
+        <section class="more-module glass-module" aria-labelledby="more-creation-title">
+          <div class="more-module-title"><div><h2 id="more-creation-title">创作工具</h2></div></div>
+          <div class="more-link-grid"><a href="/wechat-accounts" data-view="wechat-accounts"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 9h8M8 13h5M8 17h8"></path></svg></i><span class="more-link-text"><strong>公众号管理</strong><small>绑定公众号，五条创作链路共用</small></span></a><a href="/autopublish" data-view="autopublish"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg></i><span class="more-link-text"><strong>一键爆文</strong><small>只管选题，后台自动成稿进草稿箱</small></span></a><a href="/studio" data-view="studio"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16M12 9h5M12 13h5"></path></svg></i><span class="more-link-text"><strong>共创爆文</strong><small>逐步确认标题大纲正文</small></span></a><a href="/wechat-plus" data-view="wechat-plus"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"></path><path d="M9 10h6M12 7v6"></path></svg></i><span class="more-link-text"><strong>公众号创作 Plus</strong><small>从选题到文章创作</small></span></a><a href="/mp-format" data-view="mp-format"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg></i><span class="more-link-text"><strong>公众号排版</strong><small>模板排版一键复制</small></span></a><a href="/tie-tu" data-view="tie-tu"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg></i><span class="more-link-text"><strong>贴图号</strong><small>创作系列图文</small></span></a><a href="/article-visual" data-view="article-visual"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="1.6"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg></i><span class="more-link-text"><strong>爆文转贴图</strong><small>文章转为贴图内容</small></span></a><a href="/article-cover" data-view="article-cover"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h7"></path></svg></i><span class="more-link-text"><strong>封面生成</strong><small>给文章配一张封面图</small></span></a><a href="/one-click-image" data-view="one-click-image"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.4"></circle><path d="m4 17 5-5 3.5 3.5 3-3 5 5"></path></svg></i><span class="more-link-text"><strong>一键生图</strong><small>提示词直接出图</small></span></a><a href="/viral-remix" data-view="viral-remix"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="m8 15 3-3 2 2 3-4 2 3"></path><circle cx="8.5" cy="8.5" r="1.2"></circle><path d="M16 3v4M14 5h4"></path></svg></i><span class="more-link-text"><strong>爆款贴图复刻</strong><small>拆解参考找思路</small></span></a></div>
+        </section>
+        <section class="more-module glass-module" aria-labelledby="more-tools-title">
+          <div class="more-module-title"><div><h2 id="more-tools-title">更多工具</h2></div></div>
+          <div class="more-link-grid"><a href="/remove-ai-flavor" data-view="remove-ai-flavor"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"></path><path d="M6 16 15 7l3 3-9 9z"></path><path d="m14 6 4 4"></path><path d="M18 3v3M21 5h-3"></path></svg></i><span class="more-link-text"><strong>去 AI 味</strong><small>改掉机器腔</small></span></a><a href="/xiaohongshu" data-view="xiaohongshu"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></i><span class="more-link-text"><strong>小红书</strong><small>笔记与标题</small></span></a><a href="/content-factory" data-view="content-factory"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h7"></path></svg></i><span class="more-link-text"><strong>爆款成品库</strong><small>成品直接取用</small></span></a><a href="/video-factory" data-view="video-factory" data-owner-only="true" hidden=""><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="m10 8 5 4-5 4z"></path><path d="M7 7h1M16 7h1M7 17h1M16 17h1"></path></svg></i><span class="more-link-text"><strong>AI 视频工厂</strong><small>图文转视频</small></span></a><a href="/video-remix" data-view="video-remix" data-owner-only="true" hidden=""><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="m9 9 4 3-4 3zM16 8v8"></path></svg></i><span class="more-link-text"><strong>爆款视频复刻</strong><small>逐镜拆解与复刻方案</small></span></a><a href="/viral-article" data-view="viral-article" data-owner-only="true" hidden=""><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5"></path><path d="M8 12h8M8 16h6"></path><path d="m17 16 .8 1.7 1.7.8-1.7.8L17 21l-.8-1.7-1.7-.8 1.7-.8z"></path></svg></i><span class="more-link-text"><strong>爆文复刻</strong><small>换角度重写</small></span></a><a href="/mp-stats" data-view="mp-stats" data-owner-only="" hidden=""><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"></path><rect x="6" y="11" width="3" height="6" rx="1"></rect><rect x="11" y="7" width="3" height="10" rx="1"></rect><rect x="16" y="13" width="3" height="4" rx="1"></rect></svg></i><span class="more-link-text"><strong>数据复盘</strong><small>文章数据同龄复盘</small></span></a><a href="/sticker-extract" data-view="sticker-extract"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8" cy="8" r="1.5"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg></i><span class="more-link-text"><strong>贴图号内容提取</strong><small>拆出图与文案</small></span></a><a href="/xhs-extract" data-view="xhs-extract"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="12" height="17" rx="2.5"></rect><path d="M19 8.5v9a2.5 2.5 0 0 1-2.5 2.5H8"></path><path d="M7 8h4.5M7 12h3"></path></svg></i><span class="more-link-text"><strong>小红书内容提取</strong><small>保存原文与图</small></span></a><a href="/douyin-extract" data-view="douyin-extract"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3v9.2a3.6 3.6 0 1 1-3.1-3.57"></path><path d="M15.5 5.4a5 5 0 0 0 4.3 4.2"></path><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" opacity=".35"></rect></svg></i><span class="more-link-text"><strong>抖音内容提取</strong><small>文案与视频</small></span></a></div>
+        </section>
+        <section class="more-module glass-module" aria-labelledby="more-inspiration-title">
+          <div class="more-module-title"><div><h2 id="more-inspiration-title">找灵感</h2></div></div>
+          <div class="more-link-grid"><a href="/hotspots" data-view="hotspots"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 5-7 4 5"></path><path d="M3 21h18"></path></svg></i><span class="more-link-text"><strong>热点广场</strong><small>免费 · 实时</small></span></a><a href="/topic-library" data-view="topic-library"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8 15a7 7 0 1 1 8 0c-.8.6-1.2 1.2-1.2 2H9.2c0-.8-.4-1.4-1.2-2z"></path></svg></i><span class="more-link-text"><strong>选题灵感库</strong><small>持续发现选题</small></span></a><a href="/lowfans" data-view="lowfans"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg></i><span class="more-link-text"><strong>低粉爆文</strong><small>热门图文参考</small></span></a><a href="/image-board" data-view="image-board"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5"></path><path d="M17 2.5l1 2 2 .5-2 .5-1 2-1-2-2-.5 2-.5z"></path></svg></i><span class="more-link-text"><strong>低粉爆图</strong><small>贴图内容灵感</small></span></a></div>
+        </section>
+        <section class="more-module glass-module" aria-labelledby="more-resource-title">
+          <div class="more-module-title"><div><h2 id="more-resource-title">资源与账户</h2></div></div>
+          <div class="more-link-grid"><a href="/market" data-view="market"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18l-1.4 12.1a2 2 0 0 1-2 1.9H6.4a2 2 0 0 1-2-1.9z"></path><path d="M8 7V5.5a4 4 0 0 1 8 0V7"></path></svg></i><span class="more-link-text"><strong>AI 超市</strong><small>探索 AI 工具</small></span></a><!-- 技能库入口暂时隐藏
+          <a href="/skills" data-view="skills"><strong>技能库</strong><small>创作者技能资源</small></a>
+          --><a href="/bookshelf"><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4z"></path><path d="M12 5v15"></path></svg></i><span class="more-link-text"><strong>AI 书架</strong><small>查看收藏与阅读</small></span></a><button type="button" class="more-community-entry" data-more-community=""><i class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"></path></svg></i><span class="more-link-text"><strong>反馈与群聊</strong><small>加入创作者社群</small></span></button></div>
+        </section>
+      </section>
+
+      <section id="my" class="my-page" hidden="" aria-label="我的账户">
+        <header class="my-heading"><h1>我的</h1><p>积分、会员与账户设置</p></header>
+        <section class="my-module glass-module my-credit-card" aria-label="账户积分">
+          <span class="my-credit-label">我的积分</span>
+          <div class="my-credit-top"><strong class="my-credit-num"><b id="my-wallet-balance">5</b><small>积分</small></strong></div>
+          <span class="my-credit-convert" id="my-credit-convert">≈ 生成 2 张图 · 写 0 篇文章</span>
+          <div class="my-credit-actions">
+            <a class="my-credit-recharge" href="/pricing#points">充积分</a>
+            <button type="button" class="my-credit-history" data-my-wallet="">积分明细</button>
+          </div>
+        </section>
+        <section class="my-module glass-module cr-entry-wrap cr-entry-group" aria-label="快捷入口">
+          <button type="button" class="cr-entry" id="myPartnerOpen" aria-haspopup="dialog" aria-controls="founder-qr-dialog">
+            <span class="cr-entry-icon cr-partner-icon" aria-hidden="true">◇</span>
+            <span class="cr-entry-copy"><strong>成为合伙人</strong><small>添加站长微信，一起把这件事做长久</small></span>
+            <span class="cr-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="cr-entry" id="invite-growth-entry" aria-haspopup="dialog" aria-controls="invite-growth-dialog">
+            <span class="cr-entry-icon" aria-hidden="true">✧</span>
+            <span class="cr-entry-copy"><strong>邀请好友领积分</strong><small>好友注册得 10 分，满 5 人再拿 50 分</small></span>
+            <span class="cr-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="cr-entry" id="creationRecords" aria-haspopup="dialog" aria-controls="creationRecordsDialog">
+            <span class="cr-entry-icon" aria-hidden="true">✦</span>
+            <span class="cr-entry-copy"><strong>创作记录</strong><small>你生成的文章和图片，点开查看</small></span>
+            <span class="cr-entry-count" data-cr-entry-count="" hidden=""></span>
+            <span class="cr-entry-arrow" aria-hidden="true">›</span>
+          </button>
+        </section>
+        <section class="my-module glass-module my-member-card" aria-labelledby="my-member-title">
+          <div class="my-member-head">
+            <div class="my-member-mtitle"><h2 id="my-member-title">灵感会员</h2><span class="my-member-badge mute" id="my-member-badge">未开通</span></div>
+            <button type="button" class="my-member-more" data-viral-insights-open="">查看套餐 ›</button>
+          </div>
+          <p class="my-member-sub" id="my-member-sub">已解锁免费预览，开通后看完整榜单与选题</p>
+          <div class="my-member-list" id="my-member-list"><a class="my-member-item" href="/lowfans"><span class="my-member-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"></path></svg></span>低粉爆文榜<span class="my-member-meta">免费仅 5 条</span></a><a class="my-member-item" href="/image-board"><span class="my-member-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"></rect><path d="m8 12 2.5 2.5L16 9"></path></svg></span>低粉爆图榜<span class="my-member-meta">免费仅 5 条</span></a><a class="my-member-item" href="/topic-library"><span class="my-member-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.7-4.2 4 1.2 5.7L12 16l-5 2.7 1.2-5.7-4.2-4 5.6-.7z"></path></svg></span>爆款选题库<span class="my-member-meta">10 万+ 选题</span></a></div>
+          <div class="my-member-cta" id="my-member-cta"><button type="button" class="my-member-cta-btn" data-viral-insights-open="">开通会员<small>五项创作权益免费用</small></button></div>
+        </section>
+        <section class="my-module glass-module" aria-label="账号与管理">
+          <div class="more-module-title"><div><h2>账号与管理</h2></div></div>
+          <div class="more-link-grid my-account-actions"><button type="button" data-source-id="api-settings-button" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="key-round" class="lucide lucide-key-round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>API 设置</button><button type="button" data-source-id="agent-center-button" hidden="">代理中心</button><button type="button" data-source-id="owner-center-button" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-dashboard" class="lucide lucide-layout-dashboard"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>站长中心</button><button type="button" data-source-id="bill-settings-button" hidden=""><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-lucide="receipt-text" class="lucide lucide-receipt-text"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M14 8H8"></path><path d="M16 12H8"></path><path d="M13 16H8"></path></svg>账单</button></div>
+        </section>
+        <section class="my-module glass-module my-session" aria-label="账号操作">
+          <button type="button" id="my-session-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+            <span>退出登录</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </section>
+      </section>
+
+      <!-- ============================================================
+           TAB 2 · /diagnose — 公众号账号诊断（拆自原 #entry 的诊断表单）
+           ============================================================ -->
+      <section id="diagnose" class="diagnose-page" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>Workspace D/01 · Diagnose</span></span>
+          
+        </div>
+
+        <div class="diagnose-shell">
+          <div class="v3-hero-l">
+            <div class="kicker"><span class="line"></span><span>公众号账号诊断</span></div>
+            <h1>把内容力<span class="serif">说清楚</span><span class="blue">.</span></h1>
+            <p class="lede">输入公众号名称，获取内容表现、运营问题和改进建议。先核对账号，再查看诊断报告。</p>
+
+            <form class="skill-form creator-conversation"><div class="creator-chat-history" role="log" aria-label="创作对话"></div><label>告诉我你想做什么<textarea required="" maxlength="4000" rows="3"></textarea></label><button type="submit" class="primary-action">发送</button><button type="button" class="secondary-action" hidden="">取消</button><button type="button" class="secondary-action">新对话</button><progress hidden="" aria-label="正在执行"></progress><p role="status"></p><div class="creator-chat-output"></div></form><details class="creator-form-mode"><summary>表单模式</summary><form id="diagnose-form" class="entry-form">
+              <label for="account-name">输入公众号名称</label>
+              <div>
+                <input id="account-name" name="account_name" placeholder="例如：滚去睡" autocomplete="organization" required="">
+                <button id="submit-button" type="submit">开始诊断 <span class="arr">→</span></button>
+              </div>
+            </form></details>
+
+            <div class="sample-row">
+              <span class="lbl">试试：</span>
+              <button type="button" class="chip" data-account="滚去睡">滚去睡</button>
+              <button type="button" class="chip" data-account="星空漫游">星空漫游</button>
+              <button type="button" class="chip" data-account="养龟日记">养龟日记</button>
+            </div>
+
+            
+          </div>
+
+          <div class="v3-hero-r">
+            <div class="frame-cap"><i></i>示例 · 你的报告长这样</div>
+            <div class="frame">
+              <div class="head">
+                <span class="lbl" id="hero-frame-id">#2026-09-01-007</span>
+                <span class="live"><i></i>scanning</span>
+              </div>
+              <div class="account">滚去睡 <small>— 公众号</small></div>
+              <div class="score-row">
+                <div class="v">82<span class="den">/100</span></div>
+                <div class="meta">
+                  <span class="big">优质档</span>
+                  内容力领跑同赛道 87%
+                </div>
+              </div>
+              <div class="dimlist">
+                <div class="dim"><span class="k">A1</span><span class="n">内容力</span><span class="v">82</span><span class="bar"><i style="width:82%"></i></span></div>
+                <div class="dim"><span class="k">A2</span><span class="n">内容质量</span><span class="v">88</span><span class="bar"><i style="width:88%"></i></span></div>
+                <div class="dim"><span class="k">A3</span><span class="n">选题敏感度</span><span class="v">76</span><span class="bar"><i style="width:76%"></i></span></div>
+                <div class="dim"><span class="k">A4</span><span class="n">排版可读性</span><span class="v">91</span><span class="bar"><i style="width:91%"></i></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB · /viral-remix — 爆款贴图复刻
+           ============================================================ -->
+      <section id="viral-remix" class="skill-page viral-remix">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / REMIX</span></span>
+          <span class="r"><i></i>爆款贴图复刻</span>
+        </div><div id="vrm-progress" aria-hidden="true"><i class="cur"></i><i class=""></i><i class=""></i></div>
+        <div class="skill-shell">
+          <div class="skill-form-col">
+            <span class="micro-label"><span class="line"></span><span>REFERENCE → ORIGINAL</span></span>
+            <h1>拆结构，<br><span class="serif">不复制</span>画面。</h1>
+            <p>上传一张对标贴图。我们只分析构图、信息层级和钩子，不会把原图或原文案放进你的成品。</p>
+            <div class="creation-actions"><button type="button" id="remix-new">新建创作</button><button type="button" data-creation-history="viral-remix">历史创作</button></div>
+            <form id="viral-remix-form" class="skill-form">
+              <div class="form-section">
+                <div class="head"><span class="num">01</span><div class="copy"><strong>放入对标图</strong><small>支持截图；原图只用于本次结构拆解。</small></div></div>
+                <label class="viral-upload" for="viral-remix-image">
+                  <input id="viral-remix-image" name="reference_image" type="file" accept="image/png,image/jpeg,image/webp" multiple="">
+                  <span class="viral-upload-icon" aria-hidden="true">+</span>
+                  <strong>选择 1 张对标图</strong><small>每次复刻只分析并生成 1 张图片，最大 10 MB</small>
+                </label>
+                <div id="viral-remix-preview" class="viral-preview" hidden=""><img alt="已选择的对标图预览"><span></span><button type="button" id="viral-remix-clear" class="secondary-action">移除</button></div>
+                <label class="field-wide">你想做的内容（可留空）<textarea id="viral-remix-goal" name="goal" maxlength="300" placeholder="例如：同样讲职场成长，但换成新人第一次做述职的角度"></textarea></label>
+              </div>
+              <label class="viral-notice"><input type="checkbox" id="viral-preserve-person"> 保留原人物（以第一张图的人物为参考）</label>
+              <button id="viral-remix-start" class="skill-primary" type="submit">开始拆解 →</button>
+              <p class="viral-notice">开启后将第一张原图传给成图模型，优先保留五官、脸型和肤色；生成仍可能有偏差。关闭时仅参考结构，原创生成新画面。</p>
+              <p class="viral-notice viral-ai-disclosure">涉及人像生成时，请在作品发布时标注 AI。</p>
+            </form>
+            <button type="button" id="remix-history-open" class="remix-history-open">查看我生成的图片</button>
+          </div>
+          <div class="skill-output-col" aria-live="polite">
+            <div id="viral-remix-empty" class="skill-empty viral-empty">
+              <span class="tag">复刻工作流 <span class="tie-status-dot"></span> 准备开始</span>
+              <h2>先看懂它为什么让人停下来，<br>再做一张真正属于你的图。</h2>
+              <p>完整流程会依次产出结构拆解、三种翻新方向、成图与配文方向。</p>
+              <ol class="tie-steps" aria-label="爆款贴图复刻流程"><li aria-current="step"><b>01</b><span>上传对标图</span></li><li><b>02</b><span>拆解结构</span></li><li><b>03</b><span>选择翻新方向</span></li><li><b>04</b><span>生成原创图</span></li></ol>
+            </div>
+            <div id="viral-remix-result" class="viral-result" hidden=""></div>
+          </div>
+        </div>
+      <div id="vrm-dock" data-off="1"><button type="button">开始拆解 →</button></div></section>
+
+      <dialog id="remix-history-dialog" class="remix-history-dialog"><div class="remix-history-header"><div><h2>我生成的图片</h2><p>按账号保存的历史结果；可在这里继续查看和下载。</p></div><button type="button" id="remix-history-close" aria-label="关闭">×</button></div><div id="remix-history-content" aria-live="polite"></div><button type="button" id="remix-history-more" hidden="">加载更多</button></dialog>
+      <dialog id="remix-save-dialog" class="remix-save-dialog"><div class="remix-save-header"><h2>保存图片</h2><button type="button" id="remix-save-close" aria-label="关闭">×</button></div><img id="remix-save-preview" alt="生成图片预览，手机可长按保存"><p id="remix-save-status" role="status">正在准备图片…</p><p>如果你使用微信内置浏览器，请长按上方图片，选择“保存图片”。</p><button type="button" id="remix-save-action" disabled="">正在准备图片…</button></dialog>
+      <!-- ============================================================
+           TAB · /xhs-extract — 小红书内容提取
+           ============================================================ -->
+      <!-- TAB · /article-visual — 爆文转贴图 -->
+      <section id="article-visual" class="skill-page" aria-label="爆文转贴图" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / ARTICLE → VISUAL</span></span>
+          <span class="r"><i></i>爆文转贴图</span>
+        </div>
+
+        <div class="av-layout">
+          <div class="av-col">
+            <section class="av-card av-input-panel">
+              <div class="av-micro"><span class="line"></span><span>ARTICLE → 3:4 VISUAL</span></div>
+              <h1 class="av-title">一条链接，<br><span class="av-serif">拆成一组配图。</span></h1>
+              <p class="av-lead">粘贴公众号文章，先选传播角度，再确认图位和封面，最后生成一组配图。优先请求 3:4，实际以生成原图为准。</p>
+
+              <div class="creation-actions"><button type="button" id="av-new">新建创作</button><button type="button" data-creation-history="article-visual">历史创作</button></div>
+              <div class="av-step-head"><span class="av-num">01</span><div><strong>放入文章链接</strong><small>支持带标题的分享文本，会自动取出链接。</small></div></div>
+              <label class="av-field" for="av-url">公众号文章链接</label>
+              <div class="av-input-row">
+                <input id="av-url" type="url" placeholder="https://mp.weixin.qq.com/s/..." autocomplete="off">
+                <button id="av-analyze" class="av-btn av-btn-primary" type="button">拆解文章</button>
+              </div>
+              <details id="av-text-entry"><summary>链接读取不了？粘贴文章正文</summary>
+                <p>填写正文后将优先使用粘贴内容；链接仅作为来源记录，不会核实正文是否一致。请粘贴有权使用的内容。</p>
+                <label class="av-field" for="av-text-title">文章标题（选填）</label>
+                <input id="av-text-title" type="text" maxlength="240" placeholder="输入标题">
+                <label class="av-field" for="av-source-text">文章正文</label>
+                <textarea id="av-source-text" rows="8" maxlength="100000" placeholder="粘贴完整文章正文（至少 40 字）"></textarea>
+              </details>
+              <div id="av-progress" class="av-progress" role="status" aria-live="polite" hidden=""><div class="av-progress-head"><strong id="av-progress-title">准备拆解</strong><span id="av-progress-time"></span></div><p id="av-progress-detail"></p><div class="av-progress-steps"><span data-step="extract">① 读取文章</span><span data-step="plan">② 策划方向</span><span data-step="review">③ 核对方案</span></div></div>
+              <p class="av-hint" id="av-hint">支持公开公众号文章 · 拆解包含策划与原文核对</p>
+              <button type="button" id="av-go-sticker-extract" class="av-btn av-btn-ghost av-sticker-link" hidden="">前往贴图号内容提取 →</button>
+              <button id="av-resume-review" class="av-btn av-btn-ghost" type="button" hidden="">继续上次拆解（重新预扣积分）</button>
+              <div class="av-note-line">拆解后先选传播角度，确认图位，再生成封面。</div>
+            </section>
+
+            <section class="av-card av-article-panel" id="av-article-panel" hidden="">
+              <div class="av-article-head">
+                <div>
+                  <h2 id="av-article-title"></h2>
+                  <p class="av-meta" id="av-article-meta"></p>
+                </div>
+                <button id="av-reset" class="av-btn av-btn-ghost" type="button">换一篇</button>
+              </div>
+              <p class="av-thesis" id="av-thesis"></p>
+            </section>
+          </div>
+
+          <div class="av-col">
+            <section class="av-card av-workcard">
+              <div class="av-tabs" id="av-tabs">
+                <button type="button" class="av-tab is-active" data-tab="plan"><b>01</b> 传播角度与图位</button>
+                <button type="button" class="av-tab" data-tab="cover"><b>02</b> 封面样式</button>
+                <button type="button" class="av-tab" data-tab="gallery"><b>03</b> 成图交付</button>
+              </div>
+              <div class="av-summary" id="av-summary"><span>预计产出 <b>1 张封面 + 3–5 张正文图</b></span><span>优先 <b>3:4</b></span><span>保留 <b>原图画面</b></span></div>
+
+              <div class="av-tab-panel" id="av-tab-plan">
+                <div class="av-empty" id="av-empty">
+                  <h2>先找到值得传播的角度，再拆成一组图。</h2>
+                  <p>系统先提炼文章的推荐角度和其他方向。选定后查看图位与原文依据，生成并确认封面，再制作正文图。</p>
+                  <div class="av-features">
+                    <div class="av-feature"><span>COVER</span><strong>封面：全文最大爆点</strong><p>从人物、事件和冲突中提炼文章最有吸引力的角度。</p></div>
+                    <div class="av-feature"><span>BODY</span><strong>正文：一图一个要点</strong><p>标题是结论，下面一句解释，底部三枚原文事实标签。</p></div>
+                    <div class="av-feature"><span>TEXT</span><strong>图内中文，能读清</strong><p>字大、层级少、装饰克制，不靠抽象插画撑场面。</p></div>
+                  </div>
+                  <ol class="av-flow">
+                    <li><b>01</b><span>贴文章链接</span></li>
+                    <li><b>02</b><span>选择传播角度</span></li>
+                    <li><b>03</b><span>确认图位与封面</span></li>
+                    <li><b>04</b><span>生成正文图</span></li>
+                  </ol>
+                </div>
+
+                <div class="av-plan" id="av-plan" hidden="">
+                  <div id="av-angles"></div><div id="av-plan-content"><h2 id="av-plan-title">这篇文章可以拆成 4 张图</h2>
+                  <p class="av-plan-sub">每张只讲一个核心要点。先确认封面，满意后再批量生成正文。</p>
+                  <div class="av-slot-grid" id="av-slot-list"></div></div>
+                </div>
+              </div>
+
+              <div class="av-tab-panel" id="av-tab-cover" hidden="">
+                <div class="av-stage-head">
+                  <h3 id="av-stage-title">先出封面</h3>
+                  <span class="av-stage-status" id="av-stage-status">等待生成</span>
+                </div>
+                <div class="av-preview" id="av-preview">
+                  <div class="av-preview-empty" id="av-preview-empty">
+                    <span class="av-preview-icon">竖图</span>
+                    <p>封面会出现在这里</p>
+                  </div>
+                  <img id="av-preview-img" alt="生成结果" hidden="">
+                </div>
+                <div class="av-cover-styles" id="av-cover-styles" hidden=""></div>
+                <div class="av-editor" id="av-editor"></div>
+                <div class="av-actions" id="av-actions"></div>
+                <p class="av-note" id="av-note"></p>
+              </div>
+
+              <div class="av-tab-panel" id="av-tab-gallery" hidden="">
+                <div class="av-gallery-head"><h3>成图</h3><a id="av-download-all" class="av-btn av-btn-ghost" href="#" download="">下载全部</a></div>
+                <div class="av-delivery-layout"><div class="av-gallery" id="av-gallery"></div><div id="av-publication"></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p id="av-toast" class="av-toast" hidden=""></p>
+      </section>
+
+      <!-- ============================================================
+           TAB · /one-click-image — 一键生图
+           ============================================================ -->
+      <section id="one-click-image" class="skill-page oc-page" aria-label="一键生图" hidden="">
+        <header class="oc-head">
+          <div><h1>一键生图</h1><p class="oc-sub">写清楚画面，交给模型。上传参考图可锁定同一个主体，多张图不再各画各的。一张 2 积分。</p></div>
+          <span class="oc-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.4"></circle><path d="m4 17 5-5 3.5 3.5 3-3 5 5"></path></svg>提示词生图</span>
+        </header>
+        <form id="oc-form" class="oc-card">
+          <!-- 参考图：锁主体一致性 -->
+          <div class="oc-ref-block">
+            <div class="oc-label-row"><label>参考图 <span class="oc-optional">选填 · 锁主体</span></label><span id="oc-ref-tip">上传后，多张图里是同一个物件</span></div>
+            <div class="oc-ref-row">
+              <label class="oc-ref-drop" id="oc-drop" for="oc-file">
+                <input type="file" id="oc-file" accept="image/png,image/jpeg,image/webp" hidden="">
+                <span class="oc-ref-plus" aria-hidden="true">＋</span>
+                <span>点这里上传参考图</span>
+                <small>PNG / JPG / WebP，≤10MB</small>
+              </label>
+              <div id="oc-ref-preview" class="oc-ref-preview" hidden="">
+                <img id="oc-ref-img" alt="参考图预览">
+                <div class="oc-ref-meta"><strong>参考图已就绪</strong><span id="oc-ref-name"></span></div>
+                <button type="button" id="oc-ref-remove" class="oc-ref-remove" aria-label="移除参考图">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="oc-label-row"><label for="oc-prompt">画面提示词</label><span id="oc-count">0 / 1000 字</span></div>
+          <textarea id="oc-prompt" class="oc-input" rows="5" maxlength="1000" required="" placeholder="例如：清晨的江南水乡，薄雾笼罩，一叶乌篷船划过石桥，暖色调，写实摄影质感…"></textarea>
+          <div class="oc-options">
+            <label class="oc-field">画幅 <select id="oc-size"><option value="1024x1024">方形 1:1</option><option value="1024x1365" selected="">竖版 3:4</option><option value="1365x1024">横版 4:3</option><option value="1024x1536">竖版 2:3</option><option value="1536x1024">横版 3:2</option><option value="1024x1820">竖版 9:16</option></select></label>
+            <label class="oc-field">张数 <select id="oc-count-select"><option value="1" selected="">1 张</option><option value="2">2 张</option><option value="3">3 张</option><option value="4">4 张</option></select></label>
+            <span class="oc-cost">本次消耗 <b id="oc-cost-num">2 积分</b> · 失败逐张退还</span>
+          </div>
+          <div class="oc-actions"><button id="oc-start" class="oc-primary" type="submit">生成图片 →</button><span class="oc-hint" id="oc-hint">提示词越具体，画面越贴近你想要的样子</span></div>
+        </form>
+        <div id="oc-progress" class="oc-progress" hidden=""><span class="oc-spinner" aria-hidden="true"></span><span id="oc-progress-text" role="status" aria-live="polite">正在生成图片…</span></div>
+        <div id="oc-error" class="oc-error" role="alert" hidden=""></div>
+        <div id="oc-empty" class="oc-empty">
+          <div class="oc-empty-ico" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="14" y="12" width="52" height="56" rx="10"></rect><circle cx="30" cy="30" r="4"></circle><path d="m18 58 16-16 11 11 8-8 11 13"></path><path d="M56 8v6M53 11h6"></path></svg></div>
+          <h2>一句话，出一组图</h2>
+          <p>把画面、风格、画幅写清楚，剩下的交给模型。<br>传一张参考图，多张图里就是同一个物件。</p>
+          <div class="oc-tags"><span>写实摄影</span><span>插画海报</span><span>封面配图</span><span>主体一致</span></div>
+        </div>
+        <div id="oc-result" class="oc-result" hidden="">
+          <div class="oc-result-head"><div><span class="oc-kicker">生成完成</span><h2 id="oc-result-title">你的图片</h2></div><a id="oc-download" class="oc-primary oc-download" href="#" download="一键生图.png">下载 PNG ↓</a></div>
+          <div class="oc-gallery" id="oc-gallery"></div>
+          <div class="oc-regenerate"><button id="oc-again" class="oc-ghost" type="button">换个提示词再生成</button></div>
+        </div>
+        <p class="oc-footnote">内容由 AI 生成，请遵守相关平台规范，勿用于侵权或违规用途。</p>
+      </section>
+
+      <section id="sticker-extract" class="skill-page xhs-extract" aria-label="贴图号内容提取" hidden="">
+        <header class="xe-page-head"><div><h1>贴图号内容提取</h1><p class="xe-subtitle">粘贴公众号文章链接，把图片素材整理到一起。</p></div><span class="xe-auto-label">公众号图片提取</span></header>
+        <form id="sticker-form" class="xe-input-card">
+          <div class="extract-link-label"><label for="sticker-url">公众号文章链接或分享文案</label><span>自动识别图片</span></div>
+          <div class="xe-input-row extract-glass-field"><span class="extract-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.2-1.2"></path></svg></span><textarea id="sticker-url" autocomplete="off" required="" rows="2" placeholder="粘贴公众号文章链接，或整段分享文案…"></textarea><button id="sticker-start" class="xe-button xe-primary extract-submit" type="submit">开始提取 →</button></div>
+          <div class="xe-input-footer"><details><summary>在哪里复制分享链接？</summary><p>打开公众号文章，点击右上角的分享按钮，选择复制链接，然后粘贴到这里。</p></details><span>提取失败自动退还</span></div>
+        </form>
+        <div id="sticker-progress" class="xe-progress" hidden=""><span class="xe-spinner" aria-hidden="true"></span><span role="status">正在提取图片，请稍候…</span><span class="xe-progress-hint">完成后更新结果</span></div>
+        <div id="sticker-error" class="xe-error" role="alert" hidden=""></div>
+        <div id="sticker-empty" class="xe-empty sticker-empty-glass">
+          <div class="sticker-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m4 17 5-5 4 4 3-3 4 4"></path></svg></div>
+          <span class="sticker-empty-label">图片提取 · 准备开始</span><h2>找到想要的图片，<br>一键整理保存。</h2><p>粘贴公众号文章链接，预览图片、按需下载，<br>也可以选择参考图用于贴图复刻。</p>
+          <ol class="sticker-steps" aria-label="图片提取流程"><li><b>01</b> 粘贴文章链接</li><li><b>02</b> 提取图片素材</li><li><b>03</b> 预览并下载</li><li><b>04</b> 选择图片复刻</li></ol>
+        </div>
+        <div id="sticker-result" hidden=""></div>
+        <p class="xe-footer-note">请用于已获授权的素材整理与创作参考。</p>
+      </section>
+      <section id="xhs-extract" class="skill-page xhs-extract" aria-label="小红书内容提取" hidden="">
+        <header class="xe-page-head"><div><p class="xe-breadcrumb">内容创作 / 小红书内容提取</p><h1>小红书内容提取</h1><p class="xe-subtitle">粘贴分享链接，把文案和原始素材整理到一起。</p></div><span class="xe-auto-label">图文 / 视频自动识别</span></header>
+        <form id="xhs-extract-form" class="xe-input-card">
+          <div class="extract-link-label"><label for="xhs-extract-url">作品链接或分享文案</label><span>图文 / 视频自动识别</span></div>
+          <div class="xe-input-row extract-glass-field"><span class="extract-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.2-1.2"></path></svg></span><textarea id="xhs-extract-url" name="url" autocomplete="off" required="" rows="2" placeholder="粘贴小红书分享链接，或整段分享文案…"></textarea><button id="xhs-extract-start" class="xe-button xe-primary extract-submit" type="submit">开始提取 →</button></div>
+          <div class="xe-input-footer"><details><summary>在哪里复制分享链接？</summary><p>打开小红书作品，点击“分享 → 复制链接”，将整段分享文案粘贴到这里。若链接无法提取，请重新复制完整分享链接。</p></details><span>提取失败自动退还</span></div>
+        </form>
+        <div id="xhs-extract-progress" class="xe-progress" hidden=""><span class="xe-spinner" aria-hidden="true"></span><span id="xhs-extract-progress-text" role="status" aria-live="polite"></span><span class="xe-progress-hint">完成后更新结果</span></div>
+        <div id="xhs-extract-error" class="xe-error" role="alert" hidden=""></div>
+        <div id="xhs-extract-empty" class="xe-empty">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="17" y="9" width="43" height="59" rx="9"></rect><path d="M28 25h21M28 33h15M28 43h21M28 51h14"></path><rect x="43" y="44" width="26" height="23" rx="5" fill="#edf5ee"></rect><path d="m48 60 7-8 7 8"></path></svg>
+          <h2>一条链接，文案和素材一次整理好</h2><p>提取后，左边预览原图或视频，右边阅读与复制原文。<br>作品信息、话题标签和来源会一并保留。</p><div class="xe-output-tags"><span>标题与正文</span><span>原图 / 视频</span><span>话题与作品信息</span></div>
+        </div>
+        <div id="xhs-extract-result" hidden=""></div>
+        <p class="xe-footer-note">请用于已获授权的素材整理与创作参考。</p>
+        <dialog id="xhs-extract-lightbox" aria-labelledby="xe-lightbox-title"><header><h2 id="xe-lightbox-title">图片预览</h2><button type="button" class="xe-button" data-xe-close="">关闭</button></header><div class="xe-lightbox-image"><img alt=""></div><footer><button type="button" class="xe-button" data-xe-prev="" aria-label="上一张图片">← 上一张</button><span data-xe-lightbox-index=""></span><button type="button" class="xe-button" data-xe-next="" aria-label="下一张图片">下一张 →</button><button type="button" class="xe-button xe-primary" data-xe-download="">下载 PNG ↓</button></footer></dialog>
+      </section>
+
+      <!-- ============================================================
+           TAB · /douyin-extract — 抖音内容提取
+           ============================================================ -->
+      <section id="douyin-extract" class="skill-page douyin-extract" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / DOUYIN</span></span>
+          <span class="r"><i></i>抖音内容提取</span>
+        </div>
+        <header class="dy-page-head"><h1>抖音内容提取</h1><p>粘贴分享链接，把文案和作品素材整理到一起。</p></header>
+        <div class="skill-shell">
+          <div class="skill-form-col">
+            <form id="douyin-extract-form" class="skill-form extract-link-form">
+              <div class="extract-link-label"><label for="douyin-extract-url">作品链接或分享文案</label><span>图文 / 视频自动识别</span></div>
+              <div class="extract-glass-field"><span class="extract-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1l-1.2 1.2"></path><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1l1.2-1.2"></path></svg></span><textarea id="douyin-extract-url" name="url" autocomplete="off" required="" rows="2" placeholder="粘贴抖音分享链接，或整段分享文案…"></textarea><button id="douyin-extract-start" class="skill-primary extract-submit" type="submit">开始提取 →</button></div>
+              <div class="extract-form-foot"><details class="douyin-extract-hint"><summary>在哪里复制分享链接？</summary><p>打开抖音作品，点击「分享 → 复制链接」，将分享内容粘贴到这里。</p></details><span class="douyin-extract-notice">每次提取 1 积分 · 失败自动退还</span></div>
+            </form>
+          </div>
+
+          <div class="skill-output-col" aria-live="polite">
+            <div id="douyin-extract-empty" class="skill-empty douyin-extract-empty">
+              <span class="tag">提取工作流 <span class="dy-dot"></span> 准备开始</span>
+              <h2>先拿到干净素材，<br>再谈二创。</h2>
+              <p>一次提取会给出结构化元数据、文案原文，以及全部原图或最高码率的视频地址。</p>
+              <ol class="dy-steps" aria-label="抖音内容提取流程">
+                <li><b>01</b><span>粘贴作品链接</span></li>
+                <li><b>02</b><span>解析作品数据</span></li>
+                <li><b>03</b><span>取原图 / 转存视频</span></li>
+                <li><b>04</b><span>整理进你的内容库</span></li>
+              </ol>
+            </div>
+            <div id="douyin-extract-result" class="douyin-extract-result" hidden=""></div>
+            <div id="douyin-extract-error" class="douyin-extract-error" role="alert" hidden=""></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 2 · /workbench — 公众号创作（对话式共创）
+           ============================================================ -->
+
+            <section id="hotspots" class="hs-page" hidden="" aria-label="热点广场">
+        <header class="hs-head">
+          <div>
+            <h1>热点广场</h1>
+            <p>浏览各平台热榜，找到值得写的下一篇。</p>
+          </div>
+          <div class="hs-updated" id="hs-updated"><i></i><span>正在读取…</span></div>
+        </header>
+        <div class="hs-bar">
+          <label class="hs-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="hs-search" placeholder="搜热点关键词…" aria-label="搜索热点" autocomplete="off">
+          </label>
+          <div class="hs-platforms" id="hs-platforms"></div>
+        </div>
+        <p class="hs-banner" id="hs-banner" hidden=""></p>
+        <div class="hs-grid" id="hs-grid"></div>
+      </section>
+
+      <section id="topic-library" hidden="" aria-label="选题灵感库" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="topic-library-frame" title="选题灵感库" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;background:transparent"></iframe></section>
+      <section id="benchmark" hidden="" aria-label="爆款对标" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="benchmark-frame" title="爆款对标" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;background:transparent"></iframe></section>
+      <section id="lowfans" class="lf-page" hidden="" aria-label="低粉爆文榜">
+        <header class="lf-head">
+          <div>
+            <h1>低粉爆文</h1>
+            <p>没灵感、不知道写什么？看看小体量账号跑出来的高阅读文章，找到值得研究的选题。开通爆款情报会员，解锁完整榜单、搜索和原文。</p>
+          </div>
+          <div class="lf-stamp" id="lf-stamp"><span class="">榜单日期 2026-11-28</span></div>
+        </header>
+
+        <div class="lf-stats" id="lf-stats" hidden=""></div>
+        <button class="vi-membership-button" data-viral-insights-open="" type="button"><span data-viral-insights-state="" data-status="trial_available">开启 5 小时试用</span></button>
+
+        <p class="lf-note" id="lf-note">榜单口径：阅读 ≥ 1 万、账号常态阅读基线 ≤ 5000、阅读提升 ≥ 5 倍。<b>爆发倍率 = 本篇阅读 ÷ 账号基线</b>（是倍数，不是百分比）；基线取中位数与均值 35% 的较大者，窗口 90 天。</p>
+
+        <div class="lf-bar">
+          <label class="lf-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="lf-search" placeholder="搜标题或公众号…" aria-label="搜索低粉爆文" autocomplete="off">
+          </label>
+          <select class="lf-select" id="lf-sort" aria-label="排序方式">
+            <option value="burst">新入榜优先 · 爆文分</option>
+            <option value="read">新入榜优先 · 阅读数</option>
+            <option value="boost">新入榜优先 · 爆发倍率</option>
+            <option value="time">新入榜优先 · 发布时间</option>
+          </select>
+          <select class="lf-select" id="lf-days" aria-label="发布时间">
+            <option value="0">全部日期</option><option value="1">最近24小时</option>
+            <option value="3">最近3天</option><option value="7">最近7天</option>
+          </select>
+          <select class="lf-select" id="lf-read" aria-label="阅读量">
+            <option value="0">全部阅读量</option><option value="30000">3万以上</option>
+            <option value="50000">5万以上</option><option value="100000">10万以上</option>
+          </select>
+          <button class="lf-extra-btn" id="lf-extra-btn" type="button" aria-expanded="false" aria-controls="lf-extra">扩展筛选 ⌄</button>
+          <select class="lf-select" id="lf-date" aria-label="榜单日期"><option value="2026-11-28" selected="">2026-11-28</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-23">2026-11-23</option><option value="2026-11-22">2026-11-22</option><option value="2026-11-21">2026-11-21</option><option value="2026-11-20">2026-11-20</option><option value="2026-11-19">2026-11-19</option><option value="2026-11-18">2026-11-18</option><option value="2026-11-17">2026-11-17</option><option value="2026-11-16">2026-11-16</option><option value="2026-11-15">2026-11-15</option><option value="2026-11-14">2026-11-14</option><option value="2026-11-13">2026-11-13</option><option value="2026-11-12">2026-11-12</option><option value="2026-11-11">2026-11-11</option><option value="2026-11-10">2026-11-10</option><option value="2026-11-09">2026-11-09</option><option value="2026-11-08">2026-11-08</option><option value="2026-11-07">2026-11-07</option><option value="2026-11-06">2026-11-06</option><option value="2026-11-05">2026-11-05</option><option value="2026-11-04">2026-11-04</option><option value="2026-11-03">2026-11-03</option><option value="2026-11-02">2026-11-02</option><option value="2026-11-01">2026-11-01</option><option value="2026-10-31">2026-10-31</option><option value="2026-10-30">2026-10-30</option></select>
+          <button class="lf-export" id="lf-export" type="button">导出 CSV</button>
+          <span class="lf-bar-tail" id="lf-bar-tail">1–5 / 共 7881 篇</span>
+        </div>
+        <div class="lf-extra" id="lf-extra" hidden="">
+          <label class="lf-field"><span>账号历史阅读基线</span>
+            <select id="lf-base" aria-label="账号历史阅读基线">
+              <option value="0">不限</option><option value="1000">1千以下</option>
+              <option value="3000">3千以下</option><option value="5000">5千以下</option>
+            </select></label>
+          <label class="lf-field"><span>爆发倍率</span>
+            <select id="lf-boost" aria-label="爆发倍率">
+              <option value="0">不限</option><option value="20">20倍以上</option>
+              <option value="40">40倍以上</option><option value="80">80倍以上</option>
+            </select></label>
+          <label class="lf-field lf-field-disabled"><span>账号粉丝量</span>
+            <button type="button" disabled="" title="现有数据无可信粉丝量">待接入粉丝数据</button></label>
+          <button class="lf-reset" id="lf-reset" type="button">重置筛选</button>
+        </div>
+
+        <div class="lf-tracks" id="lf-tracks" role="group" aria-label="按赛道筛选"><button type="button" class="lf-track" data-track="" aria-pressed="true" title="全部 · 7881 篇">全部<n>7881</n></button><button type="button" class="lf-track" data-track="财经" aria-pressed="false" title="财经 · 244 篇">财经<n>244</n></button><button type="button" class="lf-track" data-track="时事" aria-pressed="false" title="时事 · 91 篇">时事<n>91</n></button><button type="button" class="lf-track" data-track="科技" aria-pressed="false" title="科技 · 108 篇">科技<n>108</n></button><button type="button" class="lf-track" data-track="教育" aria-pressed="false" title="教育 · 558 篇">教育<n>558</n></button><button type="button" class="lf-track" data-track="健康" aria-pressed="false" title="健康 · 464 篇">健康<n>464</n></button><button type="button" class="lf-track" data-track="娱乐" aria-pressed="false" title="娱乐 · 247 篇">娱乐<n>247</n></button><button type="button" class="lf-track" data-track="生活" aria-pressed="false" title="生活 · 307 篇">生活<n>307</n></button><button type="button" class="lf-track" data-track="文化" aria-pressed="false" title="文化 · 124 篇">文化<n>124</n></button><button type="button" class="lf-track" data-track="职场" aria-pressed="false" title="职场 · 92 篇">职场<n>92</n></button><button type="button" class="lf-track" data-track="商业" aria-pressed="false" title="商业 · 159 篇">商业<n>159</n></button><button type="button" class="lf-track" data-track="汽车" aria-pressed="false" title="汽车 · 204 篇">汽车<n>204</n></button><button type="button" class="lf-track" data-track="房产" aria-pressed="false" title="房产 · 63 篇">房产<n>63</n></button><button type="button" class="lf-track" data-track="体育" aria-pressed="false" title="体育 · 234 篇">体育<n>234</n></button><button type="button" class="lf-track" data-track="军事" aria-pressed="false" title="军事 · 361 篇">军事<n>361</n></button><button type="button" class="lf-track" data-track="法律" aria-pressed="false" title="法律 · 434 篇">法律<n>434</n></button><button type="button" class="lf-track" data-track="政务" aria-pressed="false" title="政务 · 208 篇">政务<n>208</n></button><button type="button" class="lf-track" data-track="科学" aria-pressed="false" title="科学 · 132 篇">科学<n>132</n></button><button type="button" class="lf-track" data-track="母婴" aria-pressed="false" title="母婴 · 43 篇">母婴<n>43</n></button><button type="button" class="lf-track" data-track="情感" aria-pressed="false" title="情感 · 184 篇">情感<n>184</n></button><button type="button" class="lf-track" data-track="读书" aria-pressed="false" title="读书 · 55 篇">读书<n>55</n></button><button type="button" class="lf-track" data-track="摄影" aria-pressed="false" title="摄影 · 105 篇">摄影<n>105</n></button><button type="button" class="lf-track" data-track="设计" aria-pressed="false" title="设计 · 11 篇">设计<n>11</n></button><button type="button" class="lf-track" data-track="农业" aria-pressed="false" title="农业 · 76 篇">农业<n>76</n></button><button type="button" class="lf-track" data-track="宗教" aria-pressed="false" title="宗教 · 21 篇">宗教<n>21</n></button><button type="button" class="lf-track" data-track="美食" aria-pressed="false" title="美食 · 智能归类 · 27 篇">美食 · 智能归类<n>27</n></button><button type="button" class="lf-track" data-track="音乐" aria-pressed="false" title="音乐 · 智能归类 · 34 篇">音乐 · 智能归类<n>34</n></button><button type="button" class="lf-track" data-track="其他" aria-pressed="false" title="其他 · 3295 篇">其他<n>3295</n></button></div>
+        <div id="lf-list"><div class="vi-preview"><ul class="lf-list"><li class="lf-row">
+        <span class="lf-rank is-top">1</span>
+        <span class="lf-title">牛肉各部位识别图</span>
+        <div class="lf-meta"><span class="lf-name">风轻云净a的印记</span>
+          <span class="lf-type">其他</span><span>2026-11-26</span></div>
+        <div class="lf-metrics"><span>阅读 <b>10万+</b></span></div>
+        <div class="lf-side"><div class="lf-side-top"><span class="lf-boost">78.6<small>× 爆发</small></span></div></div>
+      </li><li class="lf-row">
+        <span class="lf-rank is-top2">2</span>
+        <span class="lf-title">憨憨滴美女，越看越好看！（组图）</span>
+        <div class="lf-meta"><span class="lf-name">荣光影像</span>
+          <span class="lf-type">摄影</span><span class="lf-type">本期新入榜</span><span>2026-11-27</span></div>
+        <div class="lf-metrics"><span>阅读 <b>10万+</b></span></div>
+        <div class="lf-side"><div class="lf-side-top"><span class="lf-boost">88.0<small>× 爆发</small></span></div></div>
+      </li><li class="lf-row">
+        <span class="lf-rank is-top3">3</span>
+        <span class="lf-title">准点下班被全群通报罚500，员工当场转1000反问“敢不敢收”，领导瞬间哑火</span>
+        <div class="lf-meta"><span class="lf-name">青科网事</span>
+          <span class="lf-type">其他</span><span>2026-11-26</span></div>
+        <div class="lf-metrics"><span>阅读 <b>10万+</b></span></div>
+        <div class="lf-side"><div class="lf-side-top"><span class="lf-boost">102<small>× 爆发</small></span></div></div>
+      </li><li class="lf-row">
+        <span class="lf-rank">4</span>
+        <span class="lf-title">波司登卖不动了</span>
+        <div class="lf-meta"><span class="lf-name">财闻</span>
+          <span class="lf-type">商业</span><span>2026-11-26</span></div>
+        <div class="lf-metrics"><span>阅读 <b>10万+</b></span></div>
+        <div class="lf-side"><div class="lf-side-top"><span class="lf-boost">61.0<small>× 爆发</small></span></div></div>
+      </li><li class="lf-row">
+        <span class="lf-rank">5</span>
+        <span class="lf-title">枫！叶！女！神！开！选！🤩</span>
+        <div class="lf-meta"><span class="lf-name">湘农青年</span>
+          <span class="lf-type">其他</span><span class="lf-type">本期新入榜</span><span>2026-11-26</span></div>
+        <div class="lf-metrics"><span>阅读 <b>7.4万</b></span></div>
+        <div class="lf-side"><div class="lf-side-top"><span class="lf-boost">55.8<small>× 爆发</small></span></div></div>
+      </li></ul>
+        <div class="vi-lock"><strong>开启 5 小时免费试用，查看完整榜单</strong>
+        <p>解锁原文、搜索、排序和赛道筛选。试用由你主动开启，未开启不计时、不扣费；导出另按积分计费。</p>
+        <button type="button" class="vi-primary" data-viral-insights-open="">查看试用权益</button></div></div></div>
+        <button class="lf-more" id="lf-more" type="button" hidden="">加载更多</button>
+        <div class="lf-shade" id="lf-shade" hidden=""></div>
+        <aside class="lf-drawer" id="lf-drawer" role="dialog" aria-modal="true" aria-label="文章分析详情" hidden=""></aside>
+      </section>
+
+<section id="image-board" class="ib-page" hidden="" aria-label="低粉爆图">
+        <header class="ib-head">
+          <div>
+            <h1>低粉爆图</h1>
+            <p>不知道做什么贴图？先看看高阅读内容的封面和主题，找到下一篇灵感。开通爆款情报会员，可查看完整榜单、数据和原文。</p>
+          </div>
+          <div class="ib-stamp" id="ib-stamp"><span>榜单日期 <b>2026-11-28</b></span></div>
+        </header>
+        <button class="vi-membership-button" data-viral-insights-open="" type="button"><span data-viral-insights-state="" data-status="trial_available">开启 5 小时试用</span></button>
+
+        <div class="ib-bar">
+          <label class="ib-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input id="ib-search" placeholder="搜标题…" aria-label="搜索低粉爆图" autocomplete="off">
+          </label>
+          <select class="ib-select" id="ib-sort" aria-label="排序方式">
+            <option value="read">按阅读量从高到低</option>
+            <option value="share">万阅优先 · 最新数据与分享数</option>
+            <option value="time">万阅优先 · 最新数据与发布时间</option>
+          </select>
+          <select class="ib-select" id="ib-days" aria-label="发布时间">
+            <option value="0">全部日期</option><option value="1">最近24小时</option>
+            <option value="3">最近3天</option><option value="7">最近7天</option>
+          </select>
+          <select class="ib-select" id="ib-read" aria-label="阅读量">
+            <option value="0">全部阅读量</option><option value="30000">3万以上</option>
+            <option value="50000">5万以上</option><option value="100000">10万以上</option>
+          </select>
+          <button class="ib-extra-btn" id="ib-extra-btn" type="button" aria-expanded="false" aria-controls="ib-extra">扩展筛选 ⌄</button>
+          <select class="ib-select" id="ib-date" aria-label="数据日期" hidden=""></select>
+          <span class="ib-tail" id="ib-tail">预览 5 条 · 2026-11-28（当日 34 条，历史补充 5600 条）</span>
+        </div>
+        <div class="ib-extra" id="ib-extra" hidden="">
+          <label class="ib-field"><span>内容形式</span>
+            <select id="ib-shape" aria-label="内容形式">
+              <option value="all">全部</option><option value="first">图片为主</option>
+              <option value="mixed">图文混排</option>
+            </select></label>
+          <label class="ib-field"><span>配图张数</span>
+            <select id="ib-num" aria-label="配图张数">
+              <option value="0">不限</option><option value="5">5张以上</option>
+              <option value="8">8张以上</option>
+            </select></label>
+          <label class="ib-field ib-field-disabled"><span>账号粉丝量</span>
+            <button type="button" disabled="" title="现有数据无可信粉丝量">待接入粉丝数据</button></label>
+          <button class="ib-reset" id="ib-reset" type="button">重置筛选</button>
+        </div>
+
+        <div class="ib-tracks" id="ib-tracks" role="group" aria-label="按公众号赛道筛选"><button type="button" class="ib-track is-active" data-type="" title="全部 · 5634 篇" aria-pressed="true">全部<n>5634</n></button><button type="button" class="ib-track" data-type="法律" title="法律 · 92 篇" aria-pressed="false">法律<n>92</n></button><button type="button" class="ib-track" data-type="文化" title="文化 · 122 篇" aria-pressed="false">文化<n>122</n></button><button type="button" class="ib-track" data-type="职场" title="职场 · 89 篇" aria-pressed="false">职场<n>89</n></button><button type="button" class="ib-track" data-type="其他" title="其他 · 2578 篇" aria-pressed="false">其他<n>2578</n></button><button type="button" class="ib-track" data-type="教育" title="教育 · 201 篇" aria-pressed="false">教育<n>201</n></button><button type="button" class="ib-track" data-type="政务" title="政务 · 15 篇" aria-pressed="false">政务<n>15</n></button><button type="button" class="ib-track" data-type="财经" title="财经 · 126 篇" aria-pressed="false">财经<n>126</n></button><button type="button" class="ib-track" data-type="健康" title="健康 · 370 篇" aria-pressed="false">健康<n>370</n></button><button type="button" class="ib-track" data-type="生活" title="生活 · 227 篇" aria-pressed="false">生活<n>227</n></button><button type="button" class="ib-track" data-type="体育" title="体育 · 388 篇" aria-pressed="false">体育<n>388</n></button><button type="button" class="ib-track" data-type="摄影" title="摄影 · 170 篇" aria-pressed="false">摄影<n>170</n></button><button type="button" class="ib-track" data-type="娱乐" title="娱乐 · 376 篇" aria-pressed="false">娱乐<n>376</n></button><button type="button" class="ib-track" data-type="汽车" title="汽车 · 203 篇" aria-pressed="false">汽车<n>203</n></button><button type="button" class="ib-track" data-type="读书" title="读书 · 68 篇" aria-pressed="false">读书<n>68</n></button><button type="button" class="ib-track" data-type="科学" title="科学 · 63 篇" aria-pressed="false">科学<n>63</n></button><button type="button" class="ib-track" data-type="商业" title="商业 · 66 篇" aria-pressed="false">商业<n>66</n></button><button type="button" class="ib-track" data-type="情感" title="情感 · 118 篇" aria-pressed="false">情感<n>118</n></button><button type="button" class="ib-track" data-type="母婴" title="母婴 · 64 篇" aria-pressed="false">母婴<n>64</n></button><button type="button" class="ib-track" data-type="房产" title="房产 · 51 篇" aria-pressed="false">房产<n>51</n></button><button type="button" class="ib-track" data-type="军事" title="军事 · 149 篇" aria-pressed="false">军事<n>149</n></button><button type="button" class="ib-track" data-type="科技" title="科技 · 44 篇" aria-pressed="false">科技<n>44</n></button><button type="button" class="ib-track" data-type="设计" title="设计 · 13 篇" aria-pressed="false">设计<n>13</n></button><button type="button" class="ib-track" data-type="农业" title="农业 · 26 篇" aria-pressed="false">农业<n>26</n></button><button type="button" class="ib-track" data-type="宗教" title="宗教 · 6 篇" aria-pressed="false">宗教<n>6</n></button><button type="button" class="ib-track" data-type="时事" title="时事 · 9 篇" aria-pressed="false">时事<n>9</n></button></div>
+        <div id="ib-grid" class=""><div class="vi-preview"><div class="ib-grid"><article class="ib-card">
+      <div class="ib-cover"><img src="/api/image-board/preview-cover?index=1" alt="" loading="lazy" decoding="async" data-fallback="一个" class="is-ready">
+        <span class="ib-rank is-top">1</span></div>
+      <div class="ib-body"><b class="ib-title">一个女人富不富，看她微信就知道</b>
+        <div class="ib-facts"><em>读书</em></div></div></article><article class="ib-card">
+      <div class="ib-cover"><img src="/api/image-board/preview-cover?index=2" alt="" loading="lazy" decoding="async" data-fallback="红果" class="is-ready">
+        <span class="ib-rank is-top">2</span></div>
+      <div class="ib-body"><b class="ib-title">红果不收你一分钱，凭什么半年赚 20…</b>
+        <div class="ib-facts"><em>其他</em></div></div></article><article class="ib-card">
+      <div class="ib-cover"><img src="/api/image-board/preview-cover?index=3" alt="" loading="lazy" decoding="async" data-fallback="所谓" class="is-ready">
+        <span class="ib-rank is-top">3</span></div>
+      <div class="ib-body"><b class="ib-title">所谓三寸金莲，是刻在骨血里的千年伤痕</b>
+        <div class="ib-facts"><em>文化</em></div></div></article><article class="ib-card">
+      <div class="ib-cover"><img src="/api/image-board/preview-cover?index=4" alt="" loading="lazy" decoding="async" data-fallback="那些" class="is-ready">
+        <span class="ib-rank">4</span></div>
+      <div class="ib-body"><b class="ib-title">那些被判死缓的贪官，最后都怎么样了</b>
+        <div class="ib-facts"><em>法律</em></div></div></article><article class="ib-card">
+      <div class="ib-cover"><img src="/api/image-board/preview-cover?index=5" alt="" loading="lazy" decoding="async" data-fallback="原来" class="is-ready">
+        <span class="ib-rank">5</span></div>
+      <div class="ib-body"><b class="ib-title">原来APEC礼宾用车，是全国各地红旗…</b>
+        <div class="ib-facts"><em>汽车</em></div></div></article></div>
+      <div class="vi-lock"><strong>解锁完整榜单、阅读数据和原文</strong>
+      <p>低粉爆文、低粉爆图和选题灵感库共用权益。开启后才开始免费试用计时，未开启不会扣费；筛选、排序和搜索在开启后可用。</p>
+      <button type="button" class="vi-primary" data-viral-insights-open="">查看权益</button></div></div></div>
+        <div class="ib-shade" id="ib-shade" hidden=""></div>
+        <aside class="ib-drawer" id="ib-drawer" role="dialog" aria-modal="true" aria-label="图片分析详情" hidden=""></aside>
+      </section>
+
+<section id="video-board" class="vb-page" hidden="" aria-label="抖音低粉爆款视频榜">
+  <header class="vb-head">
+    <div><h1>低粉爆款视频</h1><p>小账号也能跑出爆款。按行业发现值得研究的抖音视频，找到选题和内容灵感。</p></div>
+    <span class="vb-stamp" id="vb-stamp">正在读取…</span>
+  </header>
+  <div class="vb-member"><button class="vi-membership-button" data-viral-insights-open="" type="button"><span data-viral-insights-state="" data-status="trial_available">开启 5 小时试用</span></button></div>
+  <div class="vb-bar">
+    <label class="vb-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="vb-search" placeholder="搜索视频标题或作者…" aria-label="搜索视频" maxlength="80" autocomplete="off">
+    </label>
+    <select class="vb-select" id="vb-sort" aria-label="榜单排序">
+      <option value="rank">榜单排名</option><option value="play">按播放量</option><option value="like">按点赞量</option><option value="time">按发布时间</option>
+    </select>
+    <select class="vb-select" id="vb-days" aria-label="发布时间">
+      <option value="0">近1天榜单</option><option value="1">近24小时发布</option><option value="3">近3天发布</option><option value="7">近7天发布</option>
+    </select>
+    <select class="vb-select" id="vb-fans" aria-label="账号粉丝量">
+      <option value="0">全部粉丝量</option><option value="10000">1万粉以下</option><option value="50000">5万粉以下</option><option value="100000">10万粉以下</option>
+    </select>
+  </div>
+  <div class="vb-meta" id="vb-meta" role="status" aria-live="polite">正在读取数据源状态…</div>
+  <div class="vb-tracks" id="vb-tracks" role="group" aria-label="行业赛道"></div>
+  <div class="vb-grid" id="vb-grid"></div>
+  <button class="vb-more" id="vb-more" type="button" hidden="">加载更多</button>
+  <button class="vb-more" id="vb-unlock" type="button" hidden="">开通会员查看完整榜单</button>
+  <div class="vb-shade" id="vb-shade" hidden=""></div>
+  <aside class="vb-drawer" id="vb-drawer" role="dialog" aria-modal="true" aria-label="视频详情" hidden=""></aside>
+</section>
+
+<section id="wechat-plus" class="wechat-plus-page" aria-label="公众号创作 Plus" hidden="" data-mobile-pane="chat" data-wp-stage="brief" data-mobile-editing="false">
+  <header class="wp-mobile-top">
+    <a href="/more" data-view="more" aria-label="返回创作中心">‹</a>
+    <strong>公众号创作 Plus</strong>
+    <div data-wp-mobile-history=""></div>
+  </header>
+  <header class="wp-header"><div><p class="wp-eyebrow">内容创作 / PLUS</p><h1>公众号创作 <span>Plus</span></h1><p>从一个想法开始，一起把文章写好。</p></div><button type="button" data-wp-new="">＋ 新创作</button></header>
+  <div class="wp-mobile-switch" role="tablist" aria-label="公众号创作视图切换"><button type="button" role="tab" aria-selected="true" data-wp-pane="chat" aria-label="对话创作">创作</button><button type="button" role="tab" aria-selected="false" data-wp-pane="doc" aria-label="正文预览">正文</button></div>
+  <div class="wp-workspace">
+    <aside class="wp-conversation" aria-label="创作对话">
+      <div class="wp-conversation-head"><span class="wp-online"></span><strong>你的写作搭档</strong><span data-wp-phase="" class="wp-phase" hidden=""></span><label class="wp-history-label">历史<select data-wp-history="" aria-label="打开历史创作"><option value="">历史创作</option></select></label></div><p data-wp-history-warning="" role="status" hidden="">部分历史创作暂未加载，请稍后重试；原始内容仍然保留。</p>
+      <div data-wp-messages="" class="wp-messages" aria-live="polite"><p class="wp-message">你好，把想写的方向或已有文章发给我。我们先找到值得讲的角度，再一起把它写清楚。</p></div>
+      <div data-wp-options="" class="wp-options"></div>
+      <div data-wp-progress="" class="wp-progress" role="status" hidden=""><span data-wp-progress-text=""></span><button type="button" data-wp-cancel="" hidden="">取消</button></div>
+      <p data-wp-error="" class="wp-error" role="alert" hidden=""></p>
+      <form data-wp-form="" class="wp-composer" id="wp-composer-form"><div class="wp-mobile-brief-heading"><h1>这次想写什么？</h1><button data-wp-mobile-new="" type="button" hidden="">新创作</button></div><div data-wp-brief="" class="wp-brief"><label for="wp-topic">文章主题</label><input id="wp-topic" data-wp-topic-input="" type="text" maxlength="240" placeholder="例如：下班后两小时，怎么学 AI" autocomplete="off"><label for="wp-requirements">写作要求</label><textarea id="wp-requirements" data-wp-requirements-input="" rows="3" maxlength="2000" placeholder="写给谁看，什么语气，必须写进哪些点，别写成什么样。想到哪写到哪。"></textarea><div class="wp-length"><label for="wp-length">多少字</label><div class="wp-length-row"><input id="wp-length" data-wp-length-input="" type="number" inputmode="numeric" min="100" max="20000" step="50" autocomplete="off" aria-label="文章正文字数"><span class="wp-length-unit">字</span><span class="wp-length-hint">上下浮动不超过 50 字</span></div></div><details data-wp-materials="" class="wp-materials"><summary class="wp-materials-title"><span class="wp-desktop-materials-title">补充素材（可选）</span><span class="wp-mobile-materials-title">字数与参考素材</span></summary><div class="wp-material-fields"><label for="wp-material">文章内容</label><textarea id="wp-material" data-wp-material-input="" rows="3" maxlength="30000" placeholder="粘贴文章、笔记或事实材料"></textarea><label for="wp-source-url">文章链接（可多条，分号或换行分隔）</label><textarea id="wp-source-url" data-wp-source-input="" rows="2" maxlength="6000" placeholder="https://mp.weixin.qq.com/...
+多条用分号 ; 或换行隔开，最多 3 篇，会分别提取原文综合"></textarea></div></details></div><div data-wp-followup="" class="wp-followup" hidden=""><label for="wp-input">补充创作要求</label><textarea id="wp-input" data-wp-input="" rows="2" placeholder="例如：补充读者、语气或文章目的……" maxlength="30000" aria-label="补充创作要求"></textarea></div><div class="wp-composer-actions"><small data-wp-pricing="">主题必填；素材和链接可选。澄清与追问免费，按实际动作结算。</small><button type="submit" data-wp-send="" form="wp-composer-form">开始创作 ↑</button></div></form>
+    </aside>
+    <article class="wp-document" aria-label="文章工作区">
+      <div class="wp-doc-toolbar"><div class="wp-tabs" role="tablist" aria-label="文章视图"><button type="button" role="tab" aria-selected="true" data-wp-tab="draft">正文</button><button type="button" role="tab" aria-selected="false" data-wp-tab="preview">排版预览</button><button type="button" role="tab" aria-selected="false" data-wp-tab="review">复核与来源</button></div><div class="wp-toolbar-meta"><span data-wp-layout-theme="" class="wp-layout-theme" hidden="" title="排版模式 · 模板模式"></span><span data-wp-save-state=""></span></div></div>
+      <div data-wp-panel="draft" class="wp-draft-panel" role="tabpanel"><div data-wp-empty="" class="wp-empty"><span class="wp-paper-icon" aria-hidden="true">✎</span><h2>好文章，从一个具体想法开始</h2><p>在左侧聊想法、选角度，正文会出现在这里。<br>你也可以带着已有文章来修改。</p><div class="wp-starters"><button type="button" data-wp-prompt="我想写一篇关于普通人使用 AI 提高工作效率的公众号文章，先帮我推荐几个选题。">帮我找到值得写的角度 ↗</button><button type="button" data-wp-import="">我有文章，想继续打磨 ↗</button></div></div><div class="wp-mobile-read-head"><span data-wp-mobile-status="" role="status">正文</span><button type="button" data-wp-mobile-copy="" disabled="">复制正文</button></div><div class="wp-mobile-reader" data-wp-reader="" hidden=""></div><textarea data-wp-editor="" aria-label="文章 Markdown 正文" spellcheck="false" hidden=""></textarea></div>
+      <div data-wp-panel="preview" class="wp-preview-panel" role="tabpanel" hidden=""><p data-wp-preview-empty="">成稿后，告诉我“排版看看”，即可生成预览。</p><iframe data-wp-preview="" title="公众号文章排版预览" sandbox="" hidden=""></iframe></div>
+      <details data-wp-legacy-images="" class="wp-legacy-images" hidden=""><summary>查看历史文章配图</summary><div data-wp-legacy-image-list=""></div></details>
+      <div data-wp-panel="review" class="wp-review-panel" role="tabpanel" hidden=""><h3>复核与来源</h3><p>还未复核。成稿后可告诉我“检查一下这篇文章”。</p><h4>来源与限制</h4><p>尚无可展示的公开来源。</p></div>
+      <footer class="wp-doc-footer"><label>版本 <select data-wp-versions="" aria-label="查看历史版本"><option value="">当前正文</option></select></label><div><button type="button" data-wp-copy="" disabled="">复制正文</button><button type="button" data-wp-copy-html="" disabled="">复制排版</button><button type="button" data-wp-download="" disabled="">下载 Markdown</button><button type="button" data-wp-save="" disabled="">保存修改</button><button type="button" class="wp-desktop-format" data-wp-desktop-format="" disabled="">去排版 ›</button></div></footer>
+      <div class="wp-mobile-delivery" data-wp-mobile-delivery="" hidden="">
+        <button type="button" data-wp-mobile-edit="">继续修改</button>
+        <button type="button" data-wp-mobile-save="" hidden="">保存修改</button>
+        <button type="button" data-wp-mobile-format="">去排版</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 公众号排版：粘贴正文 → 描述风格 → Skill 生成 → 复制到公众号。
+     UI 稿 v6.4：浅绿玻璃壳 + 300px 源稿栏 + 中央 390px 单焦点纸舞台 + 底部六套固定排版胶片。
+     所有 data-mpf-* 钩子、开始排版与云端 Skill 链路保持原样，只重排 UI 层。 -->
+<section id="article-cover" class="skill-page" aria-label="文章封面生成" hidden="" style="height:calc(100vh - 80px)!important;min-height:900px!important;padding:0;overflow:auto"><iframe title="文章封面生成" data-lazy-src="/article-cover?embed=1" style="display:block!important;width:100%!important;height:calc(100vh - 80px)!important;min-height:900px!important;border:0;background:#f5faf5"></iframe></section><section id="mp-format" class="skill-page mp-format" aria-label="公众号排版" hidden="" data-mpf-mobile-pane="edit" data-mpf-focus="0" style="--mpf-viewport-height: 800px; --mpf-viewport-top: 0px;">
+  <header class="mpf-mobile-header">
+    <div class="mpf-mobile-nav">
+      <a href="/more" aria-label="返回创作工具"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"></path></svg></a>
+      <strong>公众号排版</strong>
+      <button type="button" data-mpf-mobileparams="" aria-label="排版参数"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"></path><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="17" r="2"></circle></svg></button>
+    </div>
+    <div class="mpf-mobile-tabs" role="group" aria-label="排版视图">
+      <button type="button" data-mpf-mobileedit="" aria-pressed="true">原文</button>
+      <button type="button" data-mpf-mobilepreview="" aria-pressed="false" disabled="">预览</button>
+    </div>
+  </header>
+
+
+  <header class="mpf-top">
+    <a class="mpf-back" href="/">← 返回工作台</a>
+    <span class="mpf-doc" data-mpf-doc="" hidden=""></span>
+    <span class="mpf-badge" data-mpf-badge="" hidden=""><i></i>排版已生效</span>
+    <div class="mf-steps" role="group" aria-label="排版流程">
+      <span class="mf-step on"><b>01</b>内容</span><i class="mf-join"></i>
+      <span class="mf-step"><b>02</b>版式</span><i class="mf-join"></i>
+      <span class="mf-step"><b>03</b>交付</span>
+    </div>
+    <div class="mpf-seg" data-mpf-view="" role="group" aria-label="预览视图">
+      <button type="button" data-mpf-viewbtn="read" class="on">阅读</button>
+      <button type="button" data-mpf-viewbtn="ruler">标尺</button>
+      <button type="button" data-mpf-viewbtn="compare">对照</button>
+    </div>
+    <span class="mpf-spacer"></span>
+    <button type="button" class="mpf-tool mpf-v2only" data-mpf-v2req="">排版要求 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"></path><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="17" r="2"></circle></svg></button>
+    <button type="button" class="mpf-tool" data-mpf-drawerbtn="">参数</button>
+    <button type="button" class="mpf-primary" data-mpf-copy="" disabled="">复制到公众号</button>
+    <button type="button" class="mpf-primary mpf-v2only mpf-v2-main" data-mpf-v2main="" disabled="">开始排版 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+  </header>
+
+  <!-- 旧版引导动线：UI 稿未标注，节点与 renderSteps() 逻辑保留但不在主界面显示 -->
+  <div class="mpf-legacy">
+    <div class="v3-meta">
+      <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / MP FORMAT</span></span>
+      <span class="r"><i></i>公众号排版</span>
+    </div>
+    <header class="mpf-hero">
+      <div>
+        <h1>文章粘进来，<em>带样式复制走</em></h1>
+        <p>挑选样式并复制富文本；粘贴到公众号后台后请检查最终效果</p>
+      </div>
+      <ol class="mpf-steps" data-mpf-steps="" aria-label="使用步骤">
+        <li class="on" data-step="1"><span class="n">1</span><div><b>粘贴文章</b><small>左边贴，右边出样子</small></div></li>
+        <li class="sep" aria-hidden="true">›</li>
+        <li data-step="2"><span class="n">2</span><div><b>挑个样式</b><small>点一张卡就换</small></div></li>
+        <li class="sep" aria-hidden="true">›</li>
+        <li data-step="3"><span class="n">3</span><div><b>复制去公众号</b><small>到后台粘贴就发</small></div></li>
+      </ol>
+    </header>
+  </div>
+
+  <div class="mpf-workspace">
+    <section class="mpf-editor-panel">
+      <div class="mpf-v2-src">
+      <div class="mf-src-hd"><span class="no">01</span><b>源稿</b><h1 class="mpf-mobile-title">文章正文</h1><span class="mf-cnt" data-mpf-wc="">0 字 · Markdown</span><span class="mpf-v2only mpf-v2-headacts"><button type="button" data-mpf-v2demo="">使用示例</button><button type="button" data-mpf-v2import="">导入</button><button type="button" data-mpf-v2clearsource="">清空</button></span></div>
+      <div class="mpf-ed-head"><b>原文</b><span class="mpf-tag">边写边排</span></div>
+      <div class="mpf-editor">
+        <textarea data-mpf-input="" spellcheck="false" aria-label="文章正文" placeholder="把公众号正文粘到这里"></textarea>
+        <div class="mpf-empty" data-mpf-empty=""><div class="ic">✎</div><p>先把文章贴进来，马上就有样子了</p></div>
+      </div>
+      <div class="mpf-ed-foot">
+        <span data-mpf-source="">纯文本 / Markdown 都行，Word、飞书粘贴也能认</span>
+        <span class="mpf-aistate" data-mpf-aistate="" hidden=""></span>
+        <span class="grow"></span>
+        <button type="button" class="mpf-mobile-paste mpf-link tiny" data-mpf-mobilepaste="">粘贴</button>
+        <button type="button" class="mpf-link tiny" data-mpf-demo="">用示例</button>
+        <button type="button" class="mpf-link tiny" data-mpf-import="">导入文件</button>
+        <button type="button" class="mpf-link tiny" data-mpf-clear="" hidden="">清空</button>
+      </div>
+      <input type="file" data-mpf-file="" accept=".md,.txt,text/markdown,text/plain" hidden="">
+      </div><!-- /mpf-v2-src -->
+      <!-- V2 常驻自定义输入卡（仅 PC ≥1081px 显示；手机端复用原 .mpf-style-brief） -->
+      <section class="mpf-v2-custom mpf-v2only" data-mpf-v2custompane="">
+        <div class="mpf-v2-pane-hd"><span class="mpf-v2-spark" aria-hidden="true">✦</span><h2>02 · 描述你想要的排版</h2><span class="mpf-v2-badge" data-mpf-v2badge="">AI 自定义</span></div>
+        <p class="mpf-v2-pane-desc">不用挑模板，用自己的话说想要什么风格。</p>
+        <label class="mpf-v2-label" for="mpf-v2-style">自定义排版要求</label>
+        <textarea id="mpf-v2-style" class="mpf-v2-textarea" data-mpf-v2styleinput="" data-mpf-styleinput="" maxlength="500" rows="3" placeholder="例如：标题用宋体，整体留白多一些，正文简洁舒适，用墨绿色点缀小标题，不要花哨的装饰。"></textarea>
+        <div class="mpf-v2-counter" data-mpf-v2counter="">0 / 500</div>
+        <div class="mpf-v2-prompts" aria-label="自定义风格示例"><span>试试：</span><button type="button" data-mpf-v2chip="极简编辑风，宋体标题，正文清爽，增加段落留白">极简编辑风</button><button type="button" data-mpf-v2chip="像杂志专栏一样，标题醒目，正文舒适，留白多一些">杂志质感</button><button type="button" data-mpf-v2chip="深墨绿配色，标题清晰，重点用浅绿背景突出，适合干货教程">知识干货</button></div>
+        <div class="mpf-v2-pane-foot"><span>输入内容不会改写原文 · <b>1 积分/次</b></span><button type="button" class="mpf-v2-clear" data-mpf-v2clear="" hidden="">清除要求</button></div>
+      </section>
+      
+      <!-- V2 03 预设版式卡（仅 PC ≥1081px；与底部 strip 共用同一 data-theme 状态） -->
+      <section class="mpf-v2-preset mpf-v2only" data-mpf-v2presetpane="">
+        <div class="mpf-v2-pane-hd"><h2>03 · 或者选现成版式</h2><span class="mpf-v2-badge">6 套精选样式</span></div>
+        <p class="mpf-v2-pane-desc">不想描述？直接选择预设版式，切换即可预览。</p>
+        <div class="mpf-v2-themes" data-mpf-v2themes="" role="group" aria-label="选择版式"><button type="button" class="mpf-theme" data-theme="moyu-green" title="卡片丰富，适合信息密集内容" style="--c:#059669"><span class="mpf-ck">✓</span><i class="mpf-theme-n">01</i><span class="mpf-mini"></span><b>绿卡片</b><small>教程 · 清单</small></button><button type="button" class="mpf-theme v-red" data-theme="red-white" title="经典编辑风，编号章节与引言卡" style="--c:#dc2626"><span class="mpf-ck">✓</span><i class="mpf-theme-n">02</i><span class="mpf-mini red"></span><b>红标题</b><small>观点 · 长文</small></button><button type="button" class="mpf-theme v-graphite" data-theme="graphite-minimal" title="石墨灰阶、细线与理性留白" style="--c:#52525b"><span class="mpf-ck">✓</span><i class="mpf-theme-n">03</i><span class="mpf-mini graphite"></span><b>灰细线</b><small>科技 · 评论</small></button><button type="button" class="mpf-theme v-zen" data-theme="zen-whitespace" title="低饱和墨绿与舒展留白" style="--c:#4a5d52"><span class="mpf-ck">✓</span><i class="mpf-theme-n">04</i><span class="mpf-mini zen"></span><b>大留白</b><small>随笔 · 慢读</small></button><button type="button" class="mpf-theme v-ticket" data-theme="moyu-ticket" title="票据视觉、编号和硬朗边线" style="--c:#059669"><span class="mpf-ck">✓</span><i class="mpf-theme-n">05</i><span class="mpf-mini ticket"></span><b>票据框</b><small>测评 · 对比</small></button><button type="button" class="mpf-theme v-olive" data-theme="olive-journal" title="编辑部手记气质，分节层次丰富" style="--c:#ed7b2f"><span class="mpf-ck">✓</span><i class="mpf-theme-n">06</i><span class="mpf-mini olive"></span><b>橙标注</b><small>案例 · 复盘</small></button></div>
+        <div class="mpf-v2-chosen"><span class="dot"></span>当前选择：<b data-mpf-v2chosen="">摸鱼绿</b><span data-mpf-v2meta="">教程 / 测评 / 清单</span></div>
+      </section>
+      <div class="mpf-style-brief">
+        <label for="mpf-style-input">自定义排版主题</label>
+        <div class="mpf-style-row"><input id="mpf-style-input" data-mpf-styleinputmobile="" maxlength="500" placeholder="浅绿 / 留白多 / 稳一点"><button type="button" class="mpf-mini-btn" data-mpf-applystyle="">应用主题</button></div>
+        <small data-mpf-stylestate="" role="status">按描述生成整篇排版，1 积分/次。</small>
+      </div><div class="mf-gates" aria-label="交付门禁">
+        <div class="mf-gates-hd"><span class="no">03</span><b>交付门禁</b><span>复制前自检</span></div>
+        <div class="mf-gate"><i></i><span>微信标签白名单</span></div>
+        <div class="mf-gate"><i></i><span>leaf 包裹 · 粘贴不崩</span></div>
+        <div class="mf-gate"><i></i><span>移动端布局质量</span></div>
+        <div class="mf-gates-note">真实自检明细在「参数 → 更多设置 → 复制前自检」。</div>
+      </div>
+      <div class="mpf-mobile-style">
+        <h2>排版样式</h2>
+        <button type="button" class="mpf-mobile-style-card" data-mpf-mobilestyle="" style="--mpf-swatch: #059669;">
+          <i aria-hidden="true"></i><span><b data-mpf-mobilethemename="">摸鱼绿</b><small data-mpf-mobilethemeuse="">教程 / 测评 / 清单</small></span><span aria-hidden="true">›</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="mpf-canvas">
+      <div class="mpf-mobile-preview-head"><h1>排版预览</h1><button type="button" class="mpf-link" data-mpf-mobilechange="">换样式</button></div>
+      <div class="mpf-v2-preview-head mpf-v2only">
+        <div><h2>04 · 阅读预览</h2><div class="mpf-v2-status" data-mpf-v2status=""><i></i><span data-mpf-v2statustext="">等待粘贴正文</span></div></div>
+        <div class="mpf-v2-switch" role="group" aria-label="预览方式"><button type="button" data-mpf-viewbtn="read" class="on">阅读</button><button type="button" data-mpf-viewbtn="compare">对照</button></div>
+      </div>
+      <div class="mpf-v2-demonote mpf-v2only" data-mpf-v2demonote="">预设版式实时预览 · 点「开始排版」调用排版 Skill 生成完整版式</div>
+      <div class="mpf-v2-progress-slot mpf-v2only" data-mpf-v2progressslot=""><div class="mpf-progress" data-mpf-progress="" hidden="">
+        <div class="mpf-progress-track"><span class="mpf-progress-fill" data-mpf-progressfill=""></span></div>
+        <div class="mpf-progress-label" data-mpf-progresslabel=""></div>
+      </div></div>
+      <div class="mpf-stage-head mf-plate">
+        <span class="mf-plate-no">版式 01–06</span><b>六套固定排版</b>
+        <span class="mpf-stage-hint">390px 阅读态 · 双击纸面进入沉浸</span>
+        <button type="button" class="mpf-tiny-btn" data-mpf-focusbtn="">沉浸 F</button>
+      </div>
+      <div class="mpf-reader-wrap">
+        <article class="mpf-paper">
+          <i class="mf-crop tl"></i><i class="mf-crop tr"></i><i class="mf-crop bl"></i><i class="mf-crop br"></i>
+          <div class="mpf-phone">
+            <div class="mpf-statusbar" aria-hidden="true"><span>9:41</span><span>公众号 · 预览</span></div>
+            <div class="mpf-paper-empty" data-mpf-paperempty="">
+              <h3>把文章贴进来，马上就有样子</h3>
+              <p>左侧粘入公众号正文，这里会实时变成带样式的预览。<br>也可以点「贴一篇示例」先看效果。</p>
+            </div>
+            <iframe data-mpf-frame="" title="公众号排版预览" sandbox="allow-same-origin" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;body{margin:0;padding:16px;background:#fff;word-break:break-word}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}pre{white-space:pre-wrap}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;section style=&quot;max-width:677px;margin:0 auto;padding:20px 20px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif;color:#374151;line-height:1.75;letter-spacing:0.5px&quot;&gt;&lt;/section&gt;&lt;/body&gt;&lt;/html&gt;" style="height: 520px;"></iframe>
+          </div>
+          <div class="mpf-endbar">
+            <div class="mpf-state">
+              <span data-mpf-okline="" hidden=""><i></i>已按微信规则处理，粘过去不会掉样式</span>
+              <span data-mpf-risk="" hidden=""></span>
+              <span data-mpf-hint="">贴进文章后，这个按钮就能点了</span>
+            </div>
+            <button type="button" class="mpf-primary" data-mpf-copy="" disabled="">复制到公众号</button>
+          </div>
+        </article>
+        <aside class="mpf-ruler" data-mpf-ruler="" hidden="">
+          <div class="mpf-rh">排版标尺</div>
+          <div class="mpf-rt"><b data-mpf-r-fs="">15</b><span>字号 px</span></div>
+          <div class="mpf-rt"><b data-mpf-r-lh="">1.80</b><span>行距</span></div>
+          <div class="mpf-rt"><b data-mpf-r-ps="">1.00</b><span>段距系数</span></div>
+          <div class="mpf-rt"><b>390</b><span>纸宽 px</span></div>
+          <div class="mpf-rt"><b>20</b><span>页边 px</span></div>
+          <div class="mpf-rbox">数值跟着参数抽屉里的滑杆实时变。</div>
+        </aside>
+        <article class="mpf-compare" data-mpf-compare="" hidden="">
+          <div class="mpf-cp-head"><span>对照基准</span><b>同一份 HTML · 缩略</b></div>
+          <iframe data-mpf-compare-frame="" title="对照预览" sandbox="allow-same-origin" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;style&gt;body{margin:0;padding:16px;background:#fff;word-break:break-word}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}pre{white-space:pre-wrap}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;section style=&quot;max-width:677px;margin:0 auto;padding:20px 20px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif;color:#374151;line-height:1.75;letter-spacing:0.5px&quot;&gt;&lt;/section&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+        </article>
+      </div>
+      <p class="mpf-paper-foot">390 / 346 行宽 · 无设备壳 · 所见即所得</p>
+      <p class="mpf-side-note">内容已保真 · 复制到公众号后台可直接粘贴</p>
+      <div class="mpf-v2-preview-foot mpf-v2only">
+        <div class="mpf-v2-verify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>面向公众号阅读宽度预览<small>复制到公众号后台后，请检查实际排版效果。</small></span></div>
+        <button type="button" class="mpf-v2-outline" data-mpf-v2scrolltop="">回到顶部 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 0-14m-6 6 6-6 6 6"></path></svg></button>
+      </div>
+    </main>
+  </div>
+
+  <!-- v6.4 设计稿：底部六套固定排版胶片，常驻；data-mpf-* 与开始排版链路原样保留 -->
+  <footer class="mpf-strip" aria-label="六套固定排版">
+    <div class="mf-strip-lab"><span class="no">02</span><b>六套固定排版</b><span>01–06 全部常驻<br>点一张就换</span></div>
+    <div class="mpf-style">
+      <div class="mpf-style-hd"><b>六套固定排版</b><span>01–06 常驻 · 点一张就换 · 原文一个字不动</span></div>
+      <div class="mpf-themes" data-mpf-themes="" role="group" aria-label="选择版式"><button type="button" class="mpf-theme" data-theme="moyu-green" title="卡片丰富，适合信息密集内容" style="--c:#059669"><span class="mpf-ck">✓</span><i class="mpf-theme-n">01</i><span class="mpf-mini"></span><b>绿卡片</b><small>教程 · 清单</small></button><button type="button" class="mpf-theme v-red" data-theme="red-white" title="经典编辑风，编号章节与引言卡" style="--c:#dc2626"><span class="mpf-ck">✓</span><i class="mpf-theme-n">02</i><span class="mpf-mini red"></span><b>红标题</b><small>观点 · 长文</small></button><button type="button" class="mpf-theme v-graphite" data-theme="graphite-minimal" title="石墨灰阶、细线与理性留白" style="--c:#52525b"><span class="mpf-ck">✓</span><i class="mpf-theme-n">03</i><span class="mpf-mini graphite"></span><b>灰细线</b><small>科技 · 评论</small></button><button type="button" class="mpf-theme v-zen" data-theme="zen-whitespace" title="低饱和墨绿与舒展留白" style="--c:#4a5d52"><span class="mpf-ck">✓</span><i class="mpf-theme-n">04</i><span class="mpf-mini zen"></span><b>大留白</b><small>随笔 · 慢读</small></button><button type="button" class="mpf-theme v-ticket" data-theme="moyu-ticket" title="票据视觉、编号和硬朗边线" style="--c:#059669"><span class="mpf-ck">✓</span><i class="mpf-theme-n">05</i><span class="mpf-mini ticket"></span><b>票据框</b><small>测评 · 对比</small></button><button type="button" class="mpf-theme v-olive" data-theme="olive-journal" title="编辑部手记气质，分节层次丰富" style="--c:#ed7b2f"><span class="mpf-ck">✓</span><i class="mpf-theme-n">06</i><span class="mpf-mini olive"></span><b>橙标注</b><small>案例 · 复盘</small></button></div>
+      <button type="button" class="mpf-primary mpf-start" data-mpf-start="" disabled="">请先选择版式</button>
+      <small class="mpf-cost-note">排版 1 积分/次</small>
+      
+    </div>
+    <div class="mf-strip-end"><b>固定六套 · 不再增减</b>点样张即换，原文一个字不动<br>每套对应一种内容气质</div>
+  </footer>
+
+  <footer class="mpf-mobile-dock">
+    <div data-mpf-mobileprogress="" aria-live="polite"></div>
+    <button type="button" class="mpf-primary" data-mpf-mobilestart="" disabled="">开始排版</button>
+    <button type="button" class="mpf-primary" data-mpf-copy="" data-mpf-mobilecopy="" hidden="" disabled="">复制到公众号</button>
+    <small data-mpf-mobilecost="">排版 1 积分/次</small>
+    <button type="button" class="mpf-link mpf-primary" data-mpf-mobileretry="" hidden="">重试排版</button>
+  </footer>
+  <dialog class="mpf-mobile-sheet" data-mpf-mobilesheet="" aria-labelledby="mpf-mobile-sheet-title">
+    <div class="mpf-mobile-sheet-head"><h2 id="mpf-mobile-sheet-title">选择排版样式</h2><button type="button" class="mpf-link" data-mpf-mobileclose="">关闭</button></div>
+    <div data-mpf-mobilethemes=""></div>
+    <button type="button" class="mpf-primary" data-mpf-mobileapply="">使用此样式</button>
+    <div data-mpf-mobilebrief=""></div>
+  </dialog>
+
+  <!-- 参数抽屉：稿子标注的组件。原「更多设置」及稿子未标注的现有功能收在这里，不删功能 -->
+  <aside class="mpf-drawer" data-mpf-drawer="" hidden="">
+    <div class="mpf-drawer-hd"><b>排版参数</b><button type="button" data-mpf-drawerclose="">收起</button></div>
+    <div class="mpf-drawer-extra">
+      <button type="button" class="mpf-link" data-mpf-ai="">让内容自己挑</button>
+      <button type="button" class="mpf-tiny-btn" data-mpf-dark="">深色预览</button>
+      <div class="mpf-ai-result" data-mpf-ai-result="" hidden=""></div>
+    </div>
+    <section class="mpf-card mpf-more" data-mpf-more="">
+      <button type="button" class="mpf-more-hd" data-mpf-morebtn="" aria-expanded="false" aria-controls="mpf-more-body">
+        <span>更多设置</span><small>字号 / 行距 / 常用样式 / 自检明细</small><span class="chev">⌄</span>
+      </button>
+      <div class="mpf-more-body" id="mpf-more-body">
+        <div class="mpf-grp">细节调节</div>
+        <div class="mpf-slider"><span>字号</span><input type="range" data-mpf-fontsize="" min="85" max="130" value="100" aria-label="字号缩放"><output data-mpf-fontsizeval="">100%</output></div>
+        <div class="mpf-slider"><span>行距</span><input type="range" data-mpf-lineheight="" min="140" max="240" value="180" aria-label="正文行距"><output data-mpf-lineheightval="">1.80</output></div>
+        <div class="mpf-slider"><span>段距</span><input type="range" data-mpf-paraspacing="" min="50" max="180" value="100" aria-label="段落间距"><output data-mpf-paraspacingval="">×1.00</output></div>
+        <div class="mpf-grp">我的常用主题</div>
+        <div class="mpf-preset-row"><input data-mpf-presetname="" maxlength="20" placeholder="例如：中老年情感·大字"><button type="button" class="mpf-mini-btn" data-mpf-savepreset="">保存当前</button></div>
+        <div class="mpf-presets" data-mpf-presets=""><span class="mpf-preset-empty">还没有保存的常用样式</span></div>
+        <div class="mpf-grp">复制前自检</div>
+        <div class="mpf-checks" data-mpf-checks=""><div class="mpf-gate-head ok"><span class="dot"></span><b>双门禁自检 · 通过</b><small>leaf 0/0 · 合规 ✓ · 布局 ✓</small></div><p class="mpf-check high">✕ 内容为空，先粘贴或导入文章</p></div>
+      </div>
+    </section>
+  </aside>
+
+  <button type="button" class="mpf-focus-exit" data-mpf-focusexit="" hidden="">退出沉浸 <kbd>Esc</kbd></button>
+  <p data-mpf-toast="" role="status" aria-live="polite"></p>
+</section>
+      <section id="viral-article" class="skill-page viral-article" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / VIRAL ARTICLE</span></span>
+          <span class="r"><i></i>爆文复刻</span>
+        </div>
+        <div class="va-layout">
+          <section class="va-panel va-input-panel" aria-labelledby="va-title">
+            <span class="va-kicker"><span></span><span>一稿多源 · 换角度重写</span></span>
+            <h1 id="va-title">把一篇爆文，<br><span>换个角度重写。</span></h1>
+            <p class="va-lead">粘贴公开文章链接，提取事实后换一个叙事角度；可单独选择是否做表达层去 AI 味。</p>
+            <form id="va-form" class="va-form">
+              <label for="va-urls">文章链接</label>
+              <textarea id="va-urls" rows="6" maxlength="20000" placeholder="每行一条公开文章链接，最多 10 条"></textarea>
+              <div class="va-url-meta"><span id="va-url-count">0 / 10</span><span id="va-url-hint">自动去重</span></div>
+              <label for="va-angle">新角度（选填）</label>
+              <input id="va-angle" maxlength="300" placeholder="例如：从普通读者成本切入">
+              <div class="va-options">
+                <label class="va-switch" for="va-deai">
+                  <input id="va-deai" type="checkbox" checked="">
+                  <span aria-hidden="true"></span>
+                  <b>去 AI 味</b>
+                </label>
+                <label class="va-chars" for="va-chars">目标字数
+                  <input id="va-chars" type="number" min="200" max="10000" inputmode="numeric" placeholder="自动">
+                </label>
+              </div>
+              <p class="va-cost">本次预扣 <strong id="va-cost">13</strong> 积分；失败自动退回。</p>
+              <p class="va-price-hint">不开启去 AI 味 10 积分，开启后 13 积分。</p>
+              <button id="va-submit" class="va-submit" type="submit">开始复刻</button>
+              <p id="va-error" class="va-error" role="alert" hidden=""></p>
+            </form>
+          </section>
+
+          <section class="va-panel va-progress-panel" aria-labelledby="va-progress-title">
+            <div class="va-panel-head">
+              <div><span class="va-kicker"><span></span><span>任务进度</span></span><h2 id="va-progress-title">等待提交</h2></div>
+              <strong id="va-percent">0%</strong>
+            </div>
+            <div class="va-progress-track" aria-hidden="true"><i id="va-progress-bar"></i></div>
+            <ol id="va-steps" class="va-steps"></ol>
+            <div id="va-warnings" class="va-warnings" hidden="">
+              <h3>需要留意</h3><ul id="va-warning-list"></ul>
+            </div>
+            <button id="va-cancel" class="va-cancel" type="button" hidden="">取消任务</button>
+          </section>
+
+          <section id="va-result" class="va-panel va-result-panel" hidden="">
+            <div class="va-result-head">
+              <div><span class="va-kicker"><span></span><span>成稿</span></span><h2 id="va-result-title"></h2></div>
+              <div class="va-result-actions">
+                <button id="va-copy-title" type="button">复制标题</button>
+                <button id="va-copy-content" type="button">复制正文</button>
+                <button id="va-download" type="button">下载 Markdown</button>
+              </div>
+            </div>
+            <pre id="va-result-content" class="va-result-content"></pre>
+            <details id="va-evidence" class="va-evidence">
+              <summary>来源与事实账本</summary>
+              <div id="va-evidence-body"></div>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <section id="xiaohongshu" class="skill-page studio-tool xhs-studio-upgrade" hidden=""><header class="tool-heading"><h1>小红书创作</h1><p>填写主题与读者 → 生成内容包 → 编辑并复制</p></header>
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>Workspace X/03 · Xiaohongshu</span></span>
+          <span class="r"><i></i>package · 4 steps</span>
+        </div>
+        <div class="skill-shell">
+          <div class="skill-form-col">
+            <span class="micro-label"><span class="line"></span><span>小红书创作</span></span>
+            <h1>把一个主题，做成<br><span class="serif">可发布</span><span class="blue">的内容包</span><span class="blue">.</span></h1>
+            <p>一次生成 3 个标题、6 页图文结构、正文、关键词、置顶评论和发布前检查。</p>
+
+            <form id="xhs-form" class="skill-form"><div class="xsu-intro"><span>写作表单</span><strong>创建图文</strong><p>填写主题，生成图文规划；确认后再生成图片。</p></div><div class="xsu-mode" role="group" aria-label="创作方式"><label><input type="radio" name="xsu-mode" value="topic" checked="">主题原创</label><label><input type="radio" name="xsu-mode" value="link">参考笔记</label><label><input type="radio" name="xsu-mode" value="text">已有文案</label></div><p class="xsu-mode-hint">写主题直接创作 · <b>点「参考笔记」可粘贴小红书分享链接</b> · 已有文案可粘贴转换</p><div class="xsu-form-inner"><div class="xsu-inner-head"><strong>填写创作内容</strong><small>只填主题也可以，其他选项按需调整。</small></div><div class="form-section">
+                <div class="head"><span class="num">01</span><div class="copy"><strong>主题与定位</strong><small>必填 + 选填：账号定位、读者、目标</small></div></div>
+                <label class="field-wide">创作主题<textarea id="xhs-topic" name="topic" autocomplete="off" required="" placeholder="例如：用 AI 整理会议记录的完整操作教程"></textarea></label>
+                <div class="field-grid">
+                  <label>账号定位<input id="xhs-account" name="account" autocomplete="off" placeholder="例如：AI 自媒体实操"></label>
+                  <label>目标读者<input id="xhs-audience" name="audience" autocomplete="off" placeholder="例如：刚开始做内容的创作者"></label>
+                </div>
+                <div class="field-grid">
+                <label>内容目标<select id="xhs-goal" name="goal" autocomplete="off"><option>教育与建立信任</option><option>获得收藏</option><option>引导互动</option><option>产品承接</option></select></label>
+                <label>内容类型<select id="xhs-content-type" name="content_type" autocomplete="off"><option>自动选择</option><option>观点判断型</option><option>痛点解决型</option><option>清单任务型</option><option>流程拆解型</option><option>复盘记录型</option><option>对比选择型</option></select></label>
+                </div>
+              </div><div class="form-section">
+                <div class="head"><span class="num">02</span><div class="copy"><strong>自有证据</strong><small>可选：填入真实经历、后台数据、案例或素材</small></div></div>
+                <label class="field-wide">证据 / 案例<textarea id="xhs-evidence" name="evidence" autocomplete="off" class="compact-area" placeholder="填写真实经历、后台数据、案例或素材；没有就留空"></textarea></label>
+              </div><div class="xsu-options"><label>视觉风格<select id="xsu-style"><option value="auto">智能匹配</option><option value="minimal">极简知识</option><option value="magazine">杂志编辑</option><option value="tutorial">实操教程</option><option value="lifestyle">生活纪实</option><option value="comparison">对比清单</option><option value="tech">科技质感</option></select></label><label>图文数量<select id="xsu-count"><option value="4">4 张</option><option value="5">5 张</option><option value="6" selected="">6 张</option><option value="7">7 张</option><option value="8">8 张</option></select></label></div></div>
+              
+
+              
+
+              <p class="xsu-form-note">先生成内容规划，再由生图模型直接画出带文字的卡片。先出首图，满意后批量生成。</p><button id="xhs-generate" class="skill-primary" type="submit">生成图文规划</button><button type="button" class="secondary-action xsu-restore" hidden="">恢复上次创作</button><p class="xsu-status" role="status"></p>
+            <p class="tool-status" role="status"></p></form>
+          </div>
+
+          <div class="skill-output-col" aria-live="polite">
+            <div id="xhs-empty" class="skill-empty skill-empty-grid"><h2>标题、正文与图文方案</h2><p>输入主题后生成内容包。可以补充账号定位和真实素材，让内容更贴合你的账号。</p><div class="xhs-glass-guide" aria-label="内容包包含的内容"><div class="xhs-glass-guide-item"><span>01</span><div><strong>标题灵感</strong><small>多个角度，找到合适的表达</small></div></div><div class="xhs-glass-guide-item"><span>02</span><div><strong>图文结构</strong><small>封面与内容页，一起规划</small></div></div><div class="xhs-glass-guide-item"><span>03</span><div><strong>发布文案</strong><small>正文、评论和发布前检查</small></div></div></div></div>
+            <div id="xhs-result" class="xhs-output" hidden=""></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 4 · /tie-tu — 微信贴图号
+           ============================================================ -->
+      <section id="tie-tu" class="skill-page tie-studio studio-tool" hidden=""><header class="tool-heading"><h1>微信贴图号</h1><p>填写主题与风格 → 确认卡片计划 → 逐张生成图片</p></header>
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / 04</span></span>
+          <span class="r"><i></i>微信贴图号</span>
+        </div>
+        <div class="skill-shell">
+          <div class="skill-form-col">
+            <span class="micro-label"><span class="line"></span><span>图文创作 / TIE TU</span></span>
+            <h1>创建贴图</h1>
+            <p>填写主题，生成卡片计划；确认后再生成图片。</p>
+
+            <div class="tie-mode-switch" role="group" aria-label="选择创建方式"><button type="button" data-tie-mode="form" aria-pressed="true">表单创建</button><button type="button" data-tie-mode="chat" aria-pressed="false">对话创建</button></div><p class="tie-mode-hint">填写主题，点击生成卡片计划。</p><p class="tie-mode-activity" role="status" hidden=""></p><form id="tie-form" class="skill-form">
+              <div class="form-section">
+                <div class="head"><div class="copy"><strong>填写创作内容</strong><small>只填主题也可以，其他选项可按需调整。</small></div></div>
+                <label class="field-wide">主题（必填）<textarea id="tie-topic" name="topic" autocomplete="off" required="" placeholder="例如：中老年人如何安排退休生活"></textarea></label>
+                <label class="field-wide">还有什么想法？（选填）<input id="tie-requirements" name="requirements" autocomplete="off" placeholder="例如：画面中有一位穿职业装的女性，整体自然真实"><small>可以写人物、场景、风格或颜色；留空也能生成。</small></label>
+                <div class="field-grid">
+                  <label>行业<input id="tie-industry" name="industry" autocomplete="off" value="生活方式"></label>
+                  <label>目标读者<input id="tie-audience" name="audience" autocomplete="off" placeholder="例如：40-50 岁用户"></label>
+                </div>
+                <div class="field-grid">
+                  <label>内容类型<select id="tie-content-type" name="content_type" autocomplete="off"><option value="">自动选择</option><option value="tutorial">教程步骤型</option><option value="before_after">前后对比型</option><option value="list">清单推荐型</option><option value="industry_view">行业观点型</option><option value="city_change">城市变化型</option><option value="emotional_story">情绪故事型</option></select></label>
+                  <label>图片数量<input id="tie-count" name="image_count" autocomplete="off" inputmode="numeric" type="number" min="1" max="12" value="5"></label>
+                </div>
+                <div class="field-grid">
+                  <label>图片中是否需要人物？<select id="tie-portrait" name="portrait_mode" autocomplete="off"><option value="auto">自动判断（推荐）</option><option value="required">需要人物</option><option value="off">不要人物</option></select><small>不确定可以选自动判断，也可以在补充要求中描述人物。</small></label>
+                  <label>视觉风格<input id="tie-style" name="visual_style" autocomplete="off" placeholder="成熟、温暖、清晰"></label>
+                </div>
+              </div>
+
+              <label class="field-wide">图片文字<select id="tie-text-mode"><option value="auto">自动判断（推荐）</option><option value="with_text">需要文字</option><option value="no_text">不要文字</option></select><small>照片、合影默认不添加文字；教程、清单等内容会按需要安排文字，也可以手动选择。</small></label>
+              <label id="tie-consistency-wrap" class="field-wide">多张图片中的人物<select id="tie-consistency"><option value="same">保持同一人物（推荐）</option><option value="different">可以是不同人物</option><option value="auto">自行判断</option></select><small>系统会尽量保持同一人物的外貌和发型；动作和场景可以变化。</small></label>
+              <button id="tie-plan" class="skill-primary" type="submit">
+                生成卡片计划 →
+              </button>
+            <p class="tool-status" role="status"></p></form><form class="skill-form creator-conversation" hidden=""><div class="creator-chat-history" role="log" aria-label="创作对话"></div><label>用对话提要求<textarea required="" maxlength="4000" rows="3" placeholder="例如：做 3 张关于下班后放松的图文，风格温暖清晰"></textarea></label><button type="submit" class="primary-action">发送</button><button type="button" class="secondary-action" hidden="">取消</button><button type="button" class="secondary-action">新对话</button><progress hidden="" aria-label="正在执行"></progress><p role="status"></p><div class="creator-chat-output"></div></form>
+            <div class="creation-actions"><button type="button" id="tie-new">新建创作</button><button type="button" data-creation-history="tie-tu">历史创作</button></div>
+          </div>
+
+          <div class="skill-output-col" aria-live="polite">
+            <div id="tie-empty" class="skill-empty skill-empty-grid">
+              <div class="empty-head">
+                <span class="tag">图文计划 <span class="tie-status-dot"></span> 等待创建</span>
+                <h2>你的卡片会显示在这里</h2>
+                <p>填写左侧表单，点击“生成卡片计划”。</p>
+                <ol class="tie-steps" aria-label="创作流程"><li aria-current="step"><b>01</b><span>描述需求</span></li><li><b>02</b><span>确认计划</span></li><li><b>03</b><span>生成试图</span></li><li><b>04</b><span>生成其余图片</span></li></ol>
+              </div>
+              <div class="empty-grid">
+                <article class="empty-preview empty-preview-tietu">
+                  <header><span class="ep-tag">卡片预览</span><em class="ep-meta">3:4 竖版</em></header>
+                  <div class="tietu-board">
+                    <div class="tietu-card tc-1"><span class="tc-n">01</span><span class="tie-card-icon" aria-hidden="true">✳</span><span class="tie-card-foot">封面</span></div>
+                    <div class="tietu-card tc-2"><span class="tc-n">02</span><span class="tie-card-icon" aria-hidden="true">◫</span><span class="tie-card-foot">内容</span></div>
+                    <div class="tietu-card tc-3"><span class="tc-n">03</span><span class="tie-card-icon" aria-hidden="true">＋</span><span class="tie-card-foot">更多</span></div>
+                  </div>
+                </article>
+                <article class="empty-preview empty-preview-style">
+                  <header><span class="ep-tag">视觉风格</span><em class="ep-meta">点击填入风格框</em></header>
+                  <div class="style-chip-row">
+                    <button type="button" class="style-chip" data-style="赛博朋克 · 霓虹紫 + 故障感">赛博朋克</button>
+                    <button type="button" class="style-chip" data-style="治愈系 · 莫兰迪 + 柔光">治愈系</button>
+                    <button type="button" class="style-chip" data-style="复古港风 · 暖金 + 颗粒">复古港风</button>
+                    <button type="button" class="style-chip" data-style="极简白 · 黑白 + 衬线">极简白</button>
+                    <button type="button" class="style-chip" data-style="胶片摄影 · 高反差 + 暖色">胶片摄影</button>
+                    <button type="button" class="style-chip" data-style="国风手绘 · 水墨 + 留白">国风手绘</button>
+                  </div>
+                </article>
+              </div>
+              <footer class="empty-foot"><span>确认计划后，先生成一张试图</span><small>确认试图后再生成其余图片</small></footer>
+            </div>
+            <div id="tie-result" class="tie-result" hidden=""></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 5 · /hit-detector — 爆文检测
+           ============================================================ -->
+      <section id="hit-detector" class="skill-page studio-tool" hidden=""><header class="tool-heading"><h1>发布前复核</h1><p>粘贴标题与正文 → 查看问题 → 修改后复核</p></header>
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>Workspace H/05 · Hit Detector</span></span>
+          <span class="r"><i></i>editorial · before publish</span>
+        </div>
+        <div class="skill-shell">
+          <div class="skill-form-col">
+            <span class="micro-label"><span class="line"></span><span>爆文检测</span></span>
+            <h1>发布前，做一次<br><span class="serif">真正的</span><span class="blue">编辑复核</span><span class="blue">.</span></h1>
+            <p>检查标题兑现、事实来源、读者价值和移动阅读，不用结构分冒充爆款概率。</p>
+
+            <form class="skill-form creator-conversation"><div class="creator-chat-history" role="log" aria-label="创作对话"></div><label>告诉我你想做什么<textarea required="" maxlength="4000" rows="3"></textarea></label><button type="submit" class="primary-action">发送</button><button type="button" class="secondary-action" hidden="">取消</button><button type="button" class="secondary-action">新对话</button><progress hidden="" aria-label="正在执行"></progress><p role="status"></p><div class="creator-chat-output"></div></form><details class="creator-form-mode"><summary>表单模式</summary><form id="hit-form" class="skill-form">
+              <div class="form-section">
+                <div class="head"><span class="num">01</span><div class="copy"><strong>粘贴完整文章</strong><small>纯文本检测不能验证图片中的事实和排版。</small></div></div>
+                <label class="field-wide">文章标题<input id="hit-title" name="title" autocomplete="off" required="" placeholder="输入准备发布的标题"></label>
+                <div class="field-grid">
+                  <label>内容赛道<select id="hit-track" name="track" autocomplete="off"><option value="auto">自动识别</option><option value="tech">科技</option><option value="finance">财经</option><option value="workplace">职场</option><option value="health">健康</option><option value="education">教育</option><option value="relationship">情感</option><option value="food">美食</option><option value="beauty">美妆</option><option value="realestate">房产</option><option value="senior">中老年</option><option value="general">通用</option></select></label>
+                  <label>粉丝数（可选）<input id="hit-fans" name="fans" autocomplete="off" inputmode="numeric" type="number" min="0" placeholder="只用于历史算术基线"></label>
+                </div>
+                <label class="field-wide">正文<textarea id="hit-body" name="body" autocomplete="off" class="article-area" required="" placeholder="粘贴完整正文"></textarea></label>
+              </div>
+
+              <button id="hit-analyze" class="skill-primary" type="submit">
+                开始发布前复核 →
+              </button>
+            <p class="tool-status" role="status"></p></form></details>
+          </div>
+
+          <div class="skill-output-col" aria-live="polite">
+            <div id="hit-empty" class="skill-empty skill-empty-grid"><h2>复核结果与修改建议</h2><p>提交完整文章后，查看事实、表达和结构问题。检测结果不代表阅读量或爆款概率。</p></div>
+            <div id="hit-result" class="hit-result" hidden=""></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 6 · /morning-generator — 早安祝福
+           ============================================================ -->
+      <section id="morning-generator" class="skill-page" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>Workspace M/06 · Morning</span></span>
+          <span class="r"><i></i>morning · image + copy</span>
+        </div>
+        <div class="morning-shell">
+          <div class="morning-intro">
+            <div class="kicker"><span class="line"></span><span>早安祝福</span></div>
+            <h1>早安祝福</h1>
+            <p>选择内容和图片风格，预览效果后生成，再复制或下载。</p>
+          <form class="skill-form creator-conversation"><div class="creator-chat-history" role="log" aria-label="创作对话"></div><label>告诉我你想做什么<textarea required="" maxlength="4000" rows="3"></textarea></label><button type="submit" class="primary-action">发送</button><button type="button" class="secondary-action" hidden="">取消</button><button type="button" class="secondary-action">新对话</button><progress hidden="" aria-label="正在执行"></progress><p role="status"></p><div class="creator-chat-output"></div></form><aside class="pd-mrail"><span class="pd-mrail-ico" aria-hidden="true"></span><strong>早安图 + 祝福文案</strong><p>在左侧说清楚主题和风格，生成的图文会出现在这里，可预览、复制、下载。</p><div class="pd-mrail-skel" aria-hidden="true"></div></aside></div>
+          <details class="creator-form-mode"><summary>表单模式</summary><div class="morning-frame-wrap">
+            <iframe class="generator-frame" data-lazy-src="/static/morning-blessing.html?v=20260904-notion-2" title="早安祝福自动生成器" style="height: 4px;"></iframe>
+          </div></details>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB · 诊断报告 #report（由 app.js renderReport 渲染）
+           innerHTML 内容结构由 renderReport 控制，className 兼容旧选择器
+           ============================================================ -->
+      <section id="remove-ai-flavor" class="skill-page deai-page" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / DE-AI REWRITE</span></span>
+          <span class="r"><i></i>去 AI 味</span>
+        </div>
+        <div class="deai-layout">
+          <section class="deai-panel deai-input">
+            <span class="deai-kicker"><span></span><span>保真优先 · 不编造 · 可回滚</span></span>
+            <h1>把文章改得像人写的，<br><span>事实一点不动。</span></h1>
+            <p class="deai-lead">先由宇宙第一本地模型生成候选稿，再把原文和候选稿交由宇宙第一工作台复核模型进行复核。若复核服务不可用，系统会提示你人工核对候选稿；使用本地模型时，请保持模型服务在线。</p>
+            <form id="deai-form" class="deai-form">
+              <label for="deai-content">原文</label>
+              <textarea id="deai-content" rows="10" maxlength="12000" placeholder="粘贴需要改写的文章正文，至少 20 字"></textarea>
+              <div class="deai-meta"><span id="deai-count">0 / 12000</span><span>失败自动退积分</span></div>
+              <div class="deai-options">
+                <label>类型
+                  <select id="deai-mode">
+                    <option value="article">文章 / 公众号</option>
+                    <option value="novel">小说 / 故事</option>
+                  </select>
+                </label>
+                <label class="deai-depth">改写深度 <strong id="deai-depth-value">10</strong>
+                  <input id="deai-depth" type="range" min="1" max="10" value="10">
+                </label>
+              </div>
+              <div class="deai-versions" role="radiogroup" aria-label="改写版本">
+                <label><input type="radio" name="deai-version" value="V2"><span>自然表达版</span><small>更轻，保留原始结构</small></label>
+                <label><input type="radio" name="deai-version" value="V3.1" checked=""><span>综合清理版</span><small>更彻底，清理模板句式</small></label>
+              </div>
+              <p class="deai-cost">本次预扣 <strong id="deai-cost">3</strong> 积分；每 1000 字 3 积分，最低 3 分。</p>
+              <button id="deai-submit" class="deai-submit" type="submit">开始去 AI 味</button>
+              <p id="deai-error" class="deai-error" role="alert" hidden=""></p>
+            </form>
+          </section>
+          <section class="deai-panel deai-progress">
+            <div class="deai-progress-head">
+              <div><span>处理进度</span><strong id="deai-progress-title">等待提交</strong></div>
+              <div class="deai-percent" id="deai-percent">0%</div>
+            </div>
+            <div class="deai-bar"><i id="deai-bar"></i></div>
+            <ol id="deai-steps" class="deai-steps"><li class="deai-step "><i>01</i><div><strong>初步检测与首轮改写</strong><small>等待</small></div></li><li class="deai-step "><i>02</i><div><strong>定向改写</strong><small>等待</small></div></li><li class="deai-step "><i>03</i><div><strong>保真与可读性复核</strong><small>等待</small></div></li><li class="deai-step "><i>04</i><div><strong>输出结果</strong><small>等待</small></div></li></ol>
+            <div class="deai-actions">
+              <button type="button" id="deai-cancel" hidden="">取消任务</button>
+            </div>
+            <p id="deai-summary" class="deai-summary" hidden=""></p>
+          </section>
+        </div>
+        <section id="deai-result" class="deai-result" hidden="">
+          <div class="deai-result-head">
+            <div><span>改写结果</span><strong id="deai-result-title">去 AI 味成稿</strong></div>
+            <div>
+              <button type="button" id="deai-copy">复制</button>
+              <button type="button" id="deai-download">下载 Markdown</button>
+            </div>
+          </div>
+          <div class="deai-result-grid">
+            <article><h2>改写后</h2><div id="deai-output" class="deai-text"></div></article>
+            <article><h2>原文</h2><div id="deai-original" class="deai-text"></div></article>
+          </div>
+          <div id="deai-warnings" class="deai-warnings" hidden=""></div>
+        </section>
+      </section>
+      <section id="skills" class="skill-page skills-page" hidden="">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>CREATOR WORKSPACE / SKILL LIBRARY</span></span>
+          <span class="r"><i></i>技能库</span>
+        </div>
+        <header class="skills-head">
+          <div>
+            <span class="deai-kicker"><span></span><span>已接入 6 个创作技能</span></span>
+            <h1>把成熟的工作方法，<br><span>变成随手可用的能力。</span></h1>
+          </div>
+          <label class="skills-search">
+            <input id="skills-search" type="search" placeholder="搜索技能" autocomplete="off">
+          </label>
+        </header>
+        <div id="skills-groups" class="skills-groups" role="tablist"><button type="button" role="tab" aria-selected="true">全部</button><button type="button" role="tab" aria-selected="false">创作增强</button><button type="button" role="tab" aria-selected="false">视觉生成</button></div>
+        <div id="skills-grid" class="skills-grid"><button type="button" class="skill-card"><div class="skill-card-top"><img class="skill-card-icon" src="https://file.zhijiancz.cn/files/20260910/e089b3bb-5a99-41bc-8881-40980028b748.png" alt="" loading="lazy"><div><h3>文章配图指令生成</h3><small>视觉生成</small></div></div><p>给文章生成配图的指令，不生成图片，只生成图片指令</p><div class="skill-card-foot"><span>v1.0.0</span><span>打开技能 →</span></div></button><button type="button" class="skill-card"><div class="skill-card-top"><img class="skill-card-icon" src="https://file.zhijiancz.cn/files/20260910/a4e49550-e527-4406-b761-c4f2e607b757.png" alt="" loading="lazy"><div><h3>一键改稿多平台分发</h3><small>创作增强</small></div></div><p>一文多平台分发建文。把一篇文章按所选平台（视频号/小红书/抖音/公众号）的调性差异化改写，生成新的文章。</p><div class="skill-card-foot"><span>v1.0.0</span><span>打开技能 →</span></div></button><button type="button" class="skill-card"><div class="skill-card-top"><span class="skill-card-icon">7</span><div><h3>79种图片海报风格</h3><small>视觉生成</small></div></div><p>通用图片/海报生成，79 种统一编号视觉风格</p><div class="skill-card-foot"><span>v2.1.0</span><span>打开技能 →</span></div></button><button type="button" class="skill-card"><div class="skill-card-top"><img class="skill-card-icon" src="https://file.zhijiancz.cn/files/20260910/xiaohongshu.jpeg" alt="" loading="lazy"><div><h3>小红书封面图</h3><small>视觉生成</small></div></div><p>小红书封面图生成 17 种风格</p><div class="skill-card-foot"><span>v1.0.0</span><span>打开技能 →</span></div></button><button type="button" class="skill-card"><div class="skill-card-top"><img class="skill-card-icon" src="https://file.zhijiancz.cn/files/20260910/94c8d1f6aabc48b2b5168b6038bcb84b.png" alt="" loading="lazy"><div><h3>知乎盐选故事创作</h3><small>创作增强</small></div></div><p>知乎盐选短篇故事创作，适用于短篇小说故事、写故事、编故事等场景。</p><div class="skill-card-foot"><span>v1.0.0</span><span>打开技能 →</span></div></button><button type="button" class="skill-card"><div class="skill-card-top"><img class="skill-card-icon" src="https://file.zhijiancz.cn/files/20260910/a78375f1-773e-4817-b4f3-0557b6afd777.png" alt="" loading="lazy"><div><h3>爆款标题</h3><small>创作增强</small></div></div><p>自媒体爆款标题生成技能。为小红书、公众号、抖音、知乎、B 站创作者生成高点击率标题。</p><div class="skill-card-foot"><span>v1.0.0</span><span>打开技能 →</span></div></button></div>
+        <p id="skills-empty" class="skills-empty" hidden="">没有找到匹配的技能。</p>
+        <dialog id="skill-dialog" class="skill-dialog">
+          <form method="dialog" class="skill-dialog-close"><button aria-label="关闭">×</button></form>
+          <div class="skill-dialog-head">
+            <span id="skill-dialog-group"></span>
+            <h2 id="skill-dialog-name"></h2>
+            <p id="skill-dialog-desc"></p>
+            <div class="skill-dialog-tags"><span id="skill-dialog-version"></span><span id="skill-dialog-directory"></span></div>
+          </div>
+          <details class="skill-prompt">
+            <summary>查看技能说明与提示词</summary>
+            <pre id="skill-dialog-prompt"></pre>
+          </details>
+          <div class="skill-run">
+            <label for="skill-input">输入主题或原文</label>
+            <textarea id="skill-input" rows="6" maxlength="8000" placeholder="例如：写一个关于租房发现秘密的故事选题"></textarea>
+            <button type="button" id="skill-run-button">运行这个技能</button>
+            <p id="skill-run-error" class="deai-error" hidden=""></p>
+          </div>
+          <div id="skill-run-result" class="skill-run-result" hidden="">
+            <div><strong>运行结果</strong><button type="button" id="skill-copy">复制</button></div>
+            <div id="skill-output" class="deai-text"></div>
+          </div>
+        </dialog>
+      </section>
+      <section id="content-factory" hidden="" aria-label="爆款成品库" style="padding:0;max-width:none"><iframe id="content-factory-frame" title="爆款成品库" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;border-radius:24px;background:transparent"></iframe></section>
+      <section id="video-remix" hidden="" aria-label="爆款视频复刻" style="padding:0;max-width:none"><iframe id="video-remix-frame" title="爆款视频复刻" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;border-radius:24px;background:transparent"></iframe></section>
+      <section id="video-generate" hidden="" aria-label="AI 视频生成" style="padding:0;max-width:none"><iframe id="video-generate-frame" title="AI 视频生成" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;border-radius:24px;background:transparent"></iframe></section>
+      <section id="video-factory" hidden="" aria-label="AI 视频工厂" style="padding:0;max-width:none"><iframe id="video-factory-frame" title="AI 视频工厂" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;border-radius:24px;background:transparent"></iframe></section>
+      <section id="mp-stats" hidden="" aria-label="数据复盘" style="padding:24px;max-width:960px;margin:0 auto">
+        <div class="glass-card" style="padding:32px;text-align:center;opacity:.6">加载中…</div>
+      </section>
+      <section id="bookshelf" class="skill-page" hidden="" aria-label="AI 书架" style="padding:0;max-width:none"><iframe id="bookshelf-frame" title="AI 书架" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;border-radius:24px;background:transparent"></iframe></section>
+      <section id="ops-tools" hidden="" aria-label="一键起号" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="ops-tools-frame" title="一键起号" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;background:transparent"></iframe></section>
+      <section id="studio" hidden="" aria-label="创作空间" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="studio-frame" title="创作空间" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;background:transparent"></iframe></section>
+      <section id="wechat-accounts" hidden="" aria-label="公众号管理" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="wechat-accounts-frame" title="公众号管理" style="display:block;width:100%;height:calc(100dvh - 32px);min-height:640px;border:0;background:transparent"></iframe></section>
+      <section id="autopublish" hidden="" aria-label="极速发文" style="padding:0!important;max-width:none;background:transparent!important"><iframe id="autopublish-frame" title="极速发文" style="display:block;width:100%;height:calc(100dvh - 32px);border:0;background:transparent"></iframe></section>
+      <section id="market" class="market-view" hidden="" aria-label="AI 超市">
+  <section class="mobile-ai-tools" aria-label="AI 工具">
+    <div class="mobile-ai-tools-head"><span>AI 工具</span><small>常用内容提取与创作工具</small></div>
+    <div class="mobile-ai-tools-grid">
+      <a href="/sticker-extract"><strong>贴图号提取</strong><small>提取文章与图片素材</small><span aria-hidden="true">↗</span></a>
+      <a href="/xhs-extract"><strong>小红书提取</strong><small>解析笔记内容与结构</small><span aria-hidden="true">↗</span></a>
+      <a href="/douyin-extract"><strong>抖音提取</strong><small>提取视频文案与信息</small><span aria-hidden="true">↗</span></a>
+      <a href="/article-visual"><strong>爆文转贴图</strong><small>文章一键拆成图文</small><span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <div class="market-page market-v2" id="market-main">
+    <section class="market-hero">
+      <div class="market-wrap">
+        <div class="market-kicker"><i></i>SKILL INDEX · 001</div>
+        <h1>AI 超市</h1>
+        <p>找到适合你的 AI 工具与 Skills，让日常工作更轻松。</p>
+        <div class="market-meta">
+          <span><b id="meta-count">—</b> 个 skill</span>
+          <span><b id="meta-repos">—</b> 个来源仓库</span>
+          <span><b id="meta-official">—</b> 个官方出品</span>
+          <span id="meta-updated">正在读取索引…</span>
+        </div>
+      </div>
+    </section>
+  
+    <div class="market-wrap">
+      <div class="market-searchwrap">
+        <label class="market-search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="market-search-input" placeholder="搜索工具、仓库或用途，例如写作、设计、编程…" aria-label="搜索 skill" autocomplete="off">
+          <kbd>⌘K</kbd>
+        </label>
+      </div>
+  
+      <div class="market-layout">
+        <aside class="market-rail">
+          <h2>分类</h2>
+          <ul id="market-categories"></ul>
+        </aside>
+  
+        <div>
+          <section id="market-featured-section">
+            <div class="market-section-head"><h2>编辑精选</h2><span>EDITOR'S PICK</span></div>
+            <div class="market-featured" id="market-featured"></div>
+          </section>
+  
+          <div class="market-toolbar">
+            <span class="market-count"><b id="market-count">0</b> 个结果</span>
+            <div class="market-seg" id="market-sort" role="group" aria-label="排序方式">
+              <button type="button" data-sort="stars" aria-pressed="true">Star 最多</button>
+              <button type="button" data-sort="added" aria-pressed="false">最近收录</button>
+              <button type="button" data-sort="manual" aria-pressed="false">手动排序</button>
+            </div>
+          </div>
+  
+          <div class="market-list" id="market-list"></div>
+          <div class="market-more" id="market-more" hidden=""><button type="button">加载更多</button></div>
+        </div>
+      </div>
+    </div>
+  
+    <footer class="market-foot">
+      <div class="market-wrap">
+        <p>索引数据来自 <a href="https://github.com/truefoundry/awesome-skills-registry" target="_blank" rel="noopener noreferrer">truefoundry/awesome-skills-registry</a>（Apache-2.0），各 skill 的授权与安全性请见其源仓库。</p>
+        <p>本页只做介绍与跳转，不安装、不执行、不托管任何 skill 内容。</p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<main id="report" class="report-page" hidden="" data-uw-next="1">
+        <div class="v3-meta">
+          <span class="l"><span class="line"></span><span>Report · <span id="report-id">—</span></span></span>
+          <span class="r"><i></i>scanning · completed</span>
+        </div>
+
+        <section class="v3-diag">
+          <div class="v3-diag-l">
+            <div class="kicker"><span class="line"></span><span>综合诊断</span></div>
+            <h1 id="diagnosis-title">诊断结论预览<span class="blue">.</span></h1>
+            <div class="meta" id="diagnosis-copy">本报告基于近期作品和账号数据生成</div>
+
+            <ul class="signal-list">
+              <li class="sitem"><span class="k">账号简介</span><span class="v" id="profile-description">—<small></small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">账号类型</span><span class="v" id="profile-type">—<small></small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">更新频率</span><span class="v" id="profile-frequency">—<small></small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">数据置信度</span><span class="v" id="profile-confidence">—<small></small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">近期样本</span><span class="v" id="sample-size">—<small>篇作品</small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">平均阅读</span><span class="v" id="avg-read">—<small>单篇约</small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">互动率</span><span class="v" id="interaction-rate">—<small>点赞 · 评论 · 在看</small></span><span></span><span></span></li>
+              <li class="sitem"><span class="k">核心判断</span><span class="v" id="overview-judgment" style="font-size:14px;font-weight:500;">—<small></small></span><span></span><span></span></li>
+            </ul>
+
+            <div id="lens-grid" class="lens-list"></div>
+          <div class="uw-nextcard"><div class="uw-nextcard__body"><strong>下一步 · 按这份诊断去创作</strong><span>把报告里的短板带进创作台，AI 会照着改稿方向写。</span></div><a class="uw-nextcard__btn" href="/workbench">去创作 →</a></div></div>
+
+          <aside class="v3-diag-r">
+            <div class="label"><span class="line"></span><span>Composite</span></div>
+            <div class="score"><span id="hero-score">—</span><span class="den">/100</span></div>
+            <div class="score-line" id="hero-score-line" style="--score:0%"></div>
+            <div class="verdict" id="positioning-title">等待账号数据</div>
+            <p style="margin:8px 0 0;font-size:13px;color:var(--text-2);line-height:1.55;" id="positioning-copy">根据近期作品和互动数据生成第一步行动。</p>
+            <p style="margin:0;font-size:13px;color:var(--text-3);line-height:1.55;font-style:italic;font-family:var(--serif);" id="quote-copy">正在把数据翻译成一句真正有用的话。</p>
+
+            <div class="actions">
+              <button class="ghost" id="download-report" onclick="window.print()">下载报告</button>
+              <button class="solid" onclick="window.print()">导出 PDF</button>
+            </div>
+            <p class="proof">
+              <b id="hero-compare">行业均值暂缺</b><br>
+              内容力、涨粉力与变现力的综合评估；分数用于定位强弱项，不用于预测阅读。
+            </p>
+          </aside>
+        </section>
+
+        <section class="v3-section">
+          <div class="head">
+            <h2>内容<span class="serif">证据</span></h2>
+            <span class="sub"><i></i>recent works · traceable</span>
+          </div>
+          <div id="works-table"></div>
+        </section>
+
+        <section class="v3-section">
+          <div class="head">
+            <h2>接下来 <span class="serif">30</span> 天</h2>
+            <span class="sub"><i></i>by priority</span>
+          </div>
+          <div id="route-list" class="route-list"></div>
+        </section>
+
+        <section class="v3-section">
+          <div class="head">
+            <h2>相似<span class="serif">账号</span></h2>
+            <span class="sub"><i></i>same lane · bench refs</span>
+          </div>
+          <p id="benchmark-intro" style="margin:0 0 16px; font-size: 13px; color: var(--text-3); line-height: 1.55;"></p>
+          <div id="benchmark-list" class="bm-list"></div>
+        </section>
+
+        <section class="v3-section">
+          <div class="head">
+            <h2>当前<span class="serif">优势与短板</span></h2>
+            <span class="sub"><i></i>keep · fix</span>
+          </div>
+          <div class="tk-grid">
+            <div class="col"><h4>STRENGTHS · 保留</h4><ul id="strength-list"></ul></div>
+            <div class="col"><h4>WEAKNESSES · 优先修复</h4><ul id="weakness-list"></ul></div>
+          </div>
+        </section>
+
+        <section class="bottom-note">
+          <span>ⓘ</span>
+          <p>这份报告的价值不是告诉你"账号好不好"，而是帮你找到下一步最值得投入的动作。</p>
+        </section>
+      </main>
+      <div id="viral-insights-membership-modal" class="account-modal vi-modal" hidden="">
+        <section class="wallet-card vi-card" role="dialog" aria-labelledby="vi-modal-title">
+          <header class="vi-head"><h2 id="vi-modal-title" data-vi-modal-title="">爆款情报会员</h2><button type="button" class="vi-close" data-vi-close="" aria-label="关闭">×</button></header>
+          <div class="vi-shared"><span class="vi-shared-label">一份会员 · 五项共用</span><strong>低粉爆文榜 <span aria-hidden="true">＋</span> 低粉爆图榜 <span aria-hidden="true">＋</span> 爆款选题库 <span aria-hidden="true">＋</span> 爆款对标 <span aria-hidden="true">＋</span> 一键起号</strong><p>查看完整榜单、筛选和原文；一键起号对会员免费不限次数。</p></div>
+          <div data-vi-modal-body=""></div>
+          <p class="vi-foot">支付宝付款 · 立即生效 · 不会自动续费 · 积分永久有效</p>
+        </section>
+      </div>
+
+      <footer class="v3-foot">
+        <div class="l">
+          <span>宇宙第一工作台 · Build 2026.09.01</span>
+        </div>
+        <div class="r">
+          <span>Gelen Studio</span>
+          <span class="dot-sep">·</span>
+          <span>v3.2.0</span>
+        </div>
+      </footer>
+    </div>
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <dialog id="creation-history-dialog" class="remix-history-dialog"><div class="remix-history-header"><div><h2>历史创作</h2><p>选择一条记录继续查看。</p></div><button type="button" id="creation-history-close" aria-label="关闭">×</button></div><div data-history-content="" aria-live="polite"></div></dialog>
+    
+    
+    
+    
+    
+    
+    
+    
+      
+    
+    
+    
+    
+    
+    
+    
+      
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+    
+    
+    
+
+
+    
+    
+
+
+
+
+
+
+      <dialog id="creationRecordsDialog" class="cr-dialog" aria-labelledby="crDialogTitle">
+        <div class="cr-dialog-inner">
+          <header class="cr-dialog-head">
+            <div class="cr-dialog-title"><h2 id="crDialogTitle">创作记录</h2><p>你生成的文章和图片，收藏后永久保留</p></div>
+            <span class="cr-retention" data-cr-retention="">产物保留 30 天</span>
+            <button type="button" class="cr-dialog-close" data-cr-close="" aria-label="关闭">×</button>
+          </header>
+          <div class="cr-dialog-body">
+            <div class="cr-notice" data-cr-notice="" hidden=""><span aria-hidden="true">◷</span><span data-cr-notice-text=""></span></div>
+            <div class="cr-tabs" data-cr-tabs="" role="tablist" aria-label="产物类型"></div>
+            <div class="cr-grid" data-cr-grid=""></div>
+            <button type="button" class="cr-more" data-cr-more="" hidden="">加载更多</button>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="creationDetailDialog" class="cr-detail-dialog" aria-labelledby="crDetailTitle">
+        <div class="cr-detail-inner">
+          <header class="cr-detail-head">
+            <div class="cr-detail-heading">
+              <span class="cr-kind" data-cr-detail-kind="">文章</span>
+              <h2 id="crDetailTitle" data-cr-detail-title="">产物详情</h2>
+              <span class="cr-detail-meta" data-cr-detail-meta=""></span>
+            </div>
+            <div class="cr-detail-tools">
+              <button type="button" class="cr-detail-btn cr-detail-copy" data-cr-detail-copy="" hidden="">复制全文</button>
+              <button type="button" class="cr-detail-btn cr-detail-download" data-cr-detail-download="" hidden="">下载图片</button>
+              <button type="button" class="cr-detail-close" data-cr-detail-close="" aria-label="关闭">×</button>
+            </div>
+          </header>
+          <div class="cr-detail-body" data-cr-detail-body=""></div>
+          <div class="cr-detail-pager" data-cr-detail-pager="" hidden="">
+            <button type="button" data-cr-detail-prev="">‹ 上一张</button>
+            <span data-cr-detail-index=""></span>
+            <button type="button" data-cr-detail-next="">下一张 ›</button>
+          </div>
+          <footer class="cr-detail-foot" data-cr-detail-foot="" hidden="">
+            <a data-cr-detail-open="" href="#" target="_blank" rel="noopener">在原工具中打开 ↗</a>
+          </footer>
+        </div>
+      </dialog>
+
+
+
+
+
+
+
+
+<dialog class="shell-menu" id="shell-more-menu" aria-labelledby="shell-more-title"><h2 id="shell-more-title" tabindex="-1">全部功能</h2><button type="button" class="shell-menu-close">关闭</button><section class="shell-mobile-account" hidden=""><div><span>我的积分</span><strong id="shell-mobile-balance">5</strong></div><a href="/pricing#points" data-shell-recharge="">充积分 <span aria-hidden="true">→</span></a><button type="button" data-shell-wallet="">积分明细</button></section><nav aria-label="全部功能"><a href="/">首页</a><a href="/content-factory">爆款成品库</a><a href="/video-factory" data-owner-only="true" hidden="">AI 视频工厂</a><a href="/video-remix" data-owner-only="true" hidden="">爆款视频复刻</a><a href="/ops-tools">一键起号</a><a href="/hotspots">热点广场</a><a href="/topic-library">选题灵感库</a><a href="/benchmark">爆款对标</a><a href="/lowfans">低粉爆文</a><a href="/image-board">低粉爆图</a><a href="/video-board">低粉爆款视频</a><a href="/wechat-accounts">公众号管理</a><a href="/autopublish">一键爆文</a><a href="/studio">共创爆文</a><a href="/wechat-plus">公众号创作 Plus</a><a href="/mp-format">公众号排版</a><a href="/remove-ai-flavor">去 AI 味</a><a href="/article-cover">文章封面生成</a><a href="/viral-article" data-owner-only="true" hidden="">爆文复刻</a><a href="/mp-stats" data-owner-only="true" hidden="">数据复盘</a><a href="/xiaohongshu">小红书</a><a href="/tie-tu">贴图号</a><a href="/viral-remix" aria-current="page">爆款贴图复刻</a><a href="/article-visual">爆文转贴图</a><a href="/one-click-image">一键生图</a><a href="/sticker-extract">贴图号内容提取</a><a href="/xhs-extract">小红书内容提取</a><a href="/douyin-extract">抖音内容提取</a><a href="/market">AI 超市</a><a href="/bookshelf">AI 书架</a><a href="#creation-records">创作记录</a><a href="/pricing">积分套餐</a><button type="button" class="shell-community-entry">社区 · 反馈与群聊</button></nav><nav class="shell-menu-mobile-nav" aria-label="手机端功能分组" hidden=""><details class="shell-menu-group"><summary class="nav-group-label">资源</summary><div class="shell-menu-group-links"><a href="/content-factory">爆款成品库</a><a href="/market">AI 超市</a><a href="/bookshelf">AI 书架</a></div></details><details class="shell-menu-group" hidden=""><summary class="nav-group-label">内测功能</summary><div class="shell-menu-group-links"><a href="/video-factory" data-owner-only="true" hidden="">AI 视频工厂</a><a href="/video-remix" data-owner-only="true" hidden="">爆款视频复刻</a><a href="/viral-article" data-owner-only="true" hidden="">爆文复刻</a><a href="/mp-stats" data-owner-only="true" hidden="">数据复盘</a></div></details><details class="shell-menu-group"><summary class="nav-group-label">选题灵感</summary><div class="shell-menu-group-links"><a href="/ops-tools">一键起号</a><a href="/topic-library">选题灵感库</a><a href="/benchmark">爆款对标</a><a href="/lowfans">低粉爆文</a><a href="/image-board">低粉爆图</a><a href="/video-board">低粉爆款视频</a></div></details><details class="shell-menu-group" open=""><summary class="nav-group-label">创作</summary><div class="shell-menu-group-links"><a href="/wechat-accounts">公众号管理</a><a href="/autopublish">一键爆文</a><a href="/studio">共创爆文</a><a href="/mp-format">公众号排版</a><a href="/remove-ai-flavor">去 AI 味</a><a href="/article-cover">文章封面生成</a><a href="/xiaohongshu">小红书</a><a href="/tie-tu">贴图号</a><a href="/article-visual">爆文转贴图</a><a href="/one-click-image">一键生图</a></div></details><details class="shell-menu-group"><summary class="nav-group-label">工具</summary><div class="shell-menu-group-links"><a href="/sticker-extract">贴图号内容提取</a><a href="/xhs-extract">小红书内容提取</a><a href="/douyin-extract">抖音内容提取</a></div></details><details class="shell-menu-group"><summary class="nav-group-label">账户</summary><div class="shell-menu-group-links"><a href="#creation-records">创作记录</a><a href="/pricing">积分套餐</a></div></details><button type="button" class="shell-community-entry">社区 · 反馈与群聊</button></nav><section class="shell-account-actions" aria-label="账号管理"><h3>账号与设置</h3><div><button type="button">设置</button><button type="button" hidden="">API 设置</button><button type="button" hidden="">代理中心</button><button type="button">邀请好友领积分</button><button type="button" hidden="">站长中心</button><button type="button" hidden="">账单</button><button type="button" hidden="">下载报告</button><button type="button">退出登录</button></div></section></dialog><dialog class="inspiration-sheet" aria-label="找灵感">
+      <div class="insp-head">
+        <div><h2>找灵感</h2><p>热点、选题、对标、爆文、爆图、视频，六个入口都在这</p></div>
+        <button type="button" class="insp-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="insp-cards">
+        <button type="button" class="insp-card" data-insp-view="hotspots">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5 4.3 5 8.8a5 5 0 0 1-10 0c0-1.6.7-3 1.6-4.2.4.9 1 1.6 1 1.6C10.2 6.6 12 3 12 3z"></path></svg></span>
+          <span class="insp-text"><strong>热点广场</strong><small>免费 · 实时热点</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="insp-card" data-insp-view="topic-library">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-4 10.4c.7.7 1 1.6 1 2.6h6c0-1 .3-1.9 1-2.6A6 6 0 0 0 12 3z"></path><path d="M9.5 19.5h5M10.5 21.5h3"></path></svg></span>
+          <span class="insp-text"><strong>选题灵感库</strong><small>持续发现选题</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="insp-card" data-insp-view="benchmark">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M8 15v-3M12 15V8M16 15v-5"></path></svg></span>
+          <span class="insp-text"><strong>爆款对标</strong><small>完整账号榜单与领域筛选</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="insp-card" data-insp-view="lowfans">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v4h4M10.5 12h5M10.5 16h5"></path></svg></span>
+          <span class="insp-text"><strong>低粉爆文</strong><small>热门图文参考</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="insp-card" data-insp-view="image-board">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"></rect><circle cx="9.5" cy="10" r="1.4"></circle><path d="m5.5 17 4-4 3 3 2.5-2.5 3.5 3.5"></path></svg></span>
+          <span class="insp-text"><strong>低粉爆图</strong><small>贴图内容灵感</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="insp-card" data-insp-view="video-board">
+          <span class="insp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"></rect><path d="m10 9 5 3-5 3z"></path></svg></span>
+          <span class="insp-text"><strong>低粉爆款视频</strong><small>抖音各行业小号爆款</small></span>
+          <span class="insp-arrow" aria-hidden="true">→</span>
+        </button>
+      </div></dialog>
+    <div id="hsd-mask" class="hsd-mask"></div>
+    <aside id="hsd" role="dialog" aria-modal="true" aria-label="选题分析">
+      <header class="hsd-head">
+        <div class="hsd-head-main">
+          <span class="hsd-kicker">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v2M6 9v2M1 6h2M9 6h2M2.8 2.8l1.4 1.4M7.8 7.8l1.4 1.4M9.2 2.8L7.8 4.2M4.2 7.8L2.8 9.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+            选题分析 · <span id="hsd-kicker-platform">—</span>
+          </span>
+          <h2 id="hsd-title">—</h2>
+        </div>
+        <button type="button" class="hsd-close" id="hsd-close" title="关闭" aria-label="关闭分析抽屉">✕</button>
+      </header>
+      <div class="hsd-body" id="hsd-body"></div>
+      <footer class="hsd-foot">
+        <button type="button" class="hsd-go" id="hsd-go" disabled="">去公众号创作</button>
+        <span class="hsd-go-note">先选创作方向<br>只回填，不自动生成</span>
+      </footer>
+    </aside><dialog class="community-drawer" aria-labelledby="community-title"><header><div><small>一起把工作台变得更好</small><h2 id="community-title">快点我</h2></div><button class="community-close" aria-label="关闭">×</button></header><nav class="community-tabs"><button data-tab="overview">发现</button><button data-tab="feedback">反馈</button><button data-tab="group">群聊</button><button data-tab="updates">更新</button></nav><main></main></dialog></body></html>

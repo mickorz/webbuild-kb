@@ -7,7 +7,10 @@
 | 路径 | 内容 |
 |------|------|
 | `site/` | 静态镜像：`index.html`（SPA shell）+ `static/`（289 个文件，13M：全部 JS/CSS/字体/图片） |
-| `pages/` | 40 个路由的**登录态渲染后 HTML 快照**（含 JS 注入后的完整 DOM，8.1M） |
+| `pages/` | 41 个路由的**登录态渲染后 HTML 快照**原始产物（save_artifact JSON 包裹格式，8.5M） |
+| `replica/` | **可浏览复刻站**：快照解包 + 剥离脚本后的静态页（41 页） |
+| `build_replica.py` | 快照 → 复刻站构建脚本（解 JSON 包裹、剥 `<script>`） |
+| `serve-clone.py` | 复刻站路由服务器：按路由返回对应页面，`/workbench` 307、`/one-click-image` 404 对齐真站 |
 | `routes.txt` | 服务端 sitemap 路由清单 |
 | `routes-nav.txt` | 前端导航（routes.js APP_NAV）路由清单 |
 | `all-routes.txt` | 两者合并去重（41 项） |
@@ -15,15 +18,23 @@
 | `static-urls*.txt` | 静态资源引用清单（抓取中间产物） |
 | `cookies.txt` | 登录会话 cookie（**已 gitignore，勿提交勿外传**） |
 
-## 本地查看
+## 本地查看（复刻站，推荐）
 
 ```bash
-cd site && python3 -m http.server 8742
+python3 serve-clone.py 8742
 # 打开 http://127.0.0.1:8742/
 ```
 
-冒烟验证已通过：首页离线渲染与线上一致（玻璃拟态样式、字体、图标全部正常）。
-注意：所有 `/api/*` 调用会失败（无后端），登录/积分/生成类功能不可用；纯前端壳可用。
+每个子路由返回**登录态渲染完成的快照页**（已剥脚本），子页面内容、导航高亮、热点/超市等数据全部与抓取时一致；
+站内链接可正常跳转浏览。冒烟验收：41 路由全部 200，tie-tu / hotspots / market 与真站视觉一致。
+
+若要跑原始壳（JS 活的）：`cd site && python3 -m http.server 8743`——但无后端，会弹登录墙，仅供分析代码。
+
+### 快照格式坑（复现时注意）
+
+1. `save_artifact(kind:html)` 存的是 `Script ran on page and returned:` + ` ```json "<html…>"``` 的 JSON 包裹字符串，需 `json.loads` 解包（build_replica.py 已处理）。
+2. SPA 视图面板靠 hidden 属性切换，快照内可见状态已烤入；剥离脚本后不影响展示。
+3. 页面内部分内容图片是第三方 CDN 外链，离线时不显示（联网正常）。
 
 ## 站点技术形态（重要结论）
 
