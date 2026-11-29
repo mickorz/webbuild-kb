@@ -1,0 +1,127 @@
+.community-trigger{display:flex;align-items:center;gap:10px;flex-shrink:0;width:100%;padding:12px 16px;border:1px solid #cfe4d6;border-radius:13px;background:#edfaf1;color:#306748;font-size:14px;font-weight:600;cursor:pointer;visibility:hidden}.community-trigger[data-community-ready="true"]{visibility:visible}.community-trigger svg{width:23px;height:23px}.community-trigger:hover{background:#def3e5}
+.community-drawer{box-sizing:border-box;position:fixed;inset:0 0 0 auto;margin:0;width:440px;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #fff;border-radius:24px 0 0 24px;padding:28px;background:linear-gradient(145deg,#fafffc,#edf6ef);color:#284c37;box-shadow:-16px 0 70px #15392224;overflow:auto;font-family:'Microsoft YaHei',system-ui,sans-serif}.community-drawer::backdrop{background:#183a292b;backdrop-filter:blur(3px)}.community-drawer header{display:flex;justify-content:space-between;align-items:start}.community-drawer h2{font-size:27px;margin:8px 0 24px}.community-drawer small{font-size:12px;color:#728b79}.community-close{width:40px;height:40px;border:1px solid #d2e4d7;border-radius:50%;background:#fff;color:#42674f;font-size:25px;cursor:pointer}.community-tabs{display:flex;gap:4px;padding:5px;background:#e3efe6;border-radius:12px;margin-bottom:30px}.community-tabs button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#55705f;cursor:pointer}.community-tabs button[aria-pressed=true]{background:white;color:#206343;box-shadow:0 2px 6px #234a3010}.community-drawer h3{font-size:18px;line-height:1.6;margin:14px 0}.community-drawer p{font-size:14px;line-height:1.8;color:#68816e}.community-entry{display:flex;flex-direction:column;gap:10px;width:100%;padding:22px;margin-top:15px;border:1px solid #d6e7dc;border-radius:17px;text-align:left;background:#ffffffb3;color:#2e6143;cursor:pointer}.community-entry strong{font-size:16px}.community-entry span{font-size:13px;color:#7a8d7f}.community-drawer label{display:flex;flex-direction:column;gap:9px;margin:20px 0;font-size:13px}.community-drawer :is(input,textarea,select){box-sizing:border-box;width:100%;padding:12px;border:1px solid #c7dfcf;border-radius:10px;background:white;color:#2d4c37;font-size:14px}.community-drawer textarea{min-height:160px;resize:vertical}.community-primary{display:block;box-sizing:border-box;width:100%;padding:14px;margin-top:24px;border:0;border-radius:11px;background:#24724c;color:#fff;text-align:center;text-decoration:none;cursor:pointer}.community-primary:disabled{opacity:.6;cursor:wait}.community-drawer article{padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid #d5e5d9}.community-drawer :is(button,input,textarea,select,a):focus-visible,.community-trigger:focus-visible{outline:2px solid #39865b;outline-offset:3px}
+/* 「群聊」页：我的微信 + 一键复制。复制出去的是 Gelen5 这串号，🌍 只是展示。 */
+.community-contact{display:flex;align-items:center;gap:14px;padding:15px 16px 15px 18px;margin-top:18px;border:1px solid #cfe4d6;border-radius:16px;background:#ffffffcc}
+.community-contact-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.community-contact-text strong{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:600;color:#206343}
+.community-contact-emoji{font-size:17px;line-height:1}
+.community-copy{flex-shrink:0;min-height:36px;padding:0 16px;border:1px solid #cfe4d6;border-radius:999px;background:#edfaf1;color:#24724c;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.community-copy:hover{background:#def3e5}
+.community-copy.is-copied{border-color:#24724c;background:#24724c;color:#fff}
+.community-copy-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.community-drawer{width:100%;padding:24px;border-radius:20px 20px 0 0}.community-contact{gap:10px;padding:13px 14px}.community-contact-text strong{font-size:17px}}
+
+/* ---------------------------------------------------------------------------
+   「快点我」入口在窄屏的落位
+   ---------------------------------------------------------------------------
+   The trigger is appended as a sibling of .app-tabs. At <=760px the topbar is a
+   fixed 72px flex *column* that wraps, so a full-width sibling pushed the whole
+   tab strip into a second column that overflow:hidden clipped away — the four
+   primary tabs and the 更多 button (the only path to settings on a phone) both
+   disappeared. At 761-1100px the bar is a 78px icon rail and the trigger's
+   text-only full-width layout wrapped to three lines.
+
+   Phone: give the trigger its own slot in the bottom bar and let the tab strip
+   take the remaining width.
+   Tablet: icon-only square, matching the rail.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .v3-topbar .community-trigger {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .v3-topbar .community-trigger {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    border-radius: 14px;
+  }
+  .v3-topbar .community-trigger svg {
+    width: 21px;
+    height: 21px;
+  }
+  .v3-topbar .community-trigger span {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Keep the bar a single row: the wrap is what hid the tabs. */
+  body.atelier .v3-topbar:has(.community-trigger) {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+  }
+  body.atelier .v3-topbar:has(.community-trigger) .app-tabs {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  /* studio-tools.css gives .app-tabs order:3; sit after it, before nothing. */
+  body.atelier .v3-topbar .community-trigger {
+    order: 4;
+    width: auto;
+    min-width: 48px;
+    min-height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-2, #55705f);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  body.atelier .v3-topbar .community-trigger svg {
+    width: 20px;
+    height: 20px;
+  }
+  body.atelier .v3-topbar .community-trigger span {
+    white-space: nowrap;
+  }
+  body.atelier .v3-topbar .community-trigger[aria-expanded='true'],
+  body.atelier .v3-topbar .community-trigger:active {
+    background: var(--g-100, #e4f1e8);
+  }
+}
+
+
+/* Mobile: floating liquid-glass navigation, with community inside 更多. */
+@media (max-width: 760px) {
+  body.atelier .v3-topbar:has(.community-trigger) .community-trigger { display:none !important; }
+  body.atelier .app-shell > .v3-topbar, body.atelier .v3-topbar.shell-nav {
+    inset:auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    width:auto !important; height:68px !important; padding:5px 7px !important;
+    border:1px solid rgba(255,255,255,.86) !important; border-radius:35px !important;
+    background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(232,247,238,.76)) !important;
+    box-shadow:0 10px 28px rgba(31,72,49,.18), inset 0 1px 2px rgba(255,255,255,.95) !important;
+    -webkit-backdrop-filter:blur(24px) saturate(150%); backdrop-filter:blur(24px) saturate(150%);
+  }
+  body.atelier .v3-topbar:has(.community-trigger) .app-tabs {width:100% !important; gap:0 !important;}
+  body.atelier .v3-topbar .app-tabs :is(a[data-shell-primary], .shell-mobile-more) {
+    position:relative; min-width:0 !important; min-height:54px !important; gap:3px !important;
+    color:#53645b !important; background:transparent !important; border-radius:25px !important;
+    font-size:11px !important; line-height:1.2 !important;
+  }
+  body.atelier .v3-topbar .app-tabs :is(a[data-shell-primary], .shell-mobile-more) .tab-icon {
+    width:21px !important; height:21px !important; position:relative; z-index:1;
+  }
+  body.atelier .v3-topbar .app-tabs :is(a[data-shell-primary].active, .shell-mobile-more.active) {
+    color:#155a3c !important; font-weight:700 !important;
+    background:radial-gradient(ellipse 30px 26px at 50% 39%, rgba(159,224,188,.66), transparent 90%) !important;
+  }
+  body.atelier .shell-menu { inset:auto 12px calc(90px + env(safe-area-inset-bottom, 0px)) 12px; width:auto; max-height:min(65dvh, 580px); border-radius:24px; background:rgba(250,255,251,.96); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); }
+  .shell-menu .shell-community-entry {min-height:44px; padding:8px 12px; border:0; border-radius:10px; background:transparent; color:#284c37; font:inherit; text-align:left;}
+}

@@ -18,7 +18,27 @@
 | `static-urls*.txt` | 静态资源引用清单（抓取中间产物） |
 | `cookies.txt` | 登录会话 cookie（**已 gitignore，勿提交勿外传**） |
 
-## 本地查看（复刻站，推荐）
+## 两种复刻形态
+
+| 形态 | 入口 | 交互 | 适用 |
+|------|------|------|------|
+| **UIForge 回放站（推荐）** | `workspace/yuzou-workbench/archive-yuzou/`（端口 8787） | ✅ 站内 JS 全部存活，可点击/搜索/过滤 | 体验与验收 |
+| 静态复刻站 | 本目录 `replica/`（端口 8742） | ❌ 纯静态快照页 | 免依赖快速浏览 |
+
+## 本地查看（UIForge 回放站，推荐）
+
+```bash
+cd ../../workspace/yuzou-workbench/archive-yuzou && node serve.mjs
+# 打开 http://localhost:8787/
+```
+
+由 `.claude/skills/uiforge-site-clone` skill 流程产出：登录态下对 **50 个 URL**（33 主路由 + 12 个 `*-frame?embed=1` iframe 页 + 5 个落地页）逐页 explore 采集，合并 **311 条响应**（87 条 API 载荷、63 JS、40 CSS、42 字体、第三方 CDN 图片）进单一归档。回放时站点自身 JS 在离线数据上运行：一键起号 iframe 工作台、热点 12 平台热榜、AI 超市 1023 条、贴图号表单、技能页分组过滤等均可用。
+
+- 采集/回放工具链：`workspace/yuzou-workbench/`（`capture-all.mjs` 多 URL 合并采集、`login-capture-local.mjs` 登录态 storageState、`urls.txt`、`api-coverage-report.md` 审计报告；`credentials.json`/`auth.json`/`archive-yuzou/` 已 gitignore）。
+- 审计结论：82 端点 / 0 回放未命中 / 0 截断；`/api/skill-library` 捕获时遭遇会话抖动拿到 401，已用登录态真实 200 数据修补归档；`/api/content-factory/admin/products` 403 与真站一致（非管理员视角）。
+- 已知边界：视频生成/爆文改写等需消耗真实积分的功能只回放到提交前的表单态；`/bookshelf-frame?embed=1`、`/video-remix-frame?embed=1` 真站本身 404（对应视图不用这两个 URL）。
+
+## 本地查看（静态复刻站）
 
 ```bash
 python3 serve-clone.py 8742

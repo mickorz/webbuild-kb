@@ -50,3 +50,5 @@ workspace/*/*.png
 
 # 宇宙第一工作台克隆沙盒：会话凭据不入库
 dev-examples/clone-yuzou-workbench/cookies.txt
+workspace/*/capture-failures.jsonl
+workspace/*/archive-*/
