@@ -139,6 +139,7 @@ nohup env NODE_PATH="<common-abs>" node capture-all.mjs --out ./archive-<站点�
 ## References
 
 - [references/clone-flow.md](references/clone-flow.md) — 完整执行流程与排错
+- [references/workflow-mermaid.md](references/workflow-mermaid.md) — 全流程 mermaid 图（主流程 + 登录判定 + 审计速查）
 - dev-docs/design/2026-11-28-api-capture-audit-mvp.md — API 补采与覆盖率审计三期设计
 - dev-docs/experience/playwright-version-chromium-cache-mismatch.md — playwright 版本↔chromium build 映射与锁版本
 - dev-docs/experience/better-auth-spa-login-automation.md — better-auth SPA 登录自动化三坑
