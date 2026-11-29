@@ -21,9 +21,18 @@ workspace/
 ```bash
 cd workspace && mkdir -p common && cd common
 npm init -y
-npm i -D playwright
-npx playwright install chromium
+npm i -D playwright@<版本>          # 版本选择见下方「chromium build 缓存匹配」
+git submodule update --init --recursive thirdparties/UIForge   # 仓库根执行；未初始化时 tools/ 为空，uiforge-archive.mjs 会 Cannot find module
 ```
+
+**chromium build 缓存匹配（别硬下载）**：playwright 的 npm 版本与浏览器 build 一一对应，`npm i` 最新版可能要求本机没缓存的 build，`npx playwright install chromium` 大文件下载易超时。先查缓存再锁版本：
+
+```bash
+ls ~/Library/Caches/ms-playwright/                      # 已有 build：chromium-1208/1223/1248...
+node -e "console.log(require('playwright').chromium.executablePath())"   # 当前版本期望的 build 号
+```
+
+版本→build 映射实测（见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）：1.58→1208、1.60→1223、1.62→1234、**1.64→1248**、1.65+/latest→1255。挑命中缓存的版本装（如 `npm i -D playwright@1.64.0`），仅当缓存确实没有可用 build 时才 `npx playwright install chromium`。
 
 检查仓库根 `.gitignore` 已包含以下条目（缺失则补）：
 
@@ -70,10 +79,10 @@ node ../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登�
 
 > 技能目录相对仓库根固定；从 `workspace/<站点名>/` 运行时路径为 `../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs`，下同以仓库内实际相对路径为准。
 
-脚本行为：打开页面 → 填邮箱密码框 → 点登录按钮（默认匹配 `登录|Sign in|Log in`，可用 `--button-text` 覆盖）→ 等待加载 → 校验密码框是否消失 → 保存在当前站点目录的 `auth.json`。
+脚本行为（v1.4 起，适配常驻轮询的 SPA 与蜜罐/隐藏按钮形态）：goto 用 domcontentloaded + 等密码框选择器（不用 networkidle，SPA 常驻轮询永不满足）→ 只填**可见**的邮箱/密码框 → 优先点密码框所属 form 里的 submit 按钮（回退可见的同名文本按钮，绝不裸点 `getByRole(name).first()`——会点中壳内隐藏视图里的同名按钮）→ 登录生效判据**任一**：会话 cookie（名字含 session/token/auth）出现、URL 离开登录路径、密码框全部消失。很多 SPA 壳 DOM 常驻隐藏密码表单，「密码框消失」单判据会误报失败。
 
-- 密码框仍存在（退出码 2）→ 凭据错误或表单结构不同：**回到用户处核对凭据**，必要时人工打开页面确认表单选择器
-- 成功标志：输出的「密码框仍存在」为 0，且 URL 停在入口页
+- 退出码 2 → 凭据错误或表单结构特殊（蜜罐字段、多表单、验证码等）：**回到用户处核对凭据**，必要时人工打开页面确认表单结构，写站点本地变体脚本（参照 workspace/yuzou-workbench/login-capture-local.mjs；经验见 dev-docs/experience/better-auth-spa-login-automation.md）
+- 成功标志：输出「登录生效判据: ...」并列出命中的判据，`auth.json` 已保存
 
 ## 第 3 步：带登录态抓取 Archive
 
@@ -106,6 +115,11 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 
 **登录态会过期**：抓前先查 `auth.json` 里 access_token 的 exp；抓完查 `index.json` 里 `/api/` 条目的状态码分布，出现 401 说明登录态失效，需重新登录重抓。
 
+**采集瞬间的两类污染**（yuzou 实战教训）：
+
+1. **API 鉴权异常**：会话竞态会让个别请求拿到未登录响应（如真站登录态 200，归档里却是 401）。审计后逐条用**登录态浏览器 fetch** 比对（不要用 curl+旧 cookie 当基准——会话可能已轮换，同样 401，会误判成「真站如此」）。确属污染的条目：登录态取真实 body → 覆写 `files/` 对应文件 → 改 `index.json` entry 的 status → **重启 serve.mjs**（index.json 启动时一次性载入内存，不重启不生效）。见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
+2. **HTML 特性开关烤入**：shell 上的 data-* 特性标志（如 `data-video-board-enabled="0"`）是采集瞬间 JS 未置位的瞬时值，会把对应导航/功能隐藏。验证时发现功能缺失先 grep `files/` 里入口 html 的 data- 标志，与真站比对后批量替换（serve 每次读最新文件，改完刷新即生效）
+
 端口占用或目录删不掉（`Device or resource busy`）→ 上次的 serve.mjs 还在跑：`netstat -ano | grep 8787` 找 PID，`taskkill //F //PID <pid>` 单独处理，**禁止杀全部 node 进程**。
 
 镜像在 `files/` 下按真实 URL 路径存放（真实文件名与扩展名），服务器每次请求读最新文件——改镜像内文本，刷新即生效。
@@ -117,6 +131,8 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 1. `document.getElementById('root')`（或等价挂载点）内容非空、标题正确
 2. 渲染的是目标页面而非登录页
 3. 控制台无阻塞性 JS 报错
+
+**验证时机**：SPA 懒加载 iframe / 按需拉数据的视图需要等网络请求完成（几秒级），刚 navigate 完就 `evaluate` 查 iframe src 或 innerText 会误判为空——先 sleep 数秒或等网络空闲再断言。`serve.mjs`（v1）对未捕获 URL 返回 204 空 body，network 里 204 多为未抓到的接口（telemetry 类无害，业务类要补采）。
 
 ## 第 6 步：白屏修复（仅登录站需要）
 
@@ -137,6 +153,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs \
 ## 第 7 步：交互验证与收尾
 
 - 在回放页面至少真实点击一个交互（选项卡、编辑按钮、下拉等），确认弹出/切换的是预期内容——离线回放跑的是原站真实 JS + 缓存数据，交互应与原站一致
+- **注意登录态判定**：better-auth 类 cookie 会话站，回放靠 API 响应重放保持登录态（无需 localStorage 种子）；localStorage token 站才需要第 6 步注入
 - 汇报：归档路径、响应数、验证结果（渲染 + 交互）、局限（未探索到的交互其 API 数据可能缺失、token 有过期时间）
 - 可选下一步：可编辑代码版用 Restore 工具链（`uiforge-detect → uiforge-sourcemap → uiforge-restore`），像素冻结用 `uiforge-freeze`
 - **敏感数据**：归档目录含登录态种子和用户数据，确认未被 git 跟踪后再提交任何文件

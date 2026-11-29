@@ -1,6 +1,6 @@
 ---
 name: uiforge-site-clone
-version: 1.3.2
+version: 1.4.0
 display_name: 网站复刻抓取
 display_name_en: UIForge Site Clone
 description: >
@@ -27,6 +27,10 @@ description_en: >-
 # 网站复刻抓取（uiforge-site-clone）
 
 用 UIForge（`thirdparties/UIForge`，只读 submodule）把目标网站捕获为自包含、可离线回放的 Archive：原站真实 JS + 全部网络响应离线重放，登录站注入种子保持登录态。捕获后起本地回放服务器，在真实浏览器里验证渲染与交互。
+
+## 触发条件（硬性）
+
+**用户说「复刻 / 克隆 / 镜像 / 抓取」某个网站时，必须走本 skill，不得手搓其它方案**（2026-11-29 用户明确要求）。本 skill 在项目 `.claude/skills/` 下，skill_search 可能索引不到——搜不到时直接读本目录 SKILL.md 与 references/clone-flow.md 按流程执行，并检查用户意图里是否隐含登录需求（要凭据先问）。
 
 ## When to Use
 
@@ -114,11 +118,30 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - **登录墙**：停下向用户索要账号密码（含 memory 中已有旧凭据的情况，需用户确认沿用），拿到后写入站点目录的 `credentials.json` 再继续；禁止自行尝试凭据
 - 回放白屏 + network 有 `GET /login.html` 失败 → 登录态在 localStorage、回放 origin 没有，按 clone-flow.md 第 6 步注入种子
 - `Playwright not found` → 确认 playwright 装在 `workspace/common/`；自有脚本自动解析 `cwd/../common`，UIForge 工具需 `NODE_PATH` 指向 common 绝对路径（git-bash 用 `cygpath -w`）
+- **chromium build 不存在 / install 下载超时** → 不要硬下载：先 `ls ~/Library/Caches/ms-playwright/` 看已有 build，按 clone-flow.md 第 0 步的版本映射把 playwright 锁到命中缓存的版本（映射实测见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）
+- **login-capture 在 SPA 上失败**（networkidle 超时 / 点了隐藏按钮 / 密码框判定误报）→ v1.4 脚本已修；仍失败时写站点本地变体（domcontentloaded + 等选择器 + 点表单 submit + cookie 判据），参照 workspace/yuzou-workbench/login-capture-local.mjs（经验见 dev-docs/experience/better-auth-spa-login-automation.md）
+- **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
+- `Cannot find module .../UIForge/tools/...` → UIForge submodule 未初始化：`git submodule update --init --recursive thirdparties/UIForge`
 - 登录后抓取响应数明显偏少 → token 可能过期，重跑 `login-capture.mjs` 刷新 `auth.json`
 - 完成标准：起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
+
+## 多 URL 合并抓取（SPA 多路由站推荐）
+
+单页 shell 多路由的 SPA 用 capture-all.mjs 逐 URL 抓取后自动合并（模板拷自 workspace/bishuxiezuo/，yuzou 实战见 examples/yuzou-workbench-example.md）：
+
+```bash
+# urls.txt 每行一个 URL（含所有 *-frame?embed=1 之类 iframe 路由与落地页）
+nohup env NODE_PATH="<common-abs>" node capture-all.mjs --out ./archive-<站点名> --state ./auth.json \
+  $(sed 's/^/ --url /' urls.txt | tr -d '\n') > capture.log 2>&1 &
+# 每 URL 约 1 分钟，定期 tail capture.log 看 [n/N] 进度；结束后自动合并为单一 index.json
+```
 
 ## References
 
 - [references/clone-flow.md](references/clone-flow.md) — 完整执行流程与排错
 - dev-docs/design/2026-11-28-api-capture-audit-mvp.md — API 补采与覆盖率审计三期设计
+- dev-docs/experience/playwright-version-chromium-cache-mismatch.md — playwright 版本↔chromium build 映射与锁版本
+- dev-docs/experience/better-auth-spa-login-automation.md — better-auth SPA 登录自动化三坑
+- dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md — 采集瞬间鉴权异常污染归档的审计比对与修补
 - [examples/bishuxiezuo-example.md](examples/bishuxiezuo-example.md) — 一次真实执行的完整参数与结果记录
+- [examples/yuzou-workbench-example.md](examples/yuzou-workbench-example.md) — 多 URL 合并抓取 + iframe 路由站实战
