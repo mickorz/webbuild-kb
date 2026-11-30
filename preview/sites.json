@@ -1,0 +1,59 @@
+[
+  {
+    "name": "bishuxiezuo",
+    "title": "笔枢 · 创作控制台",
+    "entry": "/console/console.html",
+    "tech": [
+      "自研 SPA",
+      "REST API",
+      "SSE"
+    ],
+    "clone": "519 条目 · 69 API 端点",
+    "replay": "v2.7（FIFO / latest / cursor / SSE）",
+    "note": "localStorage 登录种子已注入；回归 10/10",
+    "ready": true,
+    "marker": "笔枢"
+  },
+  {
+    "name": "yuzou-workbench",
+    "title": "宇宙第一工作台",
+    "entry": "/",
+    "tech": [
+      "SPA",
+      "多路由",
+      "REST API"
+    ],
+    "clone": "311 条目 · 82 API 端点",
+    "replay": "本机归档未随仓库",
+    "note": "需本机存在 workspace/yuzou-workbench/archive-yuzou",
+    "ready": false
+  },
+  {
+    "name": "gameuidatabase",
+    "title": "Game UI Database",
+    "entry": "/",
+    "tech": [
+      "jQuery",
+      "静态站"
+    ],
+    "clone": "117 条目 · 0 API",
+    "replay": "旧版 serve（未命中 204）",
+    "note": "可跑 upgrade-replay-serve 升级",
+    "ready": true,
+    "marker": "Game UI Database"
+  },
+  {
+    "name": "saucedemo",
+    "title": "Swag Labs（saucedemo）",
+    "entry": "/inventory.html",
+    "tech": [
+      "React",
+      "cookie 登录"
+    ],
+    "clone": "14 条目 · 0 API",
+    "replay": "v2.7",
+    "note": "cookie 登录种子已注入；回归 2/2",
+    "ready": true,
+    "marker": "Swag Labs"
+  }
+]
