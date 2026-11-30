@@ -54,3 +54,6 @@ workspace/*/capture-failures.jsonl
 workspace/*/archive-*/
 preview/serve.log
 preview/.run/
+dev-examples/*/portless-serve.log
+workspace/*/portless-serve.pid
+workspace/*/archive*/portless-serve.pid
