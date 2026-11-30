@@ -62,15 +62,24 @@ portless <站点名> node serve.mjs
 
 ### 预览页：一眼看到所有已克隆站点
 
+预览页由后台守护进程托管（daemon 默认服务就是 preview）：
+
 ```bash
-open.bat preview        # 启动预览页并打开 http://127.0.0.1:8900/
+node preview/daemon.mjs start     # 后台启动（幂等；已运行直接返回）
+node preview/daemon.mjs status     # 进程 + 真实 HTTP 健康检查
+node preview/daemon.mjs restart
+node preview/daemon.mjs stop       # 只结束记录的 pid，不做全量杀进程
+node preview/daemon.mjs log -f     # 跟随日志
+
+open.bat                           # 无参数 = 启动守护并打开预览页
 ```
 
 预览页以卡片列出所有克隆站点（标题、技术栈、克隆规模、入口路径、回放版本），每张卡片的「打开 →」直接跳 `https://<站点名>.localhost/<入口>`（新标签页），并提供「复制启动命令」。
 
 - 站点清单：`preview/sites.json`，新增站点加一条记录即可
 - 状态点：绿色=该站回放正在运行（能跨域读到内容且命中 marker）；灰色=未启动。portless 代理会接住未启动域名，所以不能用连通性判断，必须看内容
-- 预览页本身是零依赖静态服务：`node preview/serve.mjs [--port 8900]`
+- 预览页本身是零依赖静态服务：`node preview/serve.mjs [--port 8900]`；daemon 只是替它做后台托管（pid/日志在 `preview/.run/`，不入库）
+- 开机自启（可选）：把 `open.bat` 的快捷方式放进 `shell:startup`，或任务计划执行 `node "<repo>\preview\daemon.mjs" start`
 
 ## 说明
 

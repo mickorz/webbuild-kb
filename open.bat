@@ -1,25 +1,18 @@
 @echo off
-rem Offline replay launcher (portless edition).
+rem Offline replay launcher (portless edition) + preview daemon.
 rem ASCII only + CRLF required: cmd.exe parses .bat as ANSI, LF endings break parsing.
-rem Usage: open.bat [site|preview]   (site = folder under workspace, default: bishuxiezuo)
-rem   site    : serves https://<site>.localhost via portless, then opens that URL
-rem   preview : serves the cross-site preview page at http://127.0.0.1:8900
+rem Usage: open.bat [preview|site]
+rem   (no arg / preview) : start the preview daemon and open http://127.0.0.1:8900/
+rem   site               : serve https://<site>.localhost via portless, then open it
 rem One-time setup: npm install -g portless
 
 setlocal
 set SITE=%~1
-if "%SITE%"=="" set SITE=bishuxiezuo
+if "%SITE%"=="" set SITE=preview
 
-rem ---- preview page: list every cloned site with its portless link ----
+rem ---- preview: managed by preview\daemon.mjs (start is idempotent) ----
 if /i "%SITE%"=="preview" (
-    netstat -ano | findstr ":8900 " | findstr "LISTENING" >nul
-    if errorlevel 1 (
-        echo Starting preview page on http://127.0.0.1:8900 ...
-        start "webbuild-preview" /min cmd /c "node "%~dp0preview\serve.mjs" > "%~dp0preview\serve.log" 2>&1"
-        ping -n 3 127.0.0.1 >nul
-    ) else (
-        echo Preview already running.
-    )
+    node "%~dp0preview\daemon.mjs" start
     start "" "http://127.0.0.1:8900/"
     echo Opened http://127.0.0.1:8900/
     endlocal
@@ -28,7 +21,7 @@ if /i "%SITE%"=="preview" (
 
 if not exist "%~dp0workspace\%SITE%\" (
     echo Site folder not found: workspace\%SITE%
-    echo Usage: open.bat [site^|preview]
+    echo Usage: open.bat [preview^|site]
     exit /b 1
 )
 

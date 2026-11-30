@@ -53,3 +53,4 @@ dev-examples/clone-yuzou-workbench/cookies.txt
 workspace/*/capture-failures.jsonl
 workspace/*/archive-*/
 preview/serve.log
+preview/.run/
