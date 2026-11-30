@@ -49,6 +49,78 @@ ${g.items.map(it => `
   </section>`).join('\n')}
 `).join('\n')
 
+// ---- 真组件交互区：加载站点自身脚本链（除 app.js，它自启动挂载）----
+const SCRIPTS = [
+  ['/site-context.js', 'v=20261127_5e81'],
+  ['/console/random-uuid-fallback.js', 'v=20261127_5e81'],
+  ['/site/page-transition.js', 'v=20261127_5e81'],
+  ['/console/vendor/react.production.min.js', ''],
+  ['/console/vendor/react-dom.production.min.js', ''],
+  ['/console/vendor/admin-components.js', 'v=20261127_5e81'],
+  ['/console/vendor/mobile-kit.js', 'v=20261127_5e81'],
+  ['/console/admin-ui-primitives.js', 'v=20261127_5e81'],
+  ['/console/admin-data-table.js', 'v=20261127_5e81'],
+  ['/console/data-console.js', 'v=20261127_5e81'],
+  ['/console/portal-cache-core.js', 'v=20261127_5e81'],
+  ['/console/book-data-volume-core.js', 'v=20261127_5e81'],
+  ['/console/custom-settings-bridge.js', 'v=20261127_5e81'],
+  ['/console/api-bridge.js', 'v=20261127_5e81'],
+  ['/console/lf-error-dialog.js', 'v=20261127_5e81'],
+  ['/console/lf-avatar.js', 'v=20261127_5e81'],
+  ['/console/creation-layout.js', 'v=20261127_5e81'],
+  ['/console/detail-tools.js', 'v=20261127_5e81'],
+  ['/console/screens-shared.js', 'v=20261127_5e81'],
+  ['/console/rewrite-diff-core.js', 'v=20261127_5e81'],
+  ['/console/rewrite-undo-core.js', 'v=20261127_5e81'],
+  ['/console/field-capabilities-core.js', 'v=20261127_5e81']
+]
+// 页面在 /_gallery/ 下：../<去首斜杠的路径>
+const NL = String.fromCharCode(10)
+const scriptTags = SCRIPTS.map(([p, q]) => `<script src="..${p}${q ? '?' + q : ''}"></script>`).join(NL)
+const liveHtml = `
+<h2 class="g-family" id="live">真组件交互区 <span class="g-count">可编辑</span><em>加载站点自身 React 组件，点「编辑」走原站逻辑（保存动作只回显，不写服务端）</em></h2>
+<section class="g-item">
+  <div class="g-live-bar">
+    <span class="g-tag g-edit">LeadText</span><span class="g-tag">.c-lead-text.cr-wbe.c-editable-surface</span>
+    <span class="g-live-hint">点右侧「编辑」→ 就地变文本框 →「完成」保存（保存值打印在下方）</span>
+  </div>
+  <div id="live-lead"></div>
+  <div class="g-live-out" id="live-out">（未保存）</div>
+</section>
+<section class="g-item">
+  <div class="g-live-bar">
+    <span class="g-tag g-edit">TitledTextBlock</span><span class="g-tag">小标题 + 正文</span>
+  </div>
+  <div id="live-titled"></div>
+</section>
+${scriptTags}
+<script>
+(function () {
+  var out = document.getElementById('live-out')
+  function mount(id, Comp, props) {
+    var host = document.getElementById(id)
+    if (!host) return
+    if (typeof Comp !== 'function') { host.textContent = '组件未就绪'; return }
+    ReactDOM.createRoot(host).render(React.createElement(Comp, props))
+  }
+  try {
+    mount('live-lead', window.LeadText, {
+      value: '真相需付费存储，谎言在断层中增殖，唯有石碑低语穿透迷雾。',
+      editTitle: { zh: '一句话立意', en: 'One-line premise' },
+      onSave: function (v) { out.textContent = '已保存（本地回显）：' + v }
+    })
+    mount('live-titled', window.TitledTextBlock, {
+      head: '核心法则',
+      text: '以忆质为薪，燃人格之火；记忆枯竭即生命终结，空壳沦为现实尘埃。',
+      onEdit: function () { /* 原站由外层容器接管编辑态 */ }
+    })
+  } catch (e) {
+    if (out) out.textContent = '挂载失败：' + String(e).slice(0, 120)
+  }
+})();
+</script>
+`
+
 const html = `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-site="cn">
 <head>
@@ -65,6 +137,10 @@ const html = `<!DOCTYPE html>
   .g-note-static a { color: #8a6d1f; }
   .g-nav a:hover { border-color: #b8863b; color: #8a5f1d; }
   .g-nav b { color: #b8863b; }
+  .g-live-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .g-live-hint { font-size: 12px; color: #6b6558; }
+  .g-live-out { margin-top: 10px; font-size: 12.5px; color: #6b6558; font-family: ui-monospace, Consolas, monospace; }
+  .g-live-demo { background: #fffdf8; border: 1px solid #e6dfd0; border-radius: 12px; padding: 18px 20px; }
   .g-family { font-size: 17px; margin: 44px 0 6px; padding-bottom: 8px; border-bottom: 1px solid #e2dbcb; scroll-margin-top: 20px; }
   .g-count { font-size: 12px; color: #b8863b; font-weight: 500; margin-left: 6px; }
   .g-family em { display: block; font-size: 12px; color: #9a9280; font-style: normal; margin-top: 6px; font-weight: 400; }
@@ -85,10 +161,11 @@ const html = `<!DOCTYPE html>
 <div class="g-head">
   <h1>内容卡片形态总览</h1>
   <p>离线回放镜像中共复刻 <strong>${items.length}</strong> 种内容卡片形态，归为 <strong>${groups.length}</strong> 个家族。判定依据是「完整类名组合 + 工具条动作集合」；下方每张卡片都是从回放 DOM 里取出的真实 HTML，样式直接引用镜像内的 <code>console.css</code>。</p>
-  <p class="g-note-static"><strong>本页是静态形态总览，不含站点 JS/数据：卡片上的「编辑」「完成」等按钮只是被截下来的标记，点击不会有反应。</strong>真实交互请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
+  <p class="g-note-static"><strong>本页上的 12 种卡片是<b>静态</b>快照（按钮是截取时的标记，点了不会有反应）。但页面底部有<b>真组件交互区</b>：那里直接加载站点自己的 React 组件（LeadText / TitledTextBlock）挂载渲染，点击「编辑」用的是原站真实逻辑。</strong>完整业务流程请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
 </div>
 <div class="g-nav">${nav}</div>
 ${body}
+${liveHtml}
 </body>
 </html>`
 
