@@ -1,6 +1,6 @@
 ---
 name: uiforge-site-clone
-version: 1.4.0
+version: 1.5.0
 display_name: 网站复刻抓取
 display_name_en: UIForge Site Clone
 description: >
@@ -88,6 +88,14 @@ cmd //c start "" http://localhost:8787/console/console.html
 
 # 仅当回放白屏且 network 出现 GET /login.html 失败时：注入 localStorage 登录态种子
 cd .. && node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs --auth ./auth.json --files ./archive-<站点名>/files --entry <入口页相对路径，如 console/console.html>
+
+# cookie / sessionStorage 站点（如 saucedemo）用通用种子注入
+node ../../.claude/skills/uiforge-site-clone/scripts/inject-session-seed.mjs --files ./archive-<站点名>/files --entry <入口页> --cookie "session-username=demo"
+
+# 收尾必做：登记到预览页 + 拿到稳定的 portless 域名（幂等，可反复执行）
+node ../../preview/register.mjs --site <站点名> --start
+#   --start 立即用 portless 起回放；不带则只登记，之后在预览页点灰点卡片按需启动
+#   批量补齐历史站点：node ../../preview/register.mjs --scan
 ```
 
 ## API 覆盖率审计与交互补采
@@ -123,7 +131,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
 - `Cannot find module .../UIForge/tools/...` → UIForge submodule 未初始化：`git submodule update --init --recursive thirdparties/UIForge`
 - 登录后抓取响应数明显偏少 → token 可能过期，重跑 `login-capture.mjs` 刷新 `auth.json`
-- 完成标准：起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
+- 完成标准：已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
 
 ## 多 URL 合并抓取（SPA 多路由站推荐）
 

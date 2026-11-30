@@ -76,7 +76,12 @@ open.bat                           # 无参数 = 启动守护并打开预览页
 
 预览页以卡片列出所有克隆站点（标题、技术栈、克隆规模、入口路径、回放版本），每张卡片的「打开 →」直接跳 `https://<站点名>.localhost/<入口>`（新标签页），并提供「复制启动命令」。
 
-- 站点清单：`preview/sites.json`，新增站点加一条记录即可
+- 站点清单：`preview/sites.json`。**采集完成后用脚本自动登记**（不要手改条目数）：
+  ```bash
+  node preview/register.mjs --site <站点名> --start   # 登记 + 立即拉起 portless 路由
+  node preview/register.mjs --scan                    # 批量刷新/补齐 workspace 下所有站点
+  ```
+  脚本会定位含 `index.json` 的归档目录、统计条目与 API 端点数、从归档 `start` 推导入口路径，并保留 `tech`/`replay`/`note` 等人工字段。skill（`uiforge-site-clone`）的主流程已把这一步列为收尾必做。
 - 状态点：绿色=该站回放正在运行（能跨域读到内容且命中 marker）；灰色=未启动。portless 代理会接住未启动域名，所以不能用连通性判断，必须看内容
 - **点击未启动的站点会自动拉起回放**：页面调用预览服务 `GET /api/site/start?site=<名>`，由它在该站目录执行 `portless <名> node serve.mjs`（站名白名单来自 `sites.json`，不接受任意命令），路由注册成功后跳到目标地址；归档不在本机的站点（如 yuzou）会直接提示原因而不是打开一个 404
 - 预览页本身是零依赖静态服务：`node preview/serve.mjs [--port 8900]`；daemon 只是替它做后台托管（pid/日志在 `preview/.run/`，不入库）

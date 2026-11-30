@@ -8,7 +8,7 @@
       "REST API",
       "SSE"
     ],
-    "clone": "519 条目 · 69 API 端点",
+    "clone": "556 条目 · 69 API 端点",
     "replay": "v2.7（FIFO / latest / cursor / SSE）",
     "note": "localStorage 登录种子已注入；回归 10/10",
     "ready": true,
@@ -36,7 +36,7 @@
       "jQuery",
       "静态站"
     ],
-    "clone": "117 条目 · 0 API",
+    "clone": "117 条目 · 0 API 端点",
     "replay": "旧版 serve（未命中 204）",
     "note": "可跑 upgrade-replay-serve 升级",
     "ready": true,
@@ -50,7 +50,7 @@
       "React",
       "cookie 登录"
     ],
-    "clone": "14 条目 · 0 API",
+    "clone": "14 条目 · 0 API 端点",
     "replay": "v2.7",
     "note": "cookie 登录种子已注入；回归 2/2",
     "ready": true,

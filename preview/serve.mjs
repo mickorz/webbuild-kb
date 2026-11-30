@@ -35,7 +35,7 @@ const json = (res, code, obj) => {
 }
 
 // —— 按需启动某站的 portless 回放 ——
-const run = (cmd, args, opts) => spawn(cmd, args, { ...opts, stdio: ['ignore', 'pipe', 'pipe'] })
+const run = (cmdLine) => spawn(cmdLine, { shell: true, stdio: ['ignore', 'pipe', 'pipe'] })
 const capture = (child, limit = 4000) => new Promise(done => {
   let out = ''
   child.stdout.on('data', d => { if (out.length < limit) out += String(d) })
@@ -43,7 +43,7 @@ const capture = (child, limit = 4000) => new Promise(done => {
   child.on('close', c => done({ code: c, out }))
   child.on('error', e => done({ code: -1, out: String(e) }))
 })
-const listRoutes = async () => { const r = await capture(run('portless', ['list'], { shell: process.platform === 'win32' })); return r.out }
+const listRoutes = async () => { const r = await capture(run('portless list')); return r.out }
 
 // 在 workspace/<site>/ 下找含 serve.mjs 的目录（站点根优先，再找子目录）
 async function findServeDir(site) {
@@ -74,8 +74,8 @@ async function startSite(site) {
 
   await mkdir(dir, { recursive: true })
   const logFd = openSync(join(WORKSPACE, site, 'portless-serve.log'), 'a')
-  const child = spawn('portless', [site, 'node', 'serve.mjs'], {
-    cwd: dir, detached: true, shell: process.platform === 'win32', stdio: ['ignore', logFd, logFd]
+  const child = spawn('portless ' + site + ' node serve.mjs', {
+    cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd]
   })
   child.unref()
 
