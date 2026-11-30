@@ -145,6 +145,11 @@ const html = `<!DOCTYPE html>
   .g-count { font-size: 12px; color: #b8863b; font-weight: 500; margin-left: 6px; }
   .g-family em { display: block; font-size: 12px; color: #9a9280; font-style: normal; margin-top: 6px; font-weight: 400; }
   .g-item { margin: 22px 0 0; }
+  /* 静态快照区：卡片上的操作按钮只是被截下来的标记，禁用交互避免误点 */
+  #static-catalogue .c-content-action,
+  #static-catalogue .c-content-toolbar button,
+  #static-catalogue button { pointer-events: none; opacity: .45; cursor: default; }
+  #static-catalogue::before { content: "↓ 以下为静态形态目录（按钮已禁用；可交互演示在上方）"; display: block; margin: 46px 0 4px; padding: 10px 14px; font-size: 12.5px; color: #6b6558; background: #f1ece0; border-radius: 8px; }
   .g-meta { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #6b6558; margin-bottom: 8px; flex-wrap: wrap; }
   .g-name { font-weight: 600; color: #3f3a2e; }
   .g-tag { background: #eef1ea; color: #4e5a44; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; }
@@ -161,11 +166,14 @@ const html = `<!DOCTYPE html>
 <div class="g-head">
   <h1>内容卡片形态总览</h1>
   <p>离线回放镜像中共复刻 <strong>${items.length}</strong> 种内容卡片形态，归为 <strong>${groups.length}</strong> 个家族。判定依据是「完整类名组合 + 工具条动作集合」；下方每张卡片都是从回放 DOM 里取出的真实 HTML，样式直接引用镜像内的 <code>console.css</code>。</p>
-  <p class="g-note-static"><strong>本页上的 12 种卡片是<b>静态</b>快照（按钮是截取时的标记，点了不会有反应）。但页面底部有<b>真组件交互区</b>：那里直接加载站点自己的 React 组件（LeadText / TitledTextBlock）挂载渲染，点击「编辑」用的是原站真实逻辑。</strong>完整业务流程请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
+  <p class="g-note-static"><strong>最上面「真组件交互区」是<b>可点</b>的：直接加载站点自己的 React 组件挂载，点「编辑」走原站真实逻辑。下面的 12 种卡片是<b>静态</b>快照——按钮已置灰禁用（截取时的标记，点了不会有反应）。</strong>完整业务流程请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
 </div>
 <div class="g-nav">${nav}</div>
+${liveHtml}
+<div id="static-catalogue">
 ${body}
 ${liveHtml}
+</div><!-- /static-catalogue -->
 </body>
 </html>`
 
