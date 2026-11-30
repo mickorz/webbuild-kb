@@ -79,7 +79,13 @@ open.bat                           # 无参数 = 启动守护并打开预览页
 - 站点清单：`preview/sites.json`，新增站点加一条记录即可
 - 状态点：绿色=该站回放正在运行（能跨域读到内容且命中 marker）；灰色=未启动。portless 代理会接住未启动域名，所以不能用连通性判断，必须看内容
 - 预览页本身是零依赖静态服务：`node preview/serve.mjs [--port 8900]`；daemon 只是替它做后台托管（pid/日志在 `preview/.run/`，不入库）
-- 开机自启（可选）：把 `open.bat` 的快捷方式放进 `shell:startup`，或任务计划执行 `node "<repo>\preview\daemon.mjs" start`
+- 开机自启（已支持，用户级、无需管理员）：
+  ```bash
+  node preview/autostart.mjs on       # 写入启动目录的隐藏窗口影子脚本
+  node preview/autostart.mjs status   # 查看是否安装、指向哪个仓库路径
+  node preview/autostart.mjs off      # 卸载
+  ```
+  实现方式：在 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\` 放一个 `webbuild-preview.vbs`，登录时以隐藏窗口调用 `daemon.mjs start`（幂等，重复登录不会起多实例）。仓库换路径后重新执行一次 `on` 即可。
 
 ## 说明
 
