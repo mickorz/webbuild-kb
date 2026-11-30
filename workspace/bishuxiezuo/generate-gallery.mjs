@@ -71,8 +71,10 @@ const SCRIPTS = [
   ['/console/detail-tools.js', 'v=20261127_5e81'],
   ['/console/screens-shared.js', 'v=20261127_5e81'],
   ['/console/rewrite-diff-core.js', 'v=20261127_5e81'],
+  ['/console/rewrite-diff.js', 'v=20261127_5e81'],
   ['/console/rewrite-undo-core.js', 'v=20261127_5e81'],
-  ['/console/field-capabilities-core.js', 'v=20261127_5e81']
+  ['/console/field-capabilities-core.js', 'v=20261127_5e81'],
+  ['/console/editable.js', 'v=20261127_5e81']
 ]
 // 页面在 /_gallery/ 下：../<去首斜杠的路径>
 const NL = String.fromCharCode(10)
