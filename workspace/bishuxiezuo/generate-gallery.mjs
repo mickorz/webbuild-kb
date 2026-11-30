@@ -3,6 +3,31 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const DIR = './archive-bishu/files/_gallery'
 const items = JSON.parse(readFileSync(`${DIR}/cards.json`, 'utf8'))
+// 真实站点数据（构建时从同归档的 index.json + files 抽取），作为真组件演示的 props 来源。
+// 不依赖额外中间文件：归档本身是唯一事实源，重新采集后自动跟着变。
+const ARCHIVE = `${DIR}/../..`
+const CARD_DATA = (() => {
+  const readEntry = re => {
+    try {
+      const idx = JSON.parse(readFileSync(`${ARCHIVE}/index.json`, 'utf8'))
+      const hit = idx.entries.filter(e => new RegExp(re).test(e.url))[0]
+      return hit ? JSON.parse(readFileSync(`${ARCHIVE}/files/${hit.file}`, 'utf8')) : null
+    } catch { return null }
+  }
+  const character = readEntry('characters/%E9%99%88%E7%83%AC') || { name: '示例角色' }
+  const list = readEntry('/api/books/[0-9a-f-]+/characters$')
+  const world = readEntry('/api/books/[0-9a-f-]+/world$')
+  return {
+    character,
+    characterNames: (Array.isArray(list) ? list : []).map(c => c.name).slice(0, 6),
+    worldDims: world && world.dimensions ? Object.fromEntries(Object.entries(world.dimensions).slice(0, 2)) : {},
+    relationships: (character && Array.isArray(character.relationships)) ? character.relationships : [
+      { target: '红绡', type: '盟友', note: '共享记忆库密钥' },
+      { target: '鬼医', type: '敌对', note: '夺走其兄长遗物' }
+    ]
+  }
+})()
+const DATA_JS = 'window.__CARD_DATA = ' + JSON.stringify(CARD_DATA) + ';'
 
 // 类名 → 家族 / 中文名
 const FAMILY = [
@@ -73,6 +98,9 @@ const SCRIPTS = [
   ['/console/rewrite-diff-core.js', 'v=20261127_5e81'],
   ['/console/rewrite-diff.js', 'v=20261127_5e81'],
   ['/console/rewrite-undo-core.js', 'v=20261127_5e81'],
+  ['/console/character-depth.js', 'v=20261127_5e81'],
+  ['/console/character-voice.js', 'v=20261127_5e81'],
+  ['/console/relationship-map.js', 'v=20261127_5e81'],
   ['/console/field-capabilities-core.js', 'v=20261127_5e81'],
   ['/console/editable.js', 'v=20261127_5e81']
 ]
@@ -80,48 +108,91 @@ const SCRIPTS = [
 const NL = String.fromCharCode(10)
 const scriptTags = SCRIPTS.map(([p, q]) => `<script src="..${p}${q ? '?' + q : ''}"></script>`).join(NL)
 const liveHtml = `
-<h2 class="g-family" id="live">真组件交互区 <span class="g-count">可编辑</span><em>加载站点自身 React 组件，点「编辑」走原站逻辑（保存动作只回显，不写服务端）</em></h2>
-<section class="g-item">
-  <div class="g-live-bar">
-    <span class="g-tag g-edit">LeadText</span><span class="g-tag">.c-lead-text.cr-wbe.c-editable-surface</span>
-    <span class="g-live-hint">点右侧「编辑」→ 就地变文本框 →「完成」保存（保存值打印在下方）</span>
-  </div>
-  <div id="live-lead"></div>
-  <div class="g-live-out" id="live-out">（未保存）</div>
+<h2 class="g-family" id="live">真组件交互区 <span class="g-count">8 个家族 · 可编辑</span><em>加载站点自身 React 组件并挂载渲染；点「编辑」走原站逻辑（保存只回显，不写服务端）</em></h2>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">标题正文 · LeadText</span><span class="g-tag">.c-lead-text.cr-wbe.c-editable-surface</span><span class="g-live-hint">点「编辑」→ 就地文本框 →「完成」</span></div>
+  <div id="live-lead"></div><div class="g-live-out" data-out="lead">（未保存）</div>
 </section>
-<section class="g-item">
-  <div class="g-live-bar">
-    <span class="g-tag g-edit">TitledTextBlock</span><span class="g-tag">小标题 + 正文</span>
-  </div>
-  <div id="live-titled"></div>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">标题正文 · TitledTextBlock</span><span class="g-tag">小标题 + 正文</span></div>
+  <div id="live-titled"></div><div class="g-live-out" data-out="titled">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">角色身份卡 · CharacterProfileHeader</span><span class="g-tag">.c-character-header.cr-dp-head</span></div>
+  <div id="live-profile"></div><div class="g-live-out" data-out="profile">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">角色身份 · CharacterIdentityMeta</span><span class="g-tag">基本信息条</span></div>
+  <div id="live-identity"></div><div class="g-live-out" data-out="identity">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">角色关系卡 · CharacterRelationshipNetwork</span><span class="g-tag">.c-character-relationships</span></div>
+  <div id="live-relations"></div><div class="g-live-out" data-out="relations">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">信念生态卡 · CharacterBeliefCard</span><span class="g-tag">.ck-belief</span></div>
+  <div id="live-belief"></div><div class="g-live-out" data-out="belief">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">深化阅读卡 · CharacterDepthProfile</span><span class="g-tag">.ck-depth</span></div>
+  <div id="live-depth"></div><div class="g-live-out" data-out="depth">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">角色声音卡 · CharacterVoiceProfile</span><span class="g-tag">.ck-voice</span></div>
+  <div id="live-voice"></div><div class="g-live-out" data-out="voice">（未保存）</div>
+</section>
+<section class="g-item g-live">
+  <div class="g-live-bar"><span class="g-tag g-edit">结构化键值列表 · StructuredList</span><span class="g-tag">.c-structured-list</span></div>
+  <div id="live-structured"></div><div class="g-live-out" data-out="structured">（未保存）</div>
 </section>
 ${scriptTags}
+<script>${DATA_JS}</script>
 <script>
 (function () {
-  var out = document.getElementById('live-out')
+  var D = window.__CARD_DATA || {}
+  function echo(key) { return function (v) { var n = document.querySelector('[data-out="' + key + '"]'); if (n) n.textContent = '已保存（本地回显）：' + (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 120) } }
   function mount(id, Comp, props) {
     var host = document.getElementById(id)
     if (!host) return
-    if (typeof Comp !== 'function') { host.textContent = '组件未就绪'; return }
-    ReactDOM.createRoot(host).render(React.createElement(Comp, props))
+    if (typeof Comp !== 'function') { host.textContent = '组件未就绪（' + id + '）'; return }
+    try { ReactDOM.createRoot(host).render(React.createElement(Comp, props)) }
+    catch (e) { host.textContent = '挂载失败：' + String(e).slice(0, 120) }
   }
-  try {
-    mount('live-lead', window.LeadText, {
-      value: '真相需付费存储，谎言在断层中增殖，唯有石碑低语穿透迷雾。',
-      editTitle: { zh: '一句话立意', en: 'One-line premise' },
-      onSave: function (v) { out.textContent = '已保存（本地回显）：' + v }
-    })
-    mount('live-titled', window.TitledTextBlock, {
+  var ch = D.character || {}
+  mount('live-lead', window.LeadText, { value: '真相需付费存储，谎言在断层中增殖，唯有石碑低语穿透迷雾。', editTitle: { zh: '一句话立意', en: 'One-line premise' }, onSave: echo('lead') })
+  // TitledTextBlock 是受控的：编辑态由外层传 children(textarea) + actions(完成)，与原站用法一致
+  function TitledDemo() {
+    var st = React.useState(false), editing = st[0], setEditing = st[1]
+    var tt = React.useState('以忆质为薪，燃人格之火；记忆枯竭即生命终结，空壳沦为现实尘埃。'), text = tt[0], setText = tt[1]
+    var props = {
       head: '核心法则',
-      text: '以忆质为薪，燃人格之火；记忆枯竭即生命终结，空壳沦为现实尘埃。',
-      onEdit: function () { /* 原站由外层容器接管编辑态 */ }
-    })
-  } catch (e) {
-    if (out) out.textContent = '挂载失败：' + String(e).slice(0, 120)
+      text: text,
+      editing: editing,
+      onEdit: function () { setEditing(true) }
+    }
+    if (editing) {
+      props.children = React.createElement('textarea', {
+        className: 'se-ta', rows: 3, value: text,
+        onChange: function (e) { setText(e.target.value) }
+      })
+      props.actions = React.createElement(window.DoneActionButton, {
+        onClick: function () { setEditing(false); echo('titled')(text) }
+      })
+    }
+    return React.createElement(window.TitledTextBlock, props)
   }
+  mount('live-titled', TitledDemo, {})
+  mount('live-profile', window.CharacterProfileHeader, { value: ch, onSave: echo('profile') })
+  mount('live-identity', window.CharacterIdentityMeta, { value: ch, onSave: echo('identity') })
+  mount('live-relations', window.CharacterRelationshipNetwork, { characterName: ch.name, relationships: D.relationships || [], characterOptions: D.characterNames || [], onSave: echo('relations') })
+  mount('live-belief', window.CharacterBeliefCard, { value: ch.beliefs || {}, onSave: echo('belief') })
+  mount('live-depth', window.CharacterDepthProfile, { value: ch, onSave: echo('depth') })
+  mount('live-voice', window.CharacterVoiceProfile, { value: ch.voice || {}, onSave: echo('voice') })
+  mount('live-structured', window.StructuredList, { mode: 'list', layout: 'stack', items: [{ key: '外貌', value: '灰白瞳孔，指节有灼痕' }, { key: '随身物', value: '断碑楔子' }], addLabel: '新增条目', editTitle: '基本信息', onSave: echo('structured') })
 })();
 </script>
 `
+
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN" data-theme="light" data-site="cn">
@@ -168,7 +239,7 @@ const html = `<!DOCTYPE html>
 <div class="g-head">
   <h1>内容卡片形态总览</h1>
   <p>离线回放镜像中共复刻 <strong>${items.length}</strong> 种内容卡片形态，归为 <strong>${groups.length}</strong> 个家族。判定依据是「完整类名组合 + 工具条动作集合」；下方每张卡片都是从回放 DOM 里取出的真实 HTML，样式直接引用镜像内的 <code>console.css</code>。</p>
-  <p class="g-note-static"><strong>最上面「真组件交互区」是<b>可点</b>的：直接加载站点自己的 React 组件挂载，点「编辑」走原站真实逻辑。下面的 12 种卡片是<b>静态</b>快照——按钮已置灰禁用（截取时的标记，点了不会有反应）。</strong>完整业务流程请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
+  <p class="g-note-static"><strong>最上面「真组件交互区」是<b>可点</b>的：8 个卡片家族各有一个演示，加载站点自己的 React 组件并用归档里的真实数据挂载，点「编辑」走原站真实逻辑（保存只本地回显）。下面的形态目录是<b>静态</b>快照——按钮已置灰禁用。</strong>完整业务流程请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
 </div>
 <div class="g-nav">${nav}</div>
 ${liveHtml}
