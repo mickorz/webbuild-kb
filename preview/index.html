@@ -73,6 +73,8 @@
   .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 2px; }
   .meta b { color: var(--ink); font-weight: 500; }
   .note { font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+  .state { font-size: 12px; color: var(--muted); }
+  .state.err { color: #b4462f; }
   .actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
   .open {
     display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
@@ -152,15 +154,61 @@
     open.href = urlOf(site);
     open.target = '_blank';
     open.rel = 'noopener';
+    open.onclick = ev => openSite(ev, site, open);
     const cmd = el('span', 'cmd', 'open.bat ' + site.name);
     cmd.title = '点击复制启动命令';
     cmd.onclick = () => copyText('open.bat ' + site.name, cmd);
     actions.append(open, cmd);
 
+    const state = el('div', 'state');
+    state.dataset.state = site.name;
+    state.hidden = true;
+
     c.append(head, tech, meta);
     if (site.note) c.append(el('div', 'note', site.note));
-    c.append(actions);
+    c.append(state, actions);
     return c;
+  }
+
+  const setState = (name, text, isError) => {
+    const n = document.querySelector('.state[data-state="' + name + '"]');
+    if (!n) return;
+    n.hidden = !text;
+    n.textContent = text || '';
+    n.classList.toggle('err', !!isError);
+  }
+
+  const dotState = name => {
+    const d = document.querySelector('.dot[data-host="' + name + '"]');
+    return d ? d.className : '';
+  }
+
+  // 链接点击：站点已在跑 → 直接新标签页打开；未跑 → 先调预览服务拉起来再跳。
+  // 先同步 window.open 保留用户手势（避免被弹窗拦截），拿到 URL 后再导航。
+  async function openSite(ev, site, openEl) {
+    if (dotState(site.name).includes('ok')) return   // 已运行，交给浏览器默认行为
+    ev.preventDefault()
+    const blank = window.open('about:blank', '_blank')
+    openEl.textContent = '启动中…'
+    setState(site.name, '正在启动回放（portless）…', false)
+    try {
+      const r = await fetch('/api/site/start?site=' + encodeURIComponent(site.name), { cache: 'no-store' })
+      const j = await r.json()
+      if (j.ok) {
+        setState(site.name, '已启动：' + j.url, false)
+        if (blank) blank.location.href = j.url
+        else window.open(j.url, '_blank')     // 弹窗被拦时的兜底
+        probe(site)
+      } else {
+        if (blank) blank.close()
+        setState(site.name, '启动失败：' + (j.hint || j.error || '未知原因'), true)
+      }
+    } catch (e) {
+      if (blank) blank.close()
+      setState(site.name, '启动失败：' + String(e).slice(0, 80), true)
+    } finally {
+      openEl.textContent = '打开 →'
+    }
   }
 
   function render() {
