@@ -215,27 +215,28 @@
     grid.replaceChildren(...sites.map(card));
   }
 
-  // 探测策略：回放服务器恒发 access-control-allow-origin: *，所以能读到响应体 ⇒ 真服务器在跑。
-  // 不能用 no-cors：portless 代理会接住未启动的域名并回一个错误页，no-cors 下也算“成功”（假阳性）。
+  // 探测策略：走预览服务的服务端探测（/api/site/status）。
+  // 不能用浏览器跨域探测：部分站点（如 python 复刻站）不发 CORS 头，会被误判为未运行；
+  // 也不能用 no-cors：portless 代理会接住未启动域名并回错误页，看起来也“成功”（假阳性）。
   async function probe(site) {
     const dot = document.querySelector('.dot[data-host="' + site.name + '"]');
     if (!dot) return;
     dot.className = 'dot busy';
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const timer = setTimeout(() => ctrl.abort(), 6000);
     try {
-      const res = await fetch(urlOf(site), { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
-      const txt = await res.text();
-      if (site.marker && !txt.includes(site.marker)) {
+      const r = await fetch('/api/site/status?site=' + encodeURIComponent(site.name), { cache: 'no-store', signal: ctrl.signal });
+      const j = await r.json();
+      if (j.ok) {
+        dot.className = 'dot ok';
+        dot.title = '可访问（http ' + j.status + '）';
+      } else {
         dot.className = 'dot';
-        dot.title = '有响应但内容不是该站（marker 未命中）';
-        return;
+        dot.title = j.status ? ('有响应但内容不是该站（http ' + j.status + '，marker 未命中）') : '未响应（回放未启动或 portless 未路由）';
       }
-      dot.className = 'dot ok';
-      dot.title = '可访问（' + res.status + '）';
     } catch (e) {
       dot.className = 'dot';
-      dot.title = '未响应（回放未启动或 portless 未路由）';
+      dot.title = '探测失败：' + String(e).slice(0, 60);
     } finally {
       clearTimeout(timer);
     }

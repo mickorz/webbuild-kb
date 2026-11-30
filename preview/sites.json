@@ -24,9 +24,12 @@
       "REST API"
     ],
     "clone": "311 条目 · 82 API 端点",
-    "replay": "本机归档未随仓库",
-    "note": "需本机存在 workspace/yuzou-workbench/archive-yuzou",
-    "ready": false
+    "replay": "复刻站（非 UIForge 归档）",
+    "note": "归档在本机不存在（另一台机器采集）；此处用仓库内复刻站 dev-examples/clone-yuzou-workbench 提供服务",
+    "ready": true,
+    "marker": "宇宙第一工作台",
+    "serveDir": "dev-examples/clone-yuzou-workbench",
+    "serveCmd": "cmd /c run-portless.cmd"
   },
   {
     "name": "gameuidatabase",

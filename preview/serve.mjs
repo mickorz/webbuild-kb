@@ -5,8 +5,9 @@
 // 只服务 preview/ 目录，安全边界清晰；站点链接是 https://<站点名>.localhost（portless 域名）。
 // 附加接口: GET /api/site/start?site=<name> —— 按需为该站启动 portless 回放（白名单限定，站名来自 sites.json）
 import http from 'node:http'
+import https from 'node:https'
 import { readFile, readdir, mkdir } from 'node:fs/promises'
-import { existsSync, openSync } from 'node:fs'
+import { existsSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { extname, join, normalize, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -45,17 +46,48 @@ const capture = (child, limit = 4000) => new Promise(done => {
 })
 const listRoutes = async () => { const r = await capture(run('portless list')); return r.out }
 
-// 在 workspace/<site>/ 下找含 serve.mjs 的目录（站点根优先，再找子目录）
+// 启动后真正的就绪判据：拿目标 URL 打一次 HTTPS（忽略自签证书）。
+// 只看 portless list 不够——路由已注册但应用还没监听时也会出现（表现为浏览器 502）。
+const httpsOk = (url, timeoutMs = 4000) => new Promise(done => {
+  let settled = false
+  const finish = v => { if (!settled) { settled = true; done(v) } }
+  const req = https.get(url, { rejectUnauthorized: false, timeout: timeoutMs }, res => {
+    res.resume()
+    finish(res.statusCode >= 200 && res.statusCode < 500)
+  })
+  req.on('timeout', () => { req.destroy(); finish(false) })
+  req.on('error', () => finish(false))
+})
+
+// 服务端探测：拉一次页面头和开头内容。不受 CORS 限制（浏览器侧探测对不发 CORS 头的站点会误报）。
+const httpsFetchHead = (url, timeoutMs = 4000, maxBytes = 65536) => new Promise(done => {
+  let settled = false
+  const finish = v => { if (!settled) { settled = true; done(v) } }
+  const req = https.get(url, { rejectUnauthorized: false, timeout: timeoutMs }, res => {
+    let buf = ''
+    res.setEncoding('utf8')
+    res.on('data', chunk => { if (buf.length < maxBytes) buf += chunk })
+    res.on('end', () => finish({ ok: res.statusCode >= 200 && res.statusCode < 500, status: res.statusCode, text: buf }))
+    res.on('error', () => finish({ ok: false, status: 0, text: buf }))
+  })
+  req.on('timeout', () => { req.destroy(); finish({ ok: false, status: 0, text: '' }) })
+  req.on('error', () => finish({ ok: false, status: 0, text: '' }))
+})
+
+// 在 workspace/<site>/ 下找「可独立启动」的回放目录：必须同时有 serve.mjs 与 index.json。
+// 只看 serve.mjs 不够：站点根目录可能留了—份需要同目录 index.json 的 serve.mjs 副本，
+// 在根目录启动会因 ENOENT 立即崩溃（gameuidatabase 就是这样）。
 async function findServeDir(site) {
   const base = join(WORKSPACE, site)
   if (!existsSync(base)) return null
-  if (existsSync(join(base, 'serve.mjs'))) return base
+  const usable = dir => existsSync(join(dir, 'serve.mjs')) && existsSync(join(dir, 'index.json'))
+  if (usable(base)) return base
   let names = []
   try { names = await readdir(base, { withFileTypes: true }) } catch { return null }
   for (const d of names) {
     if (!d.isDirectory()) continue
     const p = join(base, d.name)
-    if (existsSync(join(p, 'serve.mjs'))) return p
+    if (usable(p)) return p
   }
   return null
 }
@@ -69,26 +101,37 @@ async function startSite(site) {
   const routes = await listRoutes()
   if (routes.includes(site + '.localhost')) return { code: 200, body: { ok: true, already: true, url: 'https://' + site + '.localhost/' } }
 
-  const dir = await findServeDir(site)
-  if (!dir) return { code: 409, body: { ok: false, error: 'no-serve-mjs', site, hint: '该站归档不在此机器上，先运行采集（capture-*）或确认 workspace/' + site + ' 内容' } }
+  const meta = sites.find(s => s.name === site)
+  // 站点可自带启动描述（serveDir/serveCmd）：用于归档不在本机、但仓库内有等价可服务产物的场景
+  const dir = meta.serveDir ? resolve(REPO, meta.serveDir) : await findServeDir(site)
+  if (!dir || !existsSync(dir)) return { code: 409, body: { ok: false, error: 'no-serve-target', site, hint: '该站归档不在此机器上：先运行采集（capture-*），或在 sites.json 里用 serveDir/serveCmd 指明可用产物' } }
+  const serveCmd = meta.serveCmd || 'node serve.mjs'
 
   await mkdir(dir, { recursive: true })
-  const logFd = openSync(join(WORKSPACE, site, 'portless-serve.log'), 'a')
-  const child = spawn('portless ' + site + ' node serve.mjs', {
+  const logDir = meta.serveDir ? dir : join(WORKSPACE, site)
+  const logFd = openSync(join(logDir, 'portless-serve.log'), 'a')
+  // 清理上次启动但路由已消失的子进程（否则重复点击会堆积僵尸监听）
+  const pidFile = join(logDir, 'portless-serve.pid')
+  try {
+    const oldPid = Number(readFileSync(pidFile, 'utf8').trim())
+    if (oldPid) { try { process.kill(oldPid, 0); process.kill(oldPid) } catch {} }
+  } catch {}
+  const child = spawn('portless ' + site + ' ' + serveCmd, {
     cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd]
   })
   child.unref()
+  try { writeFileSync(pidFile, String(child.pid)) } catch {}
 
-  // 等路由真的注册上（portless 自己会分配端口），最多 ~20s
-  for (let i = 0; i < 40; i++) {
+  // 等它真的能返回页面（不只等路由注册），最多 ~24s；python/node 启动慢时不会误报 502
+  const entryPath = meta.entry || '/'
+  const url = 'https://' + site + '.localhost' + (entryPath.startsWith('/') ? entryPath : '/' + entryPath)
+  for (let i = 0; i < 48; i++) {
     await new Promise(r => setTimeout(r, 500))
-    if ((await listRoutes()).includes(site + '.localhost')) {
-      const entry = sites.find(s => s.name === site).entry || '/'
-      const pathPart = entry.startsWith('/') ? entry : '/' + entry
-      return { code: 200, body: { ok: true, url: 'https://' + site + '.localhost' + pathPart, dir } }
+    if (await httpsOk(url)) {
+      return { code: 200, body: { ok: true, url, dir } }
     }
   }
-  return { code: 504, body: { ok: false, error: 'start-timeout', site, dir, hint: '看 workspace/' + site + '/portless-serve.log' } }
+  return { code: 504, body: { ok: false, error: 'start-timeout', site, dir, url, hint: '看 ' + join(logDir, 'portless-serve.log') + '（应用可能未监听 PORT，或启动报错）' } }
 }
 
 http.createServer(async (req, res) => {
@@ -100,6 +143,25 @@ http.createServer(async (req, res) => {
     try {
       const out = await startSite(site)
       return json(res, out.code, out.body)
+    } catch (e) {
+      return json(res, 500, { ok: false, error: String(e).slice(0, 200) })
+    }
+  }
+
+  // 状态探测接口：由服务端拉页面（不受 CORS 限制，可校验 marker）
+  if (urlPath === '/api/site/status') {
+    try {
+      const site = new URL(req.url, 'http://localhost').searchParams.get('site') || ''
+      let sites = []
+      try { sites = JSON.parse(await readFile(join(HERE, 'sites.json'), 'utf8')) } catch {}
+      const meta = sites.find(s => s.name === site)
+      if (!meta) return json(res, 400, { ok: false, error: 'unknown-site', site })
+      const entryPath = meta.entry || '/'
+      const url = 'https://' + site + '.localhost' + (entryPath.startsWith('/') ? entryPath : '/' + entryPath)
+      const r = await httpsFetchHead(url, 3000)
+      const markerHit = meta.marker ? r.text.includes(meta.marker) : true
+      const ok = r.ok && markerHit
+      return json(res, 200, { ok, status: r.status, marker: !!meta.marker, markerHit, url })
     } catch (e) {
       return json(res, 500, { ok: false, error: String(e).slice(0, 200) })
     }
