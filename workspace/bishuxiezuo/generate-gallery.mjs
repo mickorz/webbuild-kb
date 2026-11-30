@@ -40,7 +40,7 @@ ${g.items.map(it => `
   <section class="g-item">
     <div class="g-meta">
       <span class="g-name">${it.name}</span>
-      ${it.editable ? '<span class="g-tag g-edit">可直接编辑</span>' : '<span class="g-tag">只读</span>'}
+      ${it.editable ? '<span class="g-tag g-edit">编辑中样式</span>' : '<span class="g-tag">只读态样式</span>'}
       ${it.actions.includes('primary') ? '<span class="g-tag g-edit">含 完成/AI 改写</span>' : ''}
       <span class="g-screen">${it.screen}</span>
     </div>
@@ -61,6 +61,8 @@ const html = `<!DOCTYPE html>
   .g-head p { color: #6b6558; margin: 0 0 22px; font-size: 13.5px; line-height: 1.75; max-width: 900px; }
   .g-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 34px; }
   .g-nav a { font-size: 12.5px; padding: 6px 12px; border: 1px solid #d9d3c4; border-radius: 999px; color: #4a4436; text-decoration: none; background: #fffdf8; }
+  .g-note-static { border-left: 3px solid #c9a227; padding: 10px 14px; background: #fdf8e7; border-radius: 0 8px 8px 0; }
+  .g-note-static a { color: #8a6d1f; }
   .g-nav a:hover { border-color: #b8863b; color: #8a5f1d; }
   .g-nav b { color: #b8863b; }
   .g-family { font-size: 17px; margin: 44px 0 6px; padding-bottom: 8px; border-bottom: 1px solid #e2dbcb; scroll-margin-top: 20px; }
@@ -83,6 +85,7 @@ const html = `<!DOCTYPE html>
 <div class="g-head">
   <h1>内容卡片形态总览</h1>
   <p>离线回放镜像中共复刻 <strong>${items.length}</strong> 种内容卡片形态，归为 <strong>${groups.length}</strong> 个家族。判定依据是「完整类名组合 + 工具条动作集合」；下方每张卡片都是从回放 DOM 里取出的真实 HTML，样式直接引用镜像内的 <code>console.css</code>。</p>
+  <p class="g-note-static"><strong>本页是静态形态总览，不含站点 JS/数据：卡片上的「编辑」「完成」等按钮只是被截下来的标记，点击不会有反应。</strong>真实交互请到回放页操作：进入 <a href="../console/console.html">创作控制台</a> → 打开一本书 → 侧栏「世界」→「重新编辑世界观」→「进入编辑」→ 点某个区块的「编辑」，会就地变成可编辑文本框并出现「完成」。</p>
 </div>
 <div class="g-nav">${nav}</div>
 ${body}
