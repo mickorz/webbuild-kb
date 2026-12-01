@@ -60,3 +60,7 @@ preview/.run/
 dev-examples/*/portless-serve.log
 workspace/*/portless-serve.pid
 workspace/*/archive*/portless-serve.pid
+
+# 桌面端（可选打包实验）：依赖与产物不入库
+desktop/node_modules/
+desktop/dist/

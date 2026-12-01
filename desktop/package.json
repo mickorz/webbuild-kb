@@ -1,0 +1,52 @@
+{
+  "name": "webbuild-preview-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "克隆站点预览 · 桌面端（Electron shell around preview/serve.mjs）",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "dev": "electron .",
+    "dist": "electron-builder --win portable",
+    "dist:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "app.webbuild.preview",
+    "productName": "WebBuild Preview",
+    "artifactName": "WebBuild-Preview-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../preview",
+        "to": "preview",
+        "filter": [
+          "**/*",
+          "!serve.log",
+          "!.run/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "WebBuild-Preview-${version}.exe"
+    },
+    "asar": true,
+    "npmRebuild": false
+  }
+}

@@ -4,13 +4,15 @@
 //   → 浏览器打开 http://127.0.0.1:8900/
 // 只服务 preview/ 目录，安全边界清晰；站点链接是 https://<站点名>.localhost（portless 域名）。
 // 附加接口: GET /api/site/start?site=<name> —— 按需为该站启动 portless 回放（白名单限定，站名来自 sites.json）
+// 作为模块使用: import { startServer } from './serve.mjs' → const { url, close } = await startServer({ port })
+//   （桌面端 Electron 主进程直接内嵌本服务，不再额外 spawn node 进程）
 import http from 'node:http'
 import https from 'node:https'
 import { readFile, readdir, mkdir } from 'node:fs/promises'
 import { existsSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { extname, join, normalize, dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
@@ -134,7 +136,8 @@ async function startSite(site) {
   return { code: 504, body: { ok: false, error: 'start-timeout', site, dir, url, hint: '看 ' + join(logDir, 'portless-serve.log') + '（应用可能未监听 PORT，或启动报错）' } }
 }
 
-http.createServer(async (req, res) => {
+function createApp() {
+  return http.createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0])
 
   // 按需启动接口（同一源，避免额外 CORS 配置）
@@ -182,7 +185,24 @@ http.createServer(async (req, res) => {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
     res.end('not found: ' + urlPath)
   }
-}).on('error', err => {
+  })
+}
+
+// 作为模块导出：启动到指定端口，返回访问地址与关闭方法
+export function startServer({ port = PORT, host = HOST } = {}) {
+  return new Promise((resolve, reject) => {
+    const server = createApp()
+    server.once('error', reject)
+    server.listen(port, host, () => {
+      const base = 'http://' + (host === '127.0.0.1' ? 'localhost' : host) + ':' + port
+      resolve({ url: base + '/', port, close: () => new Promise(r => server.close(r)) })
+    })
+  })
+}
+
+// 直接运行时（node preview/serve.mjs）保持原 CLI 行为
+const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
+if (isCli) createApp().on('error', err => {
   if (err.code === 'EADDRINUSE') console.error('\n  port ' + PORT + ' busy — retry:  PORT=' + (PORT + 1) + ' node preview/serve.mjs\n')
   else console.error('\n  preview server error: ' + err.message + '\n')
   process.exit(1)
