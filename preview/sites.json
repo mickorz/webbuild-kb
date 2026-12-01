@@ -12,7 +12,8 @@
     "replay": "v2.7（FIFO / latest / cursor / SSE）",
     "note": "localStorage 登录种子已注入；回归 10/10",
     "ready": true,
-    "marker": "笔枢"
+    "marker": "笔枢",
+    "origin": "https://bishuxiezuo.cn"
   },
   {
     "name": "yuzou-workbench",
@@ -23,13 +24,14 @@
       "多路由",
       "REST API"
     ],
-    "clone": "311 条目 · 82 API 端点",
+    "clone": "311 条目 · 82 API 端点（完整归档在另一台机器）",
     "replay": "复刻站（非 UIForge 归档）",
-    "note": "归档在本机不存在（另一台机器采集）；此处用仓库内复刻站 dev-examples/clone-yuzou-workbench 提供服务",
+    "note": "本机仅有半成品归档（archive-yuzou 174 / tt 108 条目），完整版 311 条目在另一台机器；当前用仓库内复刻站 dev-examples/clone-yuzou-workbench 提供服务",
     "ready": true,
     "marker": "宇宙第一工作台",
     "serveDir": "dev-examples/clone-yuzou-workbench",
-    "serveCmd": "cmd /c run-portless.cmd"
+    "serveCmd": "cmd /c run-portless.cmd",
+    "origin": "https://yuzoudiyigongzuotai.cn"
   },
   {
     "name": "gameuidatabase",
@@ -43,7 +45,8 @@
     "replay": "旧版 serve（未命中 204）",
     "note": "可跑 upgrade-replay-serve 升级",
     "ready": true,
-    "marker": "Game UI Database"
+    "marker": "Game UI Database",
+    "origin": "https://www.gameuidatabase.com"
   },
   {
     "name": "saucedemo",
@@ -57,7 +60,8 @@
     "replay": "v2.7",
     "note": "cookie 登录种子已注入；回归 2/2",
     "ready": true,
-    "marker": "Swag Labs"
+    "marker": "Swag Labs",
+    "origin": "https://www.saucedemo.com"
   },
   {
     "name": "picwish",
@@ -69,6 +73,7 @@
     "clone": "8600 条目 · 3 API 端点",
     "replay": "serve.mjs 就绪",
     "note": "",
-    "ready": true
+    "ready": true,
+    "origin": "https://picwish.cn"
   }
 ]

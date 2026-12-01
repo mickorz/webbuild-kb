@@ -46,6 +46,7 @@ function findArchive(site) {
 // —— 归档统计：条目数 / 去重 API 端点数 / 入口路径 ——
 function stats(archive) {
   const idx = JSON.parse(readFileSync(join(archive.dir, 'index.json'), 'utf8'))
+  const origin = idx.origin || ''
   const entries = idx.entries || []
   const endpoints = new Set()
   let entry = '/'
@@ -62,7 +63,7 @@ function stats(archive) {
   if (entry === '/' && html.length && existsSync(join(archive.dir, 'files', html[0].file))) {
     try { entry = new URL(html[0].url).pathname || '/' } catch {}
   }
-  return { entries: entries.length, endpoints: endpoints.size, entry }
+  return { entries: entries.length, endpoints: endpoints.size, entry, origin }
 }
 
 function startWithPortless(site, archiveDir) {
@@ -89,6 +90,14 @@ for (const site of targets) {
   if (!arch) { console.log('跳过 ' + site + ': workspace/' + site + ' 下没有含 index.json 的归档'); skipped++; continue }
   const s = stats(arch)
   const existing = sites.find(x => x.name === site) || null
+  // 人工配置过的条目（自带 serveDir/serveCmd，如用复刻站代替归档）不自动覆盖统计与入口：
+  // 本机可能存在半成品归档，自动刷新会把人工结论改坏。
+  if (existing && existing.serveDir) {
+    if (!existing.origin && s.origin) existing.origin = s.origin
+    skipped++
+    console.log(site + ': 保留人工配置（serveDir=' + existing.serveDir + '），不用归档统计覆盖')
+    continue
+  }
   const entry = val('--entry') || s.entry
   const title = val('--title') || (existing && existing.title) || site
   const patch = {
@@ -97,6 +106,7 @@ for (const site of targets) {
     entry,
     tech: (existing && existing.tech) || ['（未登记）'],
     clone: s.entries + ' 条目 · ' + s.endpoints + ' API 端点',
+    origin: s.origin || (existing && existing.origin) || '',
     replay: (existing && existing.replay) || (existsSync(join(arch.dir, 'serve.mjs')) ? 'serve.mjs 就绪' : '缺 serve.mjs'),
     note: (existing && existing.note) || '',
     ready: true
