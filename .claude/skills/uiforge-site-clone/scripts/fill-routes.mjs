@@ -12,7 +12,7 @@
 //   --max-rounds    最多补几轮（默认 4；每轮都会诞生新链接，内容站可能多轮）
 //
 // 退出码: 0 缺口为 0 / 2 仍有缺口（超出轮次或抓取失败）/ 1 参数或环境问题
-import { existsSync, readFileSync, readdirSync, writeFileSync, cpSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync, cpSync, rmSync, mkdirSync } from 'node:fs'
 import { execFile, spawnSync } from 'node:child_process'
 import { join, relative, dirname, resolve, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +27,9 @@ const state = val('--state')
 const concurrency = Math.max(1, Number(val('--concurrency') || 4))
 const maxRounds = Math.max(1, Number(val('--max-rounds') || 4))
 const useSitemap = has('--sitemap')
+const reloginCmd = val('--relogin')
+const batchSize = Math.max(0, Number(val('--batch') || 0))
+const headed = has('--headed')   // 站点的反爬/行为上报在 headless 下会缺数据时用   // 每轮最多抓几条（配合 --relogin 应对会话短的站）
 
 if (!existsSync(join(archive, 'index.json'))) { console.error(`归档不存在或缺 index.json: ${archive}`); process.exit(1) }
 
@@ -128,6 +131,8 @@ function runCapture(urls, round) {
     parts[gi] = out
     rmSync(out, { recursive: true, force: true })
     const args = [TOOL, g[0], '--out-dir', out, '--explore']
+    if (state && existsSync(state)) args.push('--storage-state', state)
+    if (headed) args.push('--headed')   // 登录站必须带，否则全部被重定向到 /login
     // uiforge-archive 一次只吃一个 URL：串行跑该组的其它 URL
     const runOne = (i = 1) => {
       if (i < g.length) args.splice(1, 1, g[i])
@@ -155,7 +160,21 @@ function mergeParts(parts) {
     const idx = JSON.parse(readFileSync(join(p, 'index.json'), 'utf8'))
     for (const e of idx.entries) {
       const owner = fileOwner.get(e.file)
-      if (owner && owner !== e.url) { skipped++; continue } // 重定向页撞车：丢弃，避免覆盖首页
+      if (owner && owner !== e.url) {
+        // 同一个文件被不同 URL 占用：HTML 是 SPA 各路由共用 shell（或 301 跳转页），
+        // 直接丢会漏页面；改名为 <原名>__<路由> 保留，serve 的 byPath 用 entry.file 取值不受影响
+        if ((e.ct || '').includes('html')) {
+          const slug = (new URL(e.url).pathname.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'root').slice(0, 40)
+          const renamed = e.file.replace(/(\.html)?$/, `__${slug}.html`)
+          const srcPath = join(p, 'files', e.file)
+          if (existsSync(srcPath)) {
+            const destPath = join(archive, 'files', renamed)
+            mkdirSync(dirname(destPath), { recursive: true })
+            cpSync(srcPath, destPath)
+            e.file = renamed
+          } else { skipped++; continue }
+        } else { skipped++; continue } // 非 HTML 同名资源内容一致，丢一份即可
+      }
       if (!merged.has(e.key)) added++
       merged.set(e.key, e)
       fileOwner.set(e.file, e.url)
@@ -166,7 +185,7 @@ function mergeParts(parts) {
   main.entries = [...merged.values()]
   main.count = main.entries.length
   writeFileSync(mainPath, JSON.stringify(main, null, 2))
-  if (skipped) console.log(`  合并时丢弃 ${skipped} 条与已有文件撞车的条目（多为 301 跳转页）`)
+  if (skipped) console.log(`  合并时丢弃 ${skipped} 条同名非 HTML 资源`)
   return added
 }
 
@@ -194,9 +213,18 @@ if (useSitemap) {
   console.log(`合并 sitemap 后目标 ${target.length} 条`)
 }
 
+const doRelogin = tag => {
+  if (!reloginCmd) return
+  const r = spawnSync(reloginCmd, { shell: true, encoding: 'utf8' })
+  const last = (r.stdout || '').trim().split(/\r?\n/).slice(-1)[0] || ''
+  console.log(`  重新登录(${tag}): ${r.status === 0 ? 'ok' : '失败'} ${last.slice(0, 80)}`)
+}
+
 for (let round = 1; round <= maxRounds && target.length; round++) {
-  console.log(`\n第 ${round} 轮：补抓 ${target.length} 条路由`)
-  const parts = await runCapture(target.map(p => `https://${host}${p}`), round)
+  doRelogin(`第 ${round} 轮前`)
+  const slice = batchSize ? target.slice(0, batchSize) : target
+  console.log(`\n第 ${round} 轮：补抓 ${slice.length} 条路由（待补 ${target.length}）`)
+  const parts = await runCapture(slice.map(p => `https://${host}${p}`), round)
   const bad = parts.filter(p => !p.ok)
   if (bad.length) console.log(`  ${bad.length} 个分片失败: ${bad.map(b => b.err).join(' | ').slice(0, 300)}`)
   const added = mergeParts(parts.map(p => p.out))

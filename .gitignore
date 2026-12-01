@@ -23,6 +23,8 @@ workspace/*/save-state.txt
 workspace/*/archive-*/
 workspace/*/serve.log
 workspace/*/manual-login.log
+workspace/*/recapture.log
+workspace/*/capture.log
 workspace/*/portless-serve.log
 
 # 说明：dev-docs/、dev-examples/、thirdparties/ 均随仓库入库，不要 ignore。

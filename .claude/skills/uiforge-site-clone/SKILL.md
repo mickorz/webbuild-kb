@@ -1,6 +1,6 @@
 ---
 name: uiforge-site-clone
-version: 1.8.0
+version: 1.9.0
 display_name: 网站复刻抓取
 display_name_en: UIForge Site Clone
 description: >
@@ -141,6 +141,8 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - `Playwright not found` → 确认 playwright 装在 `workspace/common/`；自有脚本自动解析 `cwd/../common`，UIForge 工具需 `NODE_PATH` 指向 common 绝对路径（git-bash 用 `cygpath -w`）
 - **chromium build 不存在 / install 下载超时** → 不要硬下载：先 `ls ~/Library/Caches/ms-playwright/` 看已有 build，按 clone-flow.md 第 0 步的版本映射把 playwright 锁到命中缓存的版本（映射实测见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）
 - **login-capture 在 SPA 上失败**（networkidle 超时 / 点了隐藏按钮 / 密码框判定误报）→ v1.4 脚本已修；仍失败时写站点本地变体（domcontentloaded + 等选择器 + 点表单 submit + cookie 判据），参照 workspace/yuzou-workbench/login-capture-local.mjs（经验见 dev-docs/experience/better-auth-spa-login-automation.md）
+- **会话 TTL 很短的登录站**（better-auth 等，约 15~25 分钟）→ 批量抓一半会静默跳登录页（归档里反复出现 `/login` 条目）：每个 URL 前重新登录，模板见 `workspace/yuzou-workbench/recapture-all.mjs`；或 `fill-routes.mjs --batch 8 --relogin "node login-capture-local.mjs"`。经验见 dev-docs/experience/short-lived-session-relogin-and-iframe-text.md
+- **iframe 视图判空白**：`/ops-tools` 这类父页只有导航，内容在 `*-frame?embed=1`；验收要把 `page.frames()` 的正文合计后再跟真站比，只看父页 innerText 会误判
 - **用户反馈「某些链接没复刻 / 页面空白」** → 不是渲染问题，是这些路由没进归档（回放服务器对清单外 URL 返 204）：跑 `scripts/audit-route-coverage.mjs` 列出缺口 → 补抓 → 重注入种子 + 重启 serve。实战（picwish）：5 页 → 59 → sitemap 全集 294，7 轮后 367 页 HTML / 8600 条响应、审计缺失 0；同时注意「登录态下 `/` 会跳工作台，营销首页的链接要单独解析 HTML 才看得到」
 - **凭据被前端格式校验挡住 / 站点只收短信验证码或扫码** → 不要在用户名 vs 手机号之间反复试：先用 `curl` 探后端登录接口（如 `POST /base/passport/v2/login/{telephone,email}` + `GET .../validates?...`）确认账号是否存在，再改走 `scripts/manual-login.mjs` 人工登录（open browser → 用户自己填 → `echo ok > save-state.txt` 保存）。佐糖实战：用户名登录不存在，见 dev-docs/experience/uiforge-username-login-not-supported-manual-login.md
 - **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md

@@ -203,8 +203,21 @@ node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs \
 
 `--entry` 是入口 HTML 在 `files/<域名>/` 下的相对路径（如 `console/console.html`）。脚本幂等：已注入自动跳过。刷新回放页面即可看到登录后界面。
 
+## 第 6.5 步：会话 TTL 短的站——每个 URL 前重新登录
+
+better-auth 一类站点的会话绝对有效期可能只有 15~25 分钟。批量抓几十个 URL 时，会话一过期 SPA 就静默跳 `/login`，归档里会塞满登录页壳、API 全覆盖不到（症状：每轮补采只新增个位数条目、`/login` 条目反复出现、回放页面只剩导航）。
+
+判断方法：登录后立刻访问业务路由看正文长度，过 10~20 分钟再用**同一个** `auth.json` 访问同一路由，掉成登录壳的短文本即 TTL 短。
+
+```bash
+# 站点本地模板：workspace/yuzou-workbench/recapture-all.mjs（每个 URL 前 login-capture-local.mjs）
+# 或者用 fill-routes 的分批 + 每轮重登
+node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> --state ./auth.json   --relogin "node login-capture-local.mjs" --batch 8 --concurrency 2 --sitemap --max-rounds 12
+```
+
 ## 第 7 步：交互验证与收尾
 
+- **iframe 视图**（`/ops-tools` 这类 → `*-frame?embed=1`）父页只有导航：验收要把 `page.frames()` 的正文合计后再与真站比，只看父页 `innerText` 会把正常页面误判为空白
 - 在回放页面至少真实点击一个交互（选项卡、编辑按钮、下拉等），确认弹出/切换的是预期内容——离线回放跑的是原站真实 JS + 缓存数据，交互应与原站一致
 - **注意登录态判定**：better-auth 类 cookie 会话站，回放靠 API 响应重放保持登录态（无需 localStorage 种子）；localStorage token 站才需要第 6 步注入
 - 汇报：归档路径、响应数、验证结果（渲染 + 交互）、局限（未探索到的交互其 API 数据可能缺失、token 有过期时间）
