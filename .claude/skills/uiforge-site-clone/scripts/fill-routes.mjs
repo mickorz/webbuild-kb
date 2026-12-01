@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+// 路由完整性闭环：抓 → 合并 → 重注入登录态种子 → 复查，直到「页面里出现的站内链接全部有归档」。
+// 解决的问题：capture-all/手写 urls.txt 只能覆盖你想到的页面，站点其它路由在回放时一律 204 空白
+// （用户视角就是「这些链接没复刻」）。这里把审计-补抓-合并-重注入做成一个反复执行的循环。
+//
+// 用法（在 workspace/<站点>/ 下执行，archive 需已存在且有 index.json）:
+//   node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> [--state ./auth.json] \
+//     [--concurrency 4] [--max-rounds 4] [--sitemap] [--host picwish.cn]
+//
+//   --sitemap       额外把 /sitemap.xml 的 <loc> 列表当作目标全集（内容站/博客站推荐，一次抓到 0 缺口）
+//   --concurrency   并行浏览器数（默认 4，每 URL 约 1 分钟）
+//   --max-rounds    最多补几轮（默认 4；每轮都会诞生新链接，内容站可能多轮）
+//
+// 退出码: 0 缺口为 0 / 2 仍有缺口（超出轮次或抓取失败）/ 1 参数或环境问题
+import { existsSync, readFileSync, readdirSync, writeFileSync, cpSync, rmSync } from 'node:fs'
+import { execFile, spawnSync } from 'node:child_process'
+import { join, relative, dirname, resolve, delimiter } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const argv = process.argv.slice(2)
+const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null }
+const has = n => argv.includes(n)
+
+const archive = resolve(val('--archive') || './archive')
+const state = val('--state')
+const concurrency = Math.max(1, Number(val('--concurrency') || 4))
+const maxRounds = Math.max(1, Number(val('--max-rounds') || 4))
+const useSitemap = has('--sitemap')
+
+if (!existsSync(join(archive, 'index.json'))) { console.error(`归档不存在或缺 index.json: ${archive}`); process.exit(1) }
+
+// 向上找仓库根（thirdparties/UIForge 所在），UIForge 工具与注入脚本都从那里解析
+function findRepoRoot(start) {
+  let d = start
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(d, 'thirdparties/UIForge/tools/uiforge-archive.mjs'))) return d
+    const up = dirname(d)
+    if (up === d) break
+    d = up
+  }
+  return null
+}
+const REPO = findRepoRoot(process.cwd()) || findRepoRoot(HERE)
+if (!REPO) { console.error('找不到仓库根（thirdparties/UIForge/tools/uiforge-archive.mjs）；请在仓库内的 workspace/<站点>/ 下运行'); process.exit(1) }
+const TOOL = join(REPO, 'thirdparties/UIForge/tools/uiforge-archive.mjs')
+const INJECT = join(REPO, '.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs')
+
+// playwright 解析：UIForge 工具靠 NODE_PATH 找 playwright（workspace/common 共享依赖）
+const PLAYWRIGHT_DIR = [join(process.cwd(), '..', 'common'), join(process.cwd(), 'common'), process.cwd()]
+  .find(d => existsSync(join(d, 'node_modules', 'playwright')))
+const CHILD_ENV = {
+  ...process.env,
+  ...(PLAYWRIGHT_DIR ? { NODE_PATH: [PLAYWRIGHT_DIR, process.env.NODE_PATH].filter(Boolean).join(delimiter) } : {}),
+}
+
+const idx0 = JSON.parse(readFileSync(join(archive, 'index.json'), 'utf8'))
+const host = val('--host') || (() => { try { return new URL(idx0.origin).host } catch { return null } })()
+if (!host) { console.error('无法确定站点域名，请用 --host 指定'); process.exit(1) }
+
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])
+
+// —— 覆盖率审计：归档里所有 HTML 的站内 href 是否都有着落 ——
+function audit() {
+  const siteDir = join(archive, 'files', host)
+  if (!existsSync(siteDir)) return { html: 0, missing: [], captured: new Set() }
+  const htmls = walk(siteDir).filter(f => f.endsWith('.html'))
+  const norm = p => p.replace(/\/$/, '') || '/'
+  const captured = new Set()
+  for (const f of htmls) {
+    const r = relative(siteDir, f).split('\\').join('/')
+    const route = '/' + (r === 'index.html' ? '' : r.replace(/\.html$/, ''))
+    captured.add(route)
+    captured.add(route + '.html')
+  }
+  const missing = new Map()
+  for (const f of htmls) {
+    const relPath = relative(siteDir, f).split('\\').join('/')
+    const src = readFileSync(f, 'utf8')
+    const re = /href="([^"]+)"/g
+    let m
+    while ((m = re.exec(src))) {
+      const h = m[1]
+      if (!h || h.startsWith('#') || h.startsWith('javascript:') || h.startsWith('mailto:')) continue
+      let u
+      try { u = new URL(h, `https://${host}/${relPath}`) } catch { continue }
+      if (u.host !== host) continue
+      if (/\.(php|xml|txt|css|js|pdf|png|jpe?g|webp|svg|ico)$/i.test(u.pathname)) continue
+      const p = u.pathname
+      if (captured.has(p) || captured.has(norm(p)) || captured.has(norm(p) + '.html')) continue
+      missing.set(p, (missing.get(p) || 0) + 1)
+    }
+  }
+  return { html: htmls.length, missing: [...missing.keys()].sort(), captured }
+}
+
+async function sitemapRoutes(captured) {
+  const url = `https://${host}/sitemap.xml`
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(20000) })
+    if (!r.ok) return []
+    const xml = await r.text()
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+    const out = []
+    for (const loc of locs) {
+      let u
+      try { u = new URL(loc) } catch { continue }
+      if (u.host !== host) continue
+      const p = u.pathname
+      if (captured.has(p) || captured.has(p.replace(/\.html$/, ''))) continue
+      out.push(p)
+    }
+    console.log(`sitemap: ${locs.length} 条 <loc>，其中未归档 ${out.length} 条`)
+    return [...new Set(out)]
+  } catch (e) {
+    console.log(`sitemap 读取失败（跳过）: ${e.message}`)
+    return []
+  }
+}
+
+// —— 单批抓取（并行分片） ——
+function runCapture(urls, round) {
+  const groups = Array.from({ length: Math.min(concurrency, urls.length) }, () => [])
+  urls.forEach((u, i) => groups[i % groups.length].push(u))
+  const parts = []
+  return Promise.all(groups.map((g, gi) => new Promise(res => {
+    const out = join(process.cwd(), `archive-fill-${round}-${gi}`)
+    parts[gi] = out
+    rmSync(out, { recursive: true, force: true })
+    const args = [TOOL, g[0], '--out-dir', out, '--explore']
+    // uiforge-archive 一次只吃一个 URL：串行跑该组的其它 URL
+    const runOne = (i = 1) => {
+      if (i < g.length) args.splice(1, 1, g[i])
+      execFile(process.execPath, args, { env: CHILD_ENV, maxBuffer: 1 << 26 }, (err, stdout) => {
+        if (err && !existsSync(join(out, 'index.json'))) return res({ out, ok: false, err: err.message })
+        if (i + 1 < g.length) return runOne(i + 1)
+        res({ out, ok: true })
+      })
+    }
+    console.log(`  分片 ${gi + 1}/${groups.length}: ${g.length} 个 URL → ${out}`)
+    runOne(0)
+  })))
+}
+
+function mergeParts(parts) {
+  const mainPath = join(archive, 'index.json')
+  const main = JSON.parse(readFileSync(mainPath, 'utf8'))
+  const merged = new Map(main.entries.map(e => [e.key, e]))
+  // 已占用的文件 → 避免 301 跳转路由把内容写进 index.html 之类的公共文件
+  const fileOwner = new Map()
+  for (const e of merged.values()) if (!fileOwner.has(e.file)) fileOwner.set(e.file, e.url)
+  let added = 0, skipped = 0
+  for (const p of parts) {
+    if (!existsSync(join(p, 'index.json'))) continue
+    const idx = JSON.parse(readFileSync(join(p, 'index.json'), 'utf8'))
+    for (const e of idx.entries) {
+      const owner = fileOwner.get(e.file)
+      if (owner && owner !== e.url) { skipped++; continue } // 重定向页撞车：丢弃，避免覆盖首页
+      if (!merged.has(e.key)) added++
+      merged.set(e.key, e)
+      fileOwner.set(e.file, e.url)
+    }
+    if (existsSync(join(p, 'files'))) cpSync(join(p, 'files'), join(archive, 'files'), { recursive: true })
+    rmSync(p, { recursive: true, force: true })
+  }
+  main.entries = [...merged.values()]
+  main.count = main.entries.length
+  writeFileSync(mainPath, JSON.stringify(main, null, 2))
+  if (skipped) console.log(`  合并时丢弃 ${skipped} 条与已有文件撞车的条目（多为 301 跳转页）`)
+  return added
+}
+
+function injectSeeds() {
+  if (!state || !existsSync(state)) return 0
+  const siteDir = join(archive, 'files', host)
+  if (!existsSync(siteDir)) return 0
+  const htmls = walk(siteDir).filter(f => f.endsWith('.html'))
+  let n = 0
+  for (const f of htmls) {
+    const entry = relative(siteDir, f).split('\\').join('/')
+    const r = spawnSync(process.execPath, [INJECT, '--auth', state, '--files', join(archive, 'files'), '--entry', entry], { encoding: 'utf8' })
+    if (r.status === 0 && /注入完成/.test(r.stdout || '')) n++
+  }
+  return n
+}
+
+console.log(`fill-routes: ${host} → ${archive}（并发 ${concurrency}，最多 ${maxRounds} 轮${useSitemap ? '，含 sitemap 全集' : ''}）`)
+let a = audit()
+console.log(`初始: ${a.html} 个 HTML 页，缺失路由 ${a.missing.length}`)
+let target = a.missing
+if (useSitemap) {
+  const extra = await sitemapRoutes(a.captured)
+  target = [...new Set([...target, ...extra])]
+  console.log(`合并 sitemap 后目标 ${target.length} 条`)
+}
+
+for (let round = 1; round <= maxRounds && target.length; round++) {
+  console.log(`\n第 ${round} 轮：补抓 ${target.length} 条路由`)
+  const parts = await runCapture(target.map(p => `https://${host}${p}`), round)
+  const bad = parts.filter(p => !p.ok)
+  if (bad.length) console.log(`  ${bad.length} 个分片失败: ${bad.map(b => b.err).join(' | ').slice(0, 300)}`)
+  const added = mergeParts(parts.map(p => p.out))
+  const injected = injectSeeds()
+  a = audit()
+  console.log(`  合并 +${added} 条 → 共 ${JSON.parse(readFileSync(join(archive, 'index.json'), 'utf8')).count} 条；重注入种子 ${injected} 页；剩余缺失 ${a.missing.length}`)
+  target = a.missing
+  const home = join(archive, 'files', host, 'index.html')
+  if (existsSync(home)) {
+    const t = (readFileSync(home, 'utf8').match(/<title>([^<]*)/) || [])[1]
+    if (t) console.log(`  首页标题: ${t.slice(0, 60)}`)
+  }
+}
+
+const final = audit()
+if (final.missing.length === 0) {
+  console.log(`\n完成：${final.html} 个 HTML 页，缺失路由 0。别忘了重启回放服务器（index.json 启动时一次性载入内存）。`)
+  process.exit(0)
+}
+console.log(`\n仍有 ${final.missing.length} 条缺失（可加 --max-rounds 或 --sitemap 继续，也可手工判定是否值得抓）:`)
+console.log(final.missing.slice(0, 40).map(p => `  https://${host}${p}`).join('\n'))
+process.exit(2)

@@ -1,6 +1,6 @@
 ---
 name: uiforge-site-clone
-version: 1.5.0
+version: 1.8.0
 display_name: 网站复刻抓取
 display_name_en: UIForge Site Clone
 description: >
@@ -77,8 +77,21 @@ workspace/
 # 登录站：先停下向用户索要账号密码，写入 ./credentials.json 后再执行
 node ../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登录后入口页URL>
 
+# 自动登录走不通时（短信验证码 / 扫码 / 滑块 / 用户名被前端格式校验拦住）：让用户自己登
+# nohup 后台跑；用户说「登录成功了」后 echo ok > save-state.txt，脚本即保存 auth.json
+nohup node ../../.claude/skills/uiforge-site-clone/scripts/manual-login.mjs --url <登录页URL> > manual-login.log 2>&1 &
+# ...用户手动登录完...
+echo ok > save-state.txt   # 触发保存；也可以让用户直接关窗口（关闭时自动保存）
+
 # 带登录态 + 交互预热抓取（NODE_PATH 让 UIForge 工具找到 common 里的 playwright）
 NODE_PATH="<common-abs>" node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --storage-state ./auth.json
+
+# 【必做】路由完整性闭环：审计缺口 → 并行补抓 → 合并（剔 301 撞车）→ 全量重注入种子 → 再审计
+# 不跑这步就等于「只抓了入口页」，其它路由回放全是 204 空白（用户视角 = 没复刻）
+node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
+  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 [--sitemap] [--max-rounds 6]
+#   --sitemap：把 /sitemap.xml 的 <loc> 当目标全集（内容/博客/工具站必加，一轮打到 0 缺口）
+#   跑完看最后一行：缺失 0 才算完；>0 时第二轮会继续（新页面会诞生新链接）
 
 # 起离线回放（打印 http://localhost:8787）
 cd archive-<站点名> && node serve.mjs
@@ -128,21 +141,50 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - `Playwright not found` → 确认 playwright 装在 `workspace/common/`；自有脚本自动解析 `cwd/../common`，UIForge 工具需 `NODE_PATH` 指向 common 绝对路径（git-bash 用 `cygpath -w`）
 - **chromium build 不存在 / install 下载超时** → 不要硬下载：先 `ls ~/Library/Caches/ms-playwright/` 看已有 build，按 clone-flow.md 第 0 步的版本映射把 playwright 锁到命中缓存的版本（映射实测见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）
 - **login-capture 在 SPA 上失败**（networkidle 超时 / 点了隐藏按钮 / 密码框判定误报）→ v1.4 脚本已修；仍失败时写站点本地变体（domcontentloaded + 等选择器 + 点表单 submit + cookie 判据），参照 workspace/yuzou-workbench/login-capture-local.mjs（经验见 dev-docs/experience/better-auth-spa-login-automation.md）
+- **用户反馈「某些链接没复刻 / 页面空白」** → 不是渲染问题，是这些路由没进归档（回放服务器对清单外 URL 返 204）：跑 `scripts/audit-route-coverage.mjs` 列出缺口 → 补抓 → 重注入种子 + 重启 serve。实战（picwish）：5 页 → 59 → sitemap 全集 294，7 轮后 367 页 HTML / 8600 条响应、审计缺失 0；同时注意「登录态下 `/` 会跳工作台，营销首页的链接要单独解析 HTML 才看得到」
+- **凭据被前端格式校验挡住 / 站点只收短信验证码或扫码** → 不要在用户名 vs 手机号之间反复试：先用 `curl` 探后端登录接口（如 `POST /base/passport/v2/login/{telephone,email}` + `GET .../validates?...`）确认账号是否存在，再改走 `scripts/manual-login.mjs` 人工登录（open browser → 用户自己填 → `echo ok > save-state.txt` 保存）。佐糖实战：用户名登录不存在，见 dev-docs/experience/uiforge-username-login-not-supported-manual-login.md
 - **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
 - `Cannot find module .../UIForge/tools/...` → UIForge submodule 未初始化：`git submodule update --init --recursive thirdparties/UIForge`
 - 登录后抓取响应数明显偏少 → token 可能过期，重跑 `login-capture.mjs` 刷新 `auth.json`
-- 完成标准：已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
+- 完成标准：`fill-routes.mjs` 跑出**缺失路由 0**（否则等于没复刻全站）；已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
 
 ## 多 URL 合并抓取（SPA 多路由站推荐）
+
+**默认用 `fill-routes.mjs` 把路由闭环跑完**（审计→补抓→合并→重注入→再审计，反复直到缺失 0）：
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
+  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 --sitemap
+```
+
+- 原理：解析归档里**所有** HTML 的站内 `href`（含登录后 `/` 会跳走、所以从没被浏览过的营销首页）+ 可选 sitemap 全集，把缺的路由分片并行抓回来
+- 单 URL 约 1 分钟，4 并发；合并时自动丢弃「301 跳转页撞车」条目（防覆盖 index.html），并重注入登录态种子
+- 只需知道缺口就够时：`node <skill>/scripts/audit-route-coverage.mjs --archive ./archive-<站点名>`
+
+需要**手工指定**抓哪些页面时（精选页面 / 排除博客），才用 capture-all：
 
 单页 shell 多路由的 SPA 用 capture-all.mjs 逐 URL 抓取后自动合并（模板拷自 workspace/bishuxiezuo/，yuzou 实战见 examples/yuzou-workbench-example.md）：
 
 ```bash
+# 先枚举站内路由（尤其 SPA 壳 + 静态多路由站）：只抓入口页会让其它路由回放 204 空白
+node ../../.claude/skills/uiforge-site-clone/scripts/collect-site-urls.mjs \
+  --start https://site/ --start https://site/create --state ./auth.json --hover 全部工具 --out urls.txt
+
 # urls.txt 每行一个 URL（含所有 *-frame?embed=1 之类 iframe 路由与落地页）
 nohup env NODE_PATH="<common-abs>" node capture-all.mjs --out ./archive-<站点名> --state ./auth.json \
   $(sed 's/^/ --url /' urls.txt | tr -d '\n') > capture.log 2>&1 &
 # 每 URL 约 1 分钟，定期 tail capture.log 看 [n/N] 进度；结束后自动合并为单一 index.json
+
+# 路由多（50+）时分片并行：每片单独 --out ./archive-<站点>-partN，跑完用 merge-archives.mjs 并回主归档
+# （scripts/merge-archives.mjs；4 片 50 URL 约 15 分钟）
+node merge-archives.mjs ./archive-<站点> ./archive-<站点>-part1 ./archive-<站点>-part2 ...
 ```
+
+> 合并/补采后必须对 **所有** `files/<域名>/**/*.html` 重跑 `inject-auth-seed.mjs`，并 **重启回放服务器**（index.json 启动时一次性载入内存）。
+>
+> **合并后必查首页标题**：301/JS 跳转路由会被存成 `index.html` 覆盖首页（经验见 dev-docs/experience/uiforge-archive-redirect-overwrites-index-html.md）；发现被覆盖就剔除指错条目、从真站 `curl` 回首页 HTML 再重注入。
+>
+> **闭环校验（必做）**：`node <skill>/scripts/audit-route-coverage.mjs --archive ./archive-<站点>` —— 它解析归档里全部 HTML 的站内 `href`，列出「页面里引用了但没抓到」的路由（退出码 2）。**页面链接会逐轮长出新路由（博客/API 文档类站尤甚），跑到 missing=0 为止**；反复下不去时改用 `sitemap.xml` 的 `<loc>` 列表当全集一次性抓完。
 
 ## References
 

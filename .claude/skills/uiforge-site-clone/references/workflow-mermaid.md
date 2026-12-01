@@ -1,4 +1,4 @@
-# workflow-mermaid — uiforge-site-clone v1.4 全流程图
+# workflow-mermaid — uiforge-site-clone v1.7 全流程图
 
 生成于 2026-11-29（yuzou-workbench 实战后定稿）。节点编号对应 references/clone-flow.md 的步骤。两张图：主流程（含审计修补回路）、登录捕获判定细节。
 
@@ -23,8 +23,11 @@ flowchart TD
     CAP --> SPA{"站点形态"}
     SPA -- "单入口 / 公开站" --> CAP1["uiforge-archive.mjs --explore<br>--storage-state ./auth.json"]
     SPA -- "SPA 多路由站" --> CAP2["capture-all.mjs 多 URL 合并抓取<br>urls.txt 含 *-frame?embed=1 iframe 路由<br>nohup 后台，每 URL 约 1 分钟"]
-    CAP1 --> SERVE
-    CAP2 --> SERVE
+    CAP1 --> ROUTES
+    CAP2 --> ROUTES
+    ROUTES["第 3.5 步 fill-routes.mjs（必做）<br>审计所有 HTML 的站内 href + sitemap 全集<br>缺口→并行补抓→合并（剔 301 撞车）→重注入种子→再审计"]
+    ROUTES -- "缺失路由大于 0" --> ROUTES
+    ROUTES -- "缺失路由 0" --> SERVE
     SERVE["第 4 步 node serve.mjs<br>http://localhost:8787<br>立即用默认浏览器打开给用户"]
     SERVE --> VERIFY["第 5 步 渲染验证<br>root 非空 / 非登录页 / 无阻塞报错<br>等懒加载 iframe 几秒再断言"]
     VERIFY -- "白屏 + GET /login.html 失败" --> SEED["第 6 步 inject-auth-seed.mjs<br>注入 localStorage 登录态种子（幂等）<br>（cookie 会话站不需要）"]

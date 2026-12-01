@@ -58,5 +58,17 @@
     "note": "cookie 登录种子已注入；回归 2/2",
     "ready": true,
     "marker": "Swag Labs"
+  },
+  {
+    "name": "picwish",
+    "title": "佐糖 PicWish（登录态）",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "8600 条目 · 3 API 端点",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
   }
 ]

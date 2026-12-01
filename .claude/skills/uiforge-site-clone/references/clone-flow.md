@@ -73,8 +73,10 @@ cd workspace && mkdir -p <站点名> && cd <站点名>
 
 ## 第 2 步：登录捕获（生成 auth.json）
 
+### A. 自动登录（默认先试）
+
 ```bash
-node ../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登录后入口页URL>
+node ../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登录后入口页URL>
 ```
 
 > 技能目录相对仓库根固定；从 `workspace/<站点名>/` 运行时路径为 `../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs`，下同以仓库内实际相对路径为准。
@@ -83,6 +85,37 @@ node ../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登�
 
 - 退出码 2 → 凭据错误或表单结构特殊（蜜罐字段、多表单、验证码等）：**回到用户处核对凭据**，必要时人工打开页面确认表单结构，写站点本地变体脚本（参照 workspace/yuzou-workbench/login-capture-local.mjs；经验见 dev-docs/experience/better-auth-spa-login-automation.md）
 - 成功标志：输出「登录生效判据: ...」并列出命中的判据，`auth.json` 已保存
+
+### B. 人工登录（自动走不通时）
+
+命中以下任一情形就**别再跟用户来回试凭据**，直接转人工登录：
+
+- 登录页只有短信验证码 / 微信扫码 / 滑块，没有密码表单
+- 前端对账号格式写死（如只接受手机号/邮箱），用户给的用户名连请求都发不出去
+- 用户表示"手机号在哪里填，我自己来"
+
+先花一分钟用 curl 探后端，确认账号是压根不存在还是只是前端拦了（佐糖实例：`POST /base/passport/v2/login/telephone|email` + `GET /base/passport/v2/validates?telephone=`）：
+
+```json
+{"status":11000,"message":"User not exist"}      // 账号不存在，试别的凭据没意义
+{"status":200,"data":{"state":0}}                // 未注册
+```
+
+然后：
+
+```bash
+cd workspace/<站点名>
+nohup node ../../.claude/skills/uiforge-site-clone/scripts/manual-login.mjs \
+  --url https://site/login [--out auth.json] [--profile ./chrome-profile] > manual-login.log 2>&1 &
+
+# 提示用户在弹出的窗口里自己完成注册/登录（验证码、扫码都由用户处理）
+# 用户说「登录成功了」后：
+echo ok > save-state.txt      # 触发保存，脚本打印 SAVED / COOKIES / PAGES / LOCALSTORAGE_KEYS
+```
+
+- 脚本用 persistent context（`./chrome-profile`，已在 gitignore），窗口关闭也会自动尝试保存
+- 同时导出 `ls-dump.json`（localStorage 全量），第 6 步注入登录态种子可直接用
+- 保存后立刻 grep 一下 `ls-dump.json` 里的用户信息（如 `passport_user_info` 含 api_token / user_id），既能确认登录成功，也能确认登录态到底在 localStorage 还是 cookie
 
 ## 第 3 步：带登录态抓取 Archive
 
@@ -94,6 +127,27 @@ node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./arch
 - `NODE_PATH` 必须设为 `common` 的绝对路径（git-bash 下用 `cygpath -w` 转换）：UIForge 工具从 cwd 与 NODE_PATH 解析 playwright，站点目录内没有 node_modules
 - `--explore` 必须加：抓取过程中自动滚动、点击页内控件，把这些交互触发的 API 数据也录进归档——探索越多，离线回放可用的交互越多
 - 结束后关注输出的响应数（scripts/css/data-API/fonts/images 分类计数），登录后抓取的 data/API 载荷应明显多于匿名抓取；明显偏少说明 token 失效，重跑第 2 步
+
+## 第 3.5 步：路由完整性闭环（必做，别等用户反馈）
+
+**这一步不是可选的。** 回放服务器只服务归档清单里的 URL，清单外的请求一律返回 204 空 body —— 用户点导航就是空白，看上去像「没复刻」。而只抓入口页几乎必然漏：
+
+- 登录态下 `/` 常常直接跳工作台（如 picwish 跳 `/create`），**营销首页从头到尾没被浏览过**，它的上百条站内链接全部漏采
+- 工具站/内容站的页脚、博客、API 文档页只在具体页面里才出现链接
+- `--explore` 的启发式点击覆盖不到中文菜单多级导航
+
+```bash
+cd workspace/<站点名>
+node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
+  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 --sitemap --max-rounds 6
+```
+
+它一轮做五件事：审计归档里**所有 HTML 的站内 href**（+ 可选 sitemap 全集）→ 缺口分片并行抓取 → 合并（自动剔除 301 撞车条目）→ 对全部 HTML 重注入登录态种子 → 再审计。**看到「缺失路由 0」才算完**；每轮都会诞生新链接，让它自己跑 2-6 轮。
+
+- 只要缺口清单：`node <skill>/scripts/audit-route-coverage.mjs --archive ./archive-<站点名>`（退出码 2 表示有缺口）
+- 跑完必须 **重启回放服务器**（index.json 启动时一次性载入内存）
+- picwish 实战：5 页 → 59 → 199 → sitemap 全集 294 → 367 页 HTML / 8600 条响应 / 缺失 0；没跑这步前用户报的就是「其它链接都没复刻」
+- 坑：301/JS 跳转路由会被存成 `index.html` 盖掉首页（见 dev-docs/experience/uiforge-archive-redirect-overwrites-index-html.md）；`fill-routes` 已在合并时剔除，手工合并后要 `grep -o "<title>[^<]*" files/<域名>/index.html` 自查
 
 ## 第 4 步：起回放服务器并用默认浏览器打开
 
@@ -135,7 +189,6 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 **验证时机**：SPA 懒加载 iframe / 按需拉数据的视图需要等网络请求完成（几秒级），刚 navigate 完就 `evaluate` 查 iframe src 或 innerText 会误判为空——先 sleep 数秒或等网络空闲再断言。`serve.mjs`（v1）对未捕获 URL 返回 204 空 body，network 里 204 多为未抓到的接口（telemetry 类无害，业务类要补采）。
 
 ## 第 6 步：白屏修复（仅登录站需要）
-
 **症状**：抓取正常（响应数多）但回放全白，network 面板出现 `GET http://localhost:8787/login.html` 失败（ERR）。
 
 **根因**：站点 JS 启动时校验 localStorage 里的 token，失败则跳登录页。`--storage-state` 只在抓取时的 Playwright 上下文生效；回放用的是用户自己的浏览器，其 origin（localhost:8787）没有这些 localStorage 键 → 校验失败 → 跳 `login.html` → 镜像里没有该文件 → 404 → 白屏。详见 `dev-docs/experience/uiforge-replay-login-localstorage-whitepage.md`。
