@@ -11,3 +11,7 @@
 	path = thirdparties/portless
 	url = https://github.com/vercel-labs/portless.git
 	branch = main
+[submodule "thirdparties/Agent-Reach"]
+	path = thirdparties/Agent-Reach
+	url = https://github.com/Panniantong/Agent-Reach.git
+	branch = main

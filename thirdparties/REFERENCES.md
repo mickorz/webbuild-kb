@@ -10,6 +10,7 @@
 | REF-002 | UIForge | https://github.com/TaewoooPark/UIForge.git | thirdparties/UIForge | 00eca2053ce8cbabdfddd7704d7067df9d0fcacd (v3.64.0) | MIT | 只读参考，研究方法论（本仓库当前主力抓取工具） | 网站复刻三产物管线：Archive（行为回放）/ Freeze（像素冻结）/ Restore（React 还原），零依赖 Playwright 工具链 |
 | REF-003 | browser-bridge | https://github.com/vitalysim/browser-bridge | thirdparties/browser-bridge | 35338b48c08231a154d651b18e8b74063322c010 (v0.19.2) | MIT | 只读参考，研究方法论 | AI 代理驱动真实登录浏览器：MCP 服务器 + MV3 扩展、网络捕获、会话录制 |
 | REF-004 | portless | https://github.com/vercel-labs/portless.git | thirdparties/portless | 83ed9d00cfdf352ea5056d31e9da774868c857c7 (v0.18.1-23) | Apache-2.0 | 只读参考，研究方法论 | 本地开发反代：给 dev server 分配稳定命名 https://*.localhost URL，替代端口号记忆，代理与多站点路由实现可参考 |
+| REF-005 | Agent-Reach | https://github.com/Panniantong/Agent-Reach | thirdparties/Agent-Reach | 8d9ecc1f5521fe7d223cde782aaa4005695e2671 (v1.6.0-96) | MIT | 只读参考，研究方法论 | AI Agent 读取公开互联网内容的多平台通道（X/Reddit/YouTube/小红书/GitHub/B站）：CLI 形态、backend 与 channel 抽象、零 API 费用的抓取/转写策略 |
 
 ## Submodule 引入与登记流程
 
