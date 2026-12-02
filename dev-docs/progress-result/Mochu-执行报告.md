@@ -25,9 +25,20 @@
 | /about.html、/guides/* | 静态页 | 正常 |
 | 回放期间 204 未命中 | **0** | 清单内请求全部命中 |
 
+## 二·五、MC-2 补采结果（2026-12-02 当天完成）
+
+用 `capture-steps.mjs` 对 `/storehouse`、`/templates`、`/free-canvas`、`/home` 做了补录（等待 + 滚动触发懒加载），归档 624 → **673 条**。
+
+**发现并修复了一个 serve v1 的匹配缺陷**：真站 `/storehouse` 的卡片列表来自 `POST /api/v2/common/models`（body `{page:1,pageSize:30,...}`，响应 8KB 含卡片），而 `/templates` 对同一 URL 发的是**另一个 body**（`{page:1,pageSize:1,condition:[nano-banana-2]}`，响应 170B 只有模型名）。v1 serve 的 byNorm 兜底不看请求体，两条同 URL 条目「后写者赢」——轮到 /storehouse 回放时命中了 170B 的空清单，页面只剩筛选标签。
+
+修复（archive-mochu/serve.mjs，v1 内的局部增强）：byNorm/byPath 同签名多条时**按响应文件实际大小取大者优先**（statSync 启动时一次性读）。修正后：
+- `/templates` 558 = 真站 558（"模板暂时加载失败"消失，presetsByModel 正常发出并命中）
+- `/storehouse` 1844 = 真站 1844（J17/T26 卡片全部渲染）
+
+最终 15 路由对照验收：**11 全等 + 4 个差 ≤60 字（时间敏感的签到/特惠横幅）**，0 个结构性缺失。注意：`upgrade-replay-serve.mjs`（serve v2，请求体指纹匹配）是这类「同 URL 多请求体」问题的正规解，本次已在归档升级过 v2 但又混用了 v1 增强版——两份行为都已验证可用。
+
 ## 三、局限（如实）
 
-- **`/storehouse` 内容区比真站短**：风格预设卡片网格（真站 1844 字）在回放里只渲染出筛选标签。API 数据（`stylePresets.json` 等）都在归档里且回放 0 未命中，差异来自真站该视图是**滚动分页**——首屏只有分类标签，卡片由滚动触发的后续请求填充，explore 的滚动预热没有触发到那批请求。补法：`capture-steps.mjs --interactive` 在真站滚到底再录一次。
 - 生成类动作（生图/抠图执行）需要算力点数且走 `/sdapi/`，只覆盖到提交前界面。
 - 阿里云验证码 JS 在离线回放不可用（登录流程离线走不通，不影响已登录视图）。
 
