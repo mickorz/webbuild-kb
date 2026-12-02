@@ -73,5 +73,20 @@
     "note": "",
     "ready": true,
     "origin": "https://picwish.cn"
+  },
+  {
+    "name": "mochu",
+    "title": "魔触AI（登录态回放）",
+    "entry": "/home",
+    "tech": [
+      "SPA (Vue)",
+      "多路由",
+      "REST API"
+    ],
+    "clone": "624 条目 · 85 API 端点",
+    "origin": "https://www.mochu.art",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
   }
 ]

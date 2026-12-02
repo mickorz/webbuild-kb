@@ -24,6 +24,7 @@ workspace/*/archive-*/
 workspace/*/serve.log
 workspace/*/manual-login.log
 workspace/*/recapture.log
+workspace/*/capture-routes.log
 workspace/*/capture.log
 workspace/*/portless-serve.log
 
