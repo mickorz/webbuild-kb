@@ -70,7 +70,8 @@ function startWithPortless(site, archiveDir) {
   const logFd = openSync(join(WORKSPACE, site, 'portless-serve.log'), 'a')
   // Windows 下 portless 是 .cmd，需要 shell；用单字符串命令避免 shell+args 的注入/弃用警告
   const cmd = 'portless ' + site + ' node serve.mjs'
-  const child = spawn(cmd, { cwd: archiveDir, detached: true, shell: true, stdio: ['ignore', logFd, logFd] })
+  // windowsHide: 不弹新命令行窗口（每个站点一个，站点一多窗口爆炸）；日志仍写 portless-serve.log
+  const child = spawn(cmd, { cwd: archiveDir, detached: true, shell: true, stdio: ['ignore', logFd, logFd], windowsHide: true })
   child.unref()
   return child.pid
 }
