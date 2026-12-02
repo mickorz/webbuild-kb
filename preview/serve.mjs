@@ -118,8 +118,9 @@ async function startSite(site) {
     const oldPid = Number(readFileSync(pidFile, 'utf8').trim())
     if (oldPid) { try { process.kill(oldPid, 0); process.kill(oldPid) } catch {} }
   } catch {}
+  // windowsHide: 从预览页「打开」按钮按需启动时不弹命令行窗口
   const child = spawn('portless ' + site + ' ' + serveCmd, {
-    cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd]
+    cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd], windowsHide: true
   })
   child.unref()
   try { writeFileSync(pidFile, String(child.pid)) } catch {}
