@@ -123,6 +123,7 @@
     "ready": true,
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/crazygames/dig-a-hole-jav",
-    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open",
+    "category": "小游戏"
   }
 ]

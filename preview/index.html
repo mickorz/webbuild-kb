@@ -105,10 +105,12 @@
   .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tab .n { opacity: .75; font-size: 12px; margin-left: 4px; }
   .section-head {
-    max-width: 1080px; margin: 26px auto 12px; display: none;
+    max-width: 1080px; margin: 34px auto 12px; display: flex; align-items: baseline; gap: 8px;
     font-size: 15px; font-weight: 600; color: var(--ink);
     border-bottom: 1px solid var(--line); padding-bottom: 8px;
   }
+  /* 分组容器不能沿用 #grid 的 grid 布局，否则每个 section 会被当成一格，组标题散在卡片中间 */
+  #gridRoot { display: block; }
   .section-head .cnt { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
 </style>
 </head>
