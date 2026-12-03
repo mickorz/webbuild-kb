@@ -15,3 +15,6 @@
 	path = thirdparties/Agent-Reach
 	url = https://github.com/Panniantong/Agent-Reach.git
 	branch = main
+[submodule "thirdparties/ego-lite"]
+	path = thirdparties/ego-lite
+	url = https://github.com/citrolabs/ego-lite.git
