@@ -1,3 +1,26 @@
+---
+name: game-clone
+version: 1.0.0
+display_name: 离线小游戏下载
+display_name_en: Offline H5 Game Clone
+description: >
+  Download an H5 game from a portal site (crazygames and similar) into a
+  self-contained folder that plays offline behind a local http server: find the
+  real CDN host serving the portal iframe, record every game asset through a
+  real browser, normalize paths, and emit a launcher shell plus a zero-dependency
+  static server. Use when the user gives a game page URL and wants a local copy,
+  or when an existing offline copy shows a blank iframe, 404s, or will not start
+  from file://.
+description_zh: >-
+  从游戏门户站（crazygames 等）把 H5 游戏完整下载到本地离线运行：定位门户 iframe 背后的真实 CDN 域，
+  用真实浏览器录制全部游戏资源并归一化路径，产出启动壳与本地静态服务。适用场景：用户给出游戏页面
+  URL 要求离线可玩；或已有离线副本出现 iframe 白屏、资源 404、file:// 打不开需要排查。
+description_en: >-
+  Download an H5 game from a portal into a self-contained offline folder with a
+  launcher shell and a local static server. Use when given a game page URL to
+  clone, or when an offline copy renders blank, returns 404s, or fails to start.
+---
+
 # 离线小游戏下载（H5 本地版）
 
 从游戏门户站（crazygames 等）下载 H5 游戏到本地离线运行。与 `uiforge-site-clone` 的区别：游戏门户把真实游戏托管在独立 CDN 域（如 `*.game-files.crazygames.com`），页面本体只是门户壳——抓门户没用，**要把 iframe 内的游戏资源完整落盘**。
