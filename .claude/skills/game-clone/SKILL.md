@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.0.0
+version: 1.1.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -23,53 +23,85 @@ description_en: >-
 
 # 离线小游戏下载（H5 本地版）
 
-从游戏门户站（crazygames 等）下载 H5 游戏到本地离线运行。与 `uiforge-site-clone` 的区别：游戏门户把真实游戏托管在独立 CDN 域（如 `*.game-files.crazygames.com`），页面本体只是门户壳——抓门户没用，**要把 iframe 内的游戏资源完整落盘**。
+从游戏门户站（crazygames 等）把 H5 游戏下载到本地离线运行。
+
+与网站复刻（`uiforge-site-clone`）的本质区别：门户站把**真实游戏托管在独立 CDN 域**（如 `*.game-files.crazygames.com`），门户页面只是一个壳。抓门户页没用——**要把 iframe 里的游戏资源完整落盘**。
+
+本 skill 自带两个脚本，不依赖仓库其他位置：
+
+| 脚本 | 作用 |
+|------|------|
+| `scripts/capture-game.mjs` | 真实浏览器录制游戏资源 → 本地目录 + 启动壳 + 资源清单 |
+| `scripts/serve-game.mjs` | 零依赖静态服务，把录好的游戏跑起来（正确 content-type + 404 打印） |
+
+依赖：`playwright`（含 chromium）。脚本会自动在当前目录及上级目录中查找它，找不到时会提示安装命令：
+`npm i -D playwright && npx playwright install chromium`。
 
 ## 触发条件
 
 - 用户给一个游戏页面 URL（通常是 `crazygames.com/game/<slug>`），要求下载到本地可运行
 - 目标是「游戏本体」，不是门户页面
+- 已有离线副本出现 iframe 白屏、资源 404、`file://` 打不开
 
 ## 执行流程
 
 ### 1. 找到游戏真实托管地址
 
 ```bash
-curl -s <游戏页URL> -o page.html
+curl -s "<游戏页URL>" -o page.html
 grep -oE '"https:[^"]*game-files[^"]*"' page.html | sort -u
 # crazygames 的模式：https://<slug>.game-files.crazygames.com/<slug>/<版本>/index.html
 ```
 
-注意：`game-files` 域对裸 curl 返回 403（Cloudflare），**必须走真实浏览器**。
+注意：`game-files` 域对裸 curl 返回 403（Cloudflare），只能得到线索，**实际下载必须走真实浏览器**（脚本已用 playwright 处理）。
 
-### 2. 浏览器录制下载（模板：`workspace/dig-a-hole/capture-game.mjs`）
+### 2. 录制
 
-用 playwright 打开游戏页（game-files 资源只在真实浏览器里可访问），监听 `page.on('response')`，把游戏域的所有响应落盘，保持相对路径：
+```bash
+node scripts/capture-game.mjs --url "<游戏页URL>" --out ./game-local
+# 可选: --cdn <资源域关键字>（默认 game-files）  --slug <名字>（启动壳标题）  --wait 15000  --headless
+```
 
-- 路径归一：`https://<slug>.game-files.crazygames.com/<slug>/<版本>/xxx` → 本地 `./xxx`（去掉域名和版本目录）
-- 游戏加载初期 + 点击开始 + 模拟操作（按键/点击），触发懒加载资源全部落下
-- 生成 `_local.html` 启动壳（iframe 指向本地 `index.html`）
-- 顺手下载 `https://sdk.crazygames.com/crazygames-sdk-v3.js` 到本地（游戏引用了它）
+脚本做的事：
+
+- 监听整页响应（iframe 内的响应也会冒泡到 `page.on('response')`，无需单独监听 frame）
+- 只保留落在 `--cdn` 域名下的资源，路径归一化：去掉 `/<游戏目录>/<版本号>/` 前缀，其余相对结构保持不变
+- 门户页加载后等待 → 在游戏 iframe 内点「开始」→ 模拟点击/按键触发懒加载
+- 产出 `index.html`（游戏本体）、`_local.html`（启动壳，iframe 指向本地 index）、`_manifest.json`（资源清单）
 
 ### 3. 本地运行验证
 
-游戏必须走 **http://**（ES module + fetch 在 `file://` 下被浏览器禁掉）。写一个 ~20 行的静态服务器（参考仓库根 `open-game.bat` 内嵌版），验证清单：
+```bash
+node scripts/serve-game.mjs --dir ./game-local --port 8911
+```
 
-1. 打开启动壳，iframe 加载游戏页
-2. **无 404**（静态服务器打印 404 路径即可定位缺的资源）
+必须走 `http://`（ES module + fetch 在 `file://` 下被浏览器禁掉；脚本会拒绝帮你用 file:// 打开）。
+
+验证清单：
+
+1. 打开启动壳 `/`（等价 `_local.html`），iframe 加载游戏页
+2. **无 404** —— 服务端会把每个 404 路径打印出来，缺什么一目了然
 3. 等待 25s+（SDK 加载超时 8s 是正常分支，游戏会在 SDK 失败后继续初始化）
-4. 截图确认游戏画面出现（挖矿/跑酷类应有场景+操作提示）
+4. 截图确认画面出现（应有场景 + 操作提示）
 5. 交互可用（点击/按键有反应）
 
-### 4. 坑
+### 4. 常见坑
 
-- **`_local.html` 别忘生成**：录制脚本中途崩了（如 frame 定位失败）不会写启动壳，补上即可
-- **SDK 是可选的**：crazygames SDK 拉不到时游戏会走超时分支继续跑，不用阻塞
-- **静态服务器的 content-type**：`.mjs` 必须映射 `text/javascript`，否则触发下载；`.wasm` 要 `application/wasm`
-- **file:// 打不开**：不要尝试 `file://` 直接开，必须本地 http 服务
-- 会话过期 / 云存档：依赖 crazygames 账号的云存档功能离线不可用，进度存本地
+- **`_local.html` 别忘生成**：录制中途崩了（如 frame 定位失败）不会写启动壳，补一次即可
+- **SDK 是可选的**：crazygames SDK 拉不到时游戏走超时分支继续跑，不必阻塞
+- **content-type 必须对**：`.mjs` → `text/javascript`（否则被当文件下载）、`.wasm` → `application/wasm`（否则 WebAssembly 实例化失败）。`scripts/serve-game.mjs` 已内置映射
+- **file:// 打不开**：不要尝试直接用浏览器打开本地 html
+- **资源域换名**：换站点时用 `--cdn` 指定新的 CDN 关键字，并检查路径前缀是否需要调整（脚本按「两段 + 含数字的版本段」规则剥离）
+- **会话/云存档**：依赖门户账号的云存档离线不可用，进度存本地
 
 ## 产物
 
-- `workspace/<游戏名>/game-local/`：游戏资源 + `_local.html` + `_manifest.json`（资源清单，gitignored）
-- 仓库根 `open-game.bat`：一键起服务并打开浏览器（服务 8911 端口）
+```
+game-local/
+├── index.html          # 游戏本体（录制所得）
+├── _local.html         # 启动壳（iframe → ./index.html）
+├── _manifest.json      # 资源清单，用于核对缺漏
+└── ...                 # 游戏原始相对目录结构
+```
+
+产物目录属于抓取数据，**不要提交进仓库**（加入 `.gitignore`）。
