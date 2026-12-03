@@ -68,15 +68,17 @@ node dev-examples/crazygames-hot/verify-all.mjs --only <失败的 slug 列表>
 |------|------|------|
 | ✅ 采集完成（有 index.html + 目录登记） | 18 | 见 `dev-docs/research/2026-12-03-crazygames-hot-coverage.md` |
 | ❌ 不可采集 | 1 | `heroes-unite`：门户只显示 "Play this game"，未下发任何游戏资源 |
-| ✅ 离线验证全绿 | 4 | dig-a-hole-jav、fidget-spinner-idle-mtd、scrub-shift、shred-the-evidence |
-| ⚠️ 有已知问题 | 14 | 主要是外部请求（游戏内部再拉平台 SDK）与个别 404（Cocos 资源包 / Unity StreamingAssets） |
+| ✅ 离线验证全绿 | 5 | dig-a-hole-jav、fidget-spinner-idle-mtd、scrub-shift、shred-the-evidence、field-master |
+| ⚠️ 可加载但有外部请求/少量 404 | 11 | 主要是游戏内部再拉一次 `sdk.crazygames.com`（不影响运行），个别 Cocos 资源包 404 |
+| ⛔ 验证时 renderer 崩溃 | 2 | world-z-defense（61MB）、zero-gravity-battleground（85MB）：headless Chromium 下 page crash（OOM），需 headful 或真机确认 |
 
 **未解决的遗留**（诚实记录，不假装通过）：
 
 - `sweety-ludo`（Cocos）：74 个 404，缺 asset bundle 清单处理
 - `city-tycoon-2-0` / `field-master`：少量 404，疑似按需加载的 json/贴图
 - 所有 Unity 游戏都会残留一次 `sdk.crazygames.com` 请求（游戏内部发起，离线可用但非零外网）
-- `zero-gravity-battleground`（86MB）在 headless 下可能 OOM，需 `--wait` 更长或 headful
+- `zero-gravity-battleground`（85MB）/ `world-z-defense`（61MB）：headless 下 renderer 直接 crash（OOM），**并发越高越容易触发**；串行 + 25s 也仍然崩，说明是内存而非超时问题，需 headful 或真机验证
+- **并发不是越高越好**：`--concurrency 4` 时多个大 Unity 包同时跑会把彼此的 renderer 挤崩，出现假的「加载失败」。经验值：小游戏 `--concurrency 4`、Unity 类 `--concurrency 1~2`
 
 ## 五、验证脚本的正确用法
 
