@@ -199,5 +199,203 @@
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/crazygames/zero-gravity-battleground",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-911-prey",
+    "title": "911-prey（crazygames · Unity WebGL · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Unity WebGL"
+    ],
+    "category": "小游戏",
+    "clone": "9 文件 · 0.6 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/911-prey · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/911-prey",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-city-tycoon-2-0",
+    "title": "city-tycoon-2-0（crazygames · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "82 文件 · 1.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/city-tycoon-2-0 · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/city-tycoon-2-0",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-eldritch-mob",
+    "title": "eldritch-mob（crazygames · 未知（Canvas/WebGL） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "未知（Canvas/WebGL）"
+    ],
+    "category": "小游戏",
+    "clone": "54 文件 · 4.3 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/eldritch-mob · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/eldritch-mob",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-field-master",
+    "title": "field-master（crazygames · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "109 文件 · 12.1 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/field-master · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/field-master",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-matching-moments",
+    "title": "matching-moments（crazygames · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "117 文件 · 23.3 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/matching-moments · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/matching-moments",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-police-vs-thief-1-2-players",
+    "title": "police-vs-thief-1-2-players（crazygames · Unity WebGL · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Unity WebGL"
+    ],
+    "category": "小游戏",
+    "clone": "14 文件 · 0.6 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/police-vs-thief-1-2-players · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/police-vs-thief-1-2-players",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-red-pen-panic-ibn",
+    "title": "red-pen-panic-ibn（crazygames · 未知（Canvas/WebGL） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "未知（Canvas/WebGL）"
+    ],
+    "category": "小游戏",
+    "clone": "6 文件 · 0.3 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/red-pen-panic-ibn · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/red-pen-panic-ibn",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-scrub-shift",
+    "title": "scrub-shift（crazygames · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "6 文件 · 1.9 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/scrub-shift · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/scrub-shift",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-shred-the-evidence",
+    "title": "shred-the-evidence（crazygames · 未知 · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "未知"
+    ],
+    "category": "小游戏",
+    "clone": "6 文件 · 1.7 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/shred-the-evidence · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/shred-the-evidence",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-sweety-ludo",
+    "title": "sweety-ludo（crazygames · Cocos Creator · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Cocos Creator"
+    ],
+    "category": "小游戏",
+    "clone": "146 文件 · 5.9 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/sweety-ludo · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/sweety-ludo",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-waste-to-wow",
+    "title": "waste-to-wow（crazygames · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "crazygames",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "176 文件 · 5.2 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/crazygames/waste-to-wow · 采集策略 generic",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/crazygames/waste-to-wow",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]

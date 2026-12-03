@@ -36,9 +36,9 @@ export async function capture(ctx) {
   const savedByListener = new Set()
 
   // 兜底：Unity loader 触发的大文件请求按 CDN 规则落盘（多域已由 relativePath 处理）
-  page.on('response', async r => {
+  if (!ctx.recorderAttached) page.on('response', async r => {
     try {
-      const rel = relativePath(r.url(), { cdnHosts, stripVersion: true })
+      const rel = relativePath(r.url(), { cdnHosts, stripVersion: true , basePath: ctx.basePath })
       if (!rel || ctx.isSaved(rel) || savedByListener.has(rel)) return
       if (r.status() >= 400) return
       if ((r.headers()['content-type'] || '').includes('html')) return
@@ -65,7 +65,7 @@ export async function capture(ctx) {
   for (const u of urls) {
     let abs
     try { abs = new URL(u, frame.url()).href } catch { continue }
-    const rel = relativePath(abs, { cdnHosts, stripVersion: true })
+    const rel = relativePath(abs, { cdnHosts, stripVersion: true , basePath: ctx.basePath })
     const name = (rel || '/' + abs.split('/').pop()).replace(/^\//, '')
     if (ctx.isSaved('/' + name)) continue
     let body = null
@@ -90,7 +90,7 @@ export async function capture(ctx) {
     const localOf = u => {
       let abs
       try { abs = new URL(u, frame.url()).href } catch { return u }
-      const rel = relativePath(abs, { cdnHosts, stripVersion: true })
+      const rel = relativePath(abs, { cdnHosts, stripVersion: true , basePath: ctx.basePath })
       return rel ? '.' + rel : u
     }
     // 递归把落在 CDN 域上的字符串换成本地路径（配置层级因模板而异，逐字段匹配不可靠）

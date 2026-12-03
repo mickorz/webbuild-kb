@@ -49,13 +49,19 @@ export async function loadChromium() {
  * CDN 资源路径归一化：只保留命中 cdnHost 的 URL，剥掉「游戏目录 + 版本段」两层
  *   https://<game>.cdn/<game>/<版本>/a/b.js → /a/b.js
  */
-export function relativePath(rawUrl, { cdnHost, cdnHosts, stripVersion = true }) {
+export function relativePath(rawUrl, { cdnHost, cdnHosts, stripVersion = true, basePath = null }) {
   let x
   try { x = new URL(rawUrl) } catch { return null }
   // 支持多域：门户站常把 html 放 A 域、构建产物放 B 域（crazygames: game-files / files）
   const hosts = cdnHosts && cdnHosts.length ? cdnHosts : (cdnHost ? [cdnHost] : [])
   if (!hosts.some(h => x.host.includes(h))) return null
   let p = x.pathname
+  // 以「游戏 frame 所在目录」为根：包装页 games.crazygames.com/en_US/<slug>/index.html
+  // 应当落成根 index.html，而不是 en_US/<slug>/index.html
+  if (basePath && x.host === basePath.host && p.startsWith(basePath.path)) {
+    const rest = p.slice(basePath.path.length)
+    return '/' + rest
+  }
   if (stripVersion) {
     const m = /^\/[^/]+\/[^/]*\d[^/]*\//.exec(p)
     if (m) p = p.slice(m[0].length - 1)
@@ -131,13 +137,49 @@ export async function captureGame(opts) {
     return asText ? b64.text : Buffer.from(b64.b64, 'base64')
   }
 
+  // 记录器必须在 goto 之前挂上：首屏文档与首批资源就是在导航过程中产生的，
+  // 放到引擎策略里（goto 之后）会整段漏掉，表现为「只采到平台 SDK」。
+  let activeFrame = null
+  page.on('response', async r => {
+    try {
+      const rel = relativePath(r.url(), { cdnHosts: hosts, stripVersion, basePath })
+      if (!rel || saved.has('/' + rel.replace(/^\//, ''))) return
+      if (r.status() >= 400) return
+      let body = await r.body().catch(() => null)
+      if (!body && activeFrame) body = await fetchInFrame(activeFrame, r.url()).catch(() => null)
+      if (!body) return
+      saveBuffer(rel === '/' ? 'index.html' : rel.replace(/^\//, ''), body)
+    } catch {}
+  })
+
   log('打开门户页', url)
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForTimeout(probeWait)
 
   // 定位游戏 iframe（门户站可能延迟注入）
+  // 部分游戏（尤其 Unity）的 iframe 是点了门户页的 Play 才创建的，必须主动触发。
+  const portalPlay = async () => {
+    const hit = await page.evaluate(() => {
+      // 只认真正的按钮/链接，且必须完全匹配；排除侧栏的 "Play next" / "View more" 之类
+      const els = [...document.querySelectorAll('button,[role=button],a')]
+      const el = els.find(e => {
+        const t = (e.textContent || '').trim()
+        if (/next|more|again|随机|下一个/i.test(t)) return false
+        if (!/^(play now|play|play game|start game|start)$/i.test(t)) return false
+        const r = e.getBoundingClientRect()
+        return r.width > 5 && r.height > 5
+      })
+      if (!el) return false
+      try { el.click(); return true } catch { return false }
+    }).catch(() => false)
+    if (hit) log('点击门户页 Play（触发游戏 iframe）')
+    return hit
+  }
+
   let frame = null
-  for (let i = 0; i < 20; i++) {
+  const frameWaitMs = opts.frameWait || 45000
+  const frameTries = Math.ceil(frameWaitMs / 500)
+  for (let i = 0; i < frameTries; i++) {
     // 游戏 iframe 可能落在任一配置域（game-files / files / games），且可能是**嵌套**的：
     // games.crazygames.com 的包装页里再套 game-files 的引擎壳。要取最内层的叶子 frame。
     const matching = page.frames().filter(f => hosts.some(h => f.url().includes(h)))
@@ -145,22 +187,43 @@ export async function captureGame(opts) {
     //   含 slug 加分、像引擎路径（unity/godot/index.html）加分、广告特征减分；同分取叶子
     const score = f => {
       const u = f.url()
+      // 只看路径：门户 URL 的 query 里塞满了 aps/advert/exp 之类跟踪参数，
+      // 用完整 URL 匹配会把真实游戏 frame 也判成广告。
+      const uPath = u.split('?')[0]
       let s2 = 0
-      if (slug && u.includes(slug)) s2 += 10
-      if (/unity20|unity\/|godot|game-files\/.*index\.html|en_US\/.*index\.html/i.test(u)) s2 += 5
-      if (f.childFrames().length === 0) s2 += 2
-      if (/aps-script|prebid|advert|privacy-mgmt|doubleclick|gameframe\/up-aps|googlesyndication/i.test(u)) s2 -= 20
-      if (u === 'about:blank' || u === '') s2 -= 10
+      // 强正信号：引擎壳路径、包装页的 /en_US/<slug>/index.html、URL 含 slug
+      if (/unity20|unity\/unity|godot/i.test(uPath)) s2 += 40
+      if (slug && uPath.includes('/en_US/' + slug + '/index.html')) s2 += 30
+      if (slug && uPath.includes(slug)) s2 += 20
+      if (f.childFrames().length === 0) s2 += 5
+      // 广告/隐私 iframe：重罚，绝不能当游戏
+      if (/aps-script|up-aps|prebid|advert|privacy-mgmt|doubleclick|googlesyndication|adsystem|pubmatic|rubicon/i.test(uPath)) s2 -= 100
+      if (uPath === 'about:blank' || uPath === '') s2 -= 50
       return s2
     }
     const ranked = matching.map(f => ({ f, s: score(f) })).sort((a, b) => b.s - a.s)
+    if (process.env.DEBUG_FRAMES && i % 4 === 0) console.log('[frames]', i, JSON.stringify(matching.map(f => score(f) + ' ' + f.url().slice(0, 55))))
     // 只有「像游戏 frame」的才算找到（广告/空白 iframe 分数很低），否则继续等
-    if (ranked.length && ranked[0].s >= 8) { frame = ranked[0].f; break }
-    if (!frame && ranked.length) frame = ranked[0].f   // 兜底：记住当前最优
+    if (ranked.length && ranked[0].s >= 20) { frame = ranked[0].f; break }
+    // 定时尝试点门户页 Play（iframe 可能由点击创建）
+    if (i === 12) await portalPlay()
     await page.waitForTimeout(500)
   }
-  if (!frame) { console.error('没找到游戏 iframe（CDN 关键字: ' + cdnHost + '）'); await browser.close(); process.exit(2) }
+  if (!frame) {
+    // 宁可直接失败，也不把广告 iframe 当游戏写进归档（会产生「有 index.html 但内容是广告」的假产物）
+    console.error('没找到游戏 iframe（域名: ' + hosts.join(', ') + '）——已尝试点击门户页 Play')
+    await browser.close()
+    process.exit(2)
+  }
+  activeFrame = frame
   const frameUrl = frame.url()
+  // 游戏 frame 所在目录作为路径归一化的根（包装页 /en_US/<slug>/index.html → /index.html）
+  // 只有「像游戏」的 frame 才作为路径根；广告 iframe（up-aps/prebid 等）不能当根，否则会过滤掉正常资源
+  const isAdFrame = u => /aps-script|gameframe\/up-aps|prebid|advert|privacy-mgmt|doubleclick/i.test(u)
+  let basePath = null
+  if (!isAdFrame(frameUrl)) {
+    try { const u = new URL(frameUrl); basePath = { host: u.host, path: u.pathname.replace(/[^/]*$/, '') } } catch {}
+  }
   const baseUrl = frameUrl.replace(/[^/]*$/, '')
   log('游戏 iframe:', frameUrl.slice(0, 110))
 
@@ -201,8 +264,8 @@ export async function captureGame(opts) {
   }
 
   const ctx = {
-    page, frame, out: OUT, baseUrl, cdnHost, cdnHosts: hosts, stripVersion, wait, startTexts: opts.startTexts || ['Play', 'Start', '开玩', '开始'],
-    extraAssets, log, relativePath, fetchInFrame, fetchDirect,
+    page, frame, out: OUT, baseUrl, basePath, cdnHost, cdnHosts: hosts, stripVersion, wait, startTexts: opts.startTexts || ['Play', 'Start', '开玩', '开始'],
+    extraAssets, log, relativePath, fetchInFrame, fetchDirect, recorderAttached: true,
     saveBuffer,
     isSaved: rel => saved.has('/' + String(rel).replace(/^\//, '')),
     savedList: () => [...saved],

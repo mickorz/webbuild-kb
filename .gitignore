@@ -75,3 +75,5 @@ workspace/*/game-local/
 workspace/game-clone/*/*/
 
 dev-examples/crazygames-hot/hot-engines.json
+
+dev-examples/crazygames-hot/verify-report.json

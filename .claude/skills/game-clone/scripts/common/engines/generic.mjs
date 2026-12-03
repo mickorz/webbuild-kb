@@ -6,8 +6,8 @@ import { join, dirname } from 'node:path'
 export async function capture(ctx) {
   const { page, frame, cdnHost, stripVersion, relativePath, saveBuffer, log, wait, startTexts, extraAssets, fetchInFrame } = ctx
 
-  // 1) 边加载边存：iframe 内的响应也会冒泡到 page.on('response')
-  page.on('response', async r => {
+  // 1) 边加载边存：核心已在 goto 前挂好记录器（recorderAttached），这里只在没有时兜底
+  if (!ctx.recorderAttached) page.on('response', async r => {
     try {
       const rel = relativePath(r.url(), { cdnHost, stripVersion })
       if (!rel || ctx.isSaved(rel)) return
