@@ -49,10 +49,12 @@ export async function loadChromium() {
  * CDN 资源路径归一化：只保留命中 cdnHost 的 URL，剥掉「游戏目录 + 版本段」两层
  *   https://<game>.cdn/<game>/<版本>/a/b.js → /a/b.js
  */
-export function relativePath(rawUrl, { cdnHost, stripVersion = true }) {
+export function relativePath(rawUrl, { cdnHost, cdnHosts, stripVersion = true }) {
   let x
   try { x = new URL(rawUrl) } catch { return null }
-  if (!x.host.includes(cdnHost)) return null
+  // 支持多域：门户站常把 html 放 A 域、构建产物放 B 域（crazygames: game-files / files）
+  const hosts = cdnHosts && cdnHosts.length ? cdnHosts : (cdnHost ? [cdnHost] : [])
+  if (!hosts.some(h => x.host.includes(h))) return null
   let p = x.pathname
   if (stripVersion) {
     const m = /^\/[^/]+\/[^/]*\d[^/]*\//.exec(p)
@@ -79,7 +81,7 @@ export function relativePath(rawUrl, { cdnHost, stripVersion = true }) {
  */
 export async function captureGame(opts) {
   const {
-    url, out, cdnHost, platform = null,
+    url, out, cdnHost, cdnHosts, platform = null,
     wait = 15000, probeWait = 6000, headless = false,
     extraAssets = [], stripVersion = true
   } = opts
@@ -106,6 +108,8 @@ export async function captureGame(opts) {
   const browser = await chromium.launch({ headless })
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const page = await context.newPage()
+  // 游戏 iframe 与构建产物可能分散在多个域，统一在这里收敛（crazygames: game-files / files / games）
+  const hosts = cdnHosts && cdnHosts.length ? cdnHosts : (cdnHost ? [cdnHost] : [])
 
   /** 在指定 frame（游戏 iframe，同源）内 fetch 资源；asText 时返回文本 */
   const fetchInFrame = async (frame, absUrl, asText = false, timeoutMs = 20000) => {
@@ -134,8 +138,25 @@ export async function captureGame(opts) {
   // 定位游戏 iframe（门户站可能延迟注入）
   let frame = null
   for (let i = 0; i < 20; i++) {
-    frame = page.frames().find(f => f.url().includes(cdnHost))
-    if (frame) break
+    // 游戏 iframe 可能落在任一配置域（game-files / files / games），且可能是**嵌套**的：
+    // games.crazygames.com 的包装页里再套 game-files 的引擎壳。要取最内层的叶子 frame。
+    const matching = page.frames().filter(f => hosts.some(h => f.url().includes(h)))
+    // 门户页里混着广告/隐私 iframe（同样落在这些域上），按打分挑真正的游戏 frame：
+    //   含 slug 加分、像引擎路径（unity/godot/index.html）加分、广告特征减分；同分取叶子
+    const score = f => {
+      const u = f.url()
+      let s2 = 0
+      if (slug && u.includes(slug)) s2 += 10
+      if (/unity20|unity\/|godot|game-files\/.*index\.html|en_US\/.*index\.html/i.test(u)) s2 += 5
+      if (f.childFrames().length === 0) s2 += 2
+      if (/aps-script|prebid|advert|privacy-mgmt|doubleclick|gameframe\/up-aps|googlesyndication/i.test(u)) s2 -= 20
+      if (u === 'about:blank' || u === '') s2 -= 10
+      return s2
+    }
+    const ranked = matching.map(f => ({ f, s: score(f) })).sort((a, b) => b.s - a.s)
+    // 只有「像游戏 frame」的才算找到（广告/空白 iframe 分数很低），否则继续等
+    if (ranked.length && ranked[0].s >= 8) { frame = ranked[0].f; break }
+    if (!frame && ranked.length) frame = ranked[0].f   // 兜底：记住当前最优
     await page.waitForTimeout(500)
   }
   if (!frame) { console.error('没找到游戏 iframe（CDN 关键字: ' + cdnHost + '）'); await browser.close(); process.exit(2) }
@@ -180,7 +201,7 @@ export async function captureGame(opts) {
   }
 
   const ctx = {
-    page, frame, out: OUT, baseUrl, cdnHost, stripVersion, wait, startTexts: opts.startTexts || ['Play', 'Start', '开玩', '开始'],
+    page, frame, out: OUT, baseUrl, cdnHost, cdnHosts: hosts, stripVersion, wait, startTexts: opts.startTexts || ['Play', 'Start', '开玩', '开始'],
     extraAssets, log, relativePath, fetchInFrame, fetchDirect,
     saveBuffer,
     isSaved: rel => saved.has('/' + String(rel).replace(/^\//, '')),
@@ -189,6 +210,14 @@ export async function captureGame(opts) {
   }
 
   await mod.capture(ctx)
+
+  // 平台附加资源（SDK 等）：所有引擎都要，统一在这里下载
+  for (const asset of extraAssets) {
+    const name = new URL(asset).pathname.split('/').pop()
+    if (!name || ctx.isSaved('/' + name)) continue
+    const body = (await fetchDirect(asset)) || (await fetchInFrame(frame, asset))
+    if (body) saveBuffer(name, body)
+  }
 
   // 平台 SDK 等：本地化 index.html 里的绝对引用，避免离线仍访问外网
   for (const asset of extraAssets) {
@@ -204,8 +233,8 @@ export async function captureGame(opts) {
     } catch {}
   }
 
-  // 启动壳
-  writeFileSync(join(OUT, '_local.html'), `<!doctype html>
+  // 启动壳（引擎策略可自行生成，如 Unity 需要注入运行时配置）
+  if (!ctx.launcherWritten) writeFileSync(join(OUT, '_local.html'), `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>${slug}（本地离线版）</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%}</style></head>
 <body><iframe src="./index.html" allow="autoplay; fullscreen; gamepad"></iframe></body></html>
@@ -228,6 +257,7 @@ export async function captureGame(opts) {
     files: saved.size,
     bytes,
     durationMs: Date.now() - t0,
+    ...(ctx.extraCapture || {}),
     localized: extraAssets.map(a => new URL(a).pathname.split('/').pop()).filter(Boolean)
   }, null, 2))
 

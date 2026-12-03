@@ -73,3 +73,5 @@ workspace/*/game-local/
 
 # 离线小游戏产物（game-clone skill）：workspace/game-clone/<平台>/<游戏>/
 workspace/game-clone/*/*/
+
+dev-examples/crazygames-hot/hot-engines.json

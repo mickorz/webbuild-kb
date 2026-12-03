@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.5.1
+version: 1.6.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -37,6 +37,7 @@ scripts/
 │   ├── serve-game.mjs           # 零依赖静态服务（正确 content-type + 404 打印）
 │   └── engines/                 # 引擎专用采集策略
 │       ├── godot.mjs            # Godot：读 GODOT_CONFIG 精确取件，不等懒加载
+│       ├── unity.mjs            # Unity：读运行时 config + 生成注入式启动壳
 │       └── generic.mjs          # 兜底：监听响应 + 点开始 + 模拟操作 + 侧车补齐
 └── crazygames/                  # 平台差异，一个平台一个目录
     └── capture-game.mjs         # 只填平台参数，调用 common 的引擎
@@ -150,6 +151,29 @@ flowchart TD
 
 **大文件下载顺序**：优先 `context.request.get`（带 referer/UA，Cloudflare 才放行），失败再回落到「游戏 iframe 内 fetch」——后者要把字节 base64 回传，23MB 的 wasm 会慢很多。总耗时主要由 CDN 速率决定（同一文件实测 7s~37s 波动）。
 
+### 3.6 Unity WebGL 的特例（实测）
+
+Unity 站点的结构与 Godot 完全不同，光靠「监听响应」采不全：
+
+| 现象 | 实际机制 | 处置 |
+|------|----------|------|
+| html 里找不到任何 `Build/` 引用 | 游戏 iframe 只是**空壳**，真实地址由门户 postMessage 注入 `window.config.unityConfig` | 从运行时读 `window.config`，再用它生成带配置注入的启动壳 |
+| 构建产物 404 | html 在 `*.game-files.crazygames.com`，产物在 **`files.crazygames.com`** | 平台适配器声明多域 `cdnHosts` |
+| 离线 `ERR_CONTENT_DECODING_FAILED` | 归档里的字节是浏览器**已解压**的（`*.wasm.br` 里是裸 wasm ` asm`） | 服务端**不要**按 `.br` 发 Content-Encoding；MIME 按去掉 `.br/.gz` 后的扩展名给（`.wasm` → `application/wasm`） |
+| 单个位址命中广告 iframe | 门户页里混着 `gameframe/up-aps/*`、prebid、privacy 等 iframe，同样落在这些域上 | frame 选择用打分：含 slug +10、引擎路径 +5、叶子 +2、广告特征 −20；只有高分 frame 才算找到 |
+
+Unity 启动壳（`engines/unity.mjs` 生成）核心逻辑：
+
+```html
+<iframe id="f" src="./index.html"></iframe>
+<script>
+  // 空壳要父页注入配置；配置里的远端 URL 已递归改成本地 ./Build/...
+  addEventListener('message', e => {
+    if (e.data.type === 'unity2020ready') { f.contentWindow.postMessage(CFG, '*'); setTimeout(() => f.contentWindow.postMessage({ type: 'loadGame' }, '*'), 300) }
+  })
+</script>
+```
+
 ### 4. 常见坑
 
 - **`_local.html` 别忘生成**：录制中途崩了（如 frame 定位失败）不会写启动壳，补一次即可
@@ -162,6 +186,8 @@ flowchart TD
 - **只收 2xx**：4xx/5xx 的响应体存下来就是一张错误页，会让离线副本"有文件但是坏的"
 - **别探不存在的文件**：Godot 的 `index.worker.js` 只有配置 `threads:true` 才存在；不判断配置就探它，线上 404 后回退会挂住一分钟
 - **页内 fetch 要有超时**：回退路径的 `frame.evaluate` 可能长时间不返回，必须加超时（默认 20s）
+- **嵌套 iframe**：部分游戏的 frame 是「包装页套引擎壳」两层，且内层出现晚；必须按打分选叶子 frame，并留足探测窗口
+- **别把已解码字节再压缩标记**：Playwright 拿到的 body 是解压后的，Content-Encoding 只能按魔数（gzip/zstd）判断，不能按扩展名
 - **会话/云存档**：依赖门户账号的云存档离线不可用，进度存本地
 
 ## 新增一个平台

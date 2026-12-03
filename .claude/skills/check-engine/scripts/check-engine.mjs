@@ -221,51 +221,57 @@ async function detectUrl(url, cdn, maxWaitMs) {
 }
 
 // ===== CLI =====
-const argv = process.argv.slice(2)
-const vals = n => argv.reduce((a, x, i) => (x === n && argv[i + 1] ? [...a, argv[i + 1]] : a), [])
-const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null }
-const has = n => argv.includes(n)
-const asJson = has('--json')
-const write = !has('--no-write')
+export async function main() {
+  const argv = process.argv.slice(2)
+  const vals = n => argv.reduce((a, x, i) => (x === n && argv[i + 1] ? [...a, argv[i + 1]] : a), [])
+  const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null }
+  const has = n => argv.includes(n)
+  const asJson = has('--json')
+  const write = !has('--no-write')
 
-const results = []
-for (const d of vals('--dir')) {
-  const r = detectDir(resolve(d))
-  if (r) results.push(r)
-}
-for (const a of vals('--archive')) {
-  const r = detectArchive(resolve(a))
-  if (r) results.push(r)
-}
-const scanRoot = val('--scan')
-if (scanRoot) {
-  const root = resolve(scanRoot)
-  for (const plat of readdirSync(root, { withFileTypes: true })) {
-    if (!plat.isDirectory()) continue
-    for (const g of readdirSync(join(root, plat.name), { withFileTypes: true })) {
-      if (!g.isDirectory()) continue
-      const r = detectDir(join(root, plat.name, g.name))
-      if (r) results.push(r)
+  const results = []
+  for (const d of vals('--dir')) {
+    const r = detectDir(resolve(d))
+    if (r) results.push(r)
+  }
+  for (const a of vals('--archive')) {
+    const r = detectArchive(resolve(a))
+    if (r) results.push(r)
+  }
+  const scanRoot = val('--scan')
+  if (scanRoot) {
+    const root = resolve(scanRoot)
+    for (const plat of readdirSync(root, { withFileTypes: true })) {
+      if (!plat.isDirectory()) continue
+      for (const g of readdirSync(join(root, plat.name), { withFileTypes: true })) {
+        if (!g.isDirectory()) continue
+        const r = detectDir(join(root, plat.name, g.name))
+        if (r) results.push(r)
+      }
     }
   }
+
+  const url = val('--url')
+  if (url) {
+    const engine = await detectUrl(url, val('--cdn'), Number(val('--wait') || 15000))
+    results.push({ dir: url, engine, runtime: true })
+  }
+
+  if (!results.length) {
+    console.error('用法: node scripts/check-engine.mjs --dir <目录> | --archive <归档> | --scan <根> | --url <门户页> --cdn <资源域>')
+    process.exit(1)
+  }
+
+  for (const r of results) {
+    const label = r.dir.replace(process.cwd(), '.')
+    if (write && !r.runtime) writeCapture(r.dir, r.engine, r.origin ? { origin: r.origin } : {})
+    if (asJson) continue
+    console.log((r.engine.name + '  ').padEnd(28) + label + (r.engine.evidence.length ? '  ← ' + r.engine.evidence.join(', ') : ''))
+  }
+  if (asJson) console.log(JSON.stringify(results.map(r => ({ path: r.dir, engine: r.engine })), null, 2))
+  else if (write) console.log('\n已写入 _capture.json（--no-write 可关闭）')
 }
 
-const url = val('--url')
-if (url) {
-  const engine = await detectUrl(url, val('--cdn'), Number(val('--wait') || 15000))
-  results.push({ dir: url, engine, runtime: true })
-}
-
-if (!results.length) {
-  console.error('用法: node scripts/check-engine.mjs --dir <目录> | --archive <归档> | --scan <根> | --url <门户页> --cdn <资源域>')
-  process.exit(1)
-}
-
-for (const r of results) {
-  const label = r.dir.replace(process.cwd(), '.')
-  if (write && !r.runtime) writeCapture(r.dir, r.engine, r.origin ? { origin: r.origin } : {})
-  if (asJson) continue
-  console.log((r.engine.name + '  ').padEnd(28) + label + (r.engine.evidence.length ? '  ← ' + r.engine.evidence.join(', ') : ''))
-}
-if (asJson) console.log(JSON.stringify(results.map(r => ({ path: r.dir, engine: r.engine })), null, 2))
-else if (write) console.log('\n已写入 _capture.json（--no-write 可关闭）')
+// 作为脚本直接运行时才执行 CLI（作为模块 import 时不执行）
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
+if (isMain) await main()

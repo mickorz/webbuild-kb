@@ -92,8 +92,8 @@ function scanGames() {
     for (const game of readdirSync(platDir, { withFileTypes: true })) {
       if (!game.isDirectory()) continue
       const dir = join(platDir, game.name)
-      // 判定为游戏目录：有启动壳或 index.html
-      if (!existsSync(join(dir, '_local.html')) && !existsSync(join(dir, 'index.html'))) continue
+      // 判定为游戏目录：必须有 index.html（游戏本体）；只有 _local.html 说明采集不完整
+      if (!existsSync(join(dir, 'index.html'))) continue
       out.push({ platform: plat.name, slug: game.name, dir })
     }
   }
@@ -115,8 +115,16 @@ function registerGames() {
     let cap = null
     try { cap = JSON.parse(readFileSync(join(g.dir, '_capture.json'), 'utf8')) } catch {}
     const engineName = cap && cap.engine ? cap.engine.name : null
-    const files = readdirSync(g.dir)
-    const size = files.reduce((n, f) => { try { const st = statSync(join(g.dir, f)); return n + (st.isFile() ? st.size : 0) } catch { return n } }, 0)
+    // 递归统计（Unity 的字节在 Build/ 子目录里，只算顶层会误报成 0.1 MB）
+    let files = [], size = 0
+    const walk = d => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name)
+        if (e.isDirectory()) walk(p)
+        else { files.push(e.name); try { size += statSync(p).size } catch {} }
+      }
+    }
+    walk(g.dir)
     const entry = {
       name,
       title: g.slug + '（' + g.platform + (engineName ? ' · ' + engineName : '') + ' · 离线小游戏）',
