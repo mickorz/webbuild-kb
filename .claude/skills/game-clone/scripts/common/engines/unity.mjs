@@ -21,6 +21,7 @@ export function collectFromConfig(cfg) {
   if (cfg.astcDataUrl) push(cfg.astcDataUrl)
   // 渐进式加载（baseUrl + primaryDataUrls）
   if (Array.isArray(cfg.primaryDataUrls)) for (const u of cfg.primaryDataUrls) push(u)
+  if (Array.isArray(cfg.secondaryDataUrls)) for (const u of cfg.secondaryDataUrls) push(u)
   return urls
 }
 
@@ -62,6 +63,8 @@ export async function capture(ctx) {
 
   // 2) 逐个下载（先直连：.br/.wasm 动辄十几 MB，iframe base64 太慢）
   const compression = {}
+  const okAbs = []            // 成功下载的绝对 URL（用于推导构建目录）
+  const failedNames = []      // 失败的 basename（稍后用 buildBase 重试）
   for (const u of urls) {
     let abs
     try { abs = new URL(u, frame.url()).href } catch { continue }
@@ -73,10 +76,34 @@ export async function capture(ctx) {
       body = (await fetchDirect(abs)) || (await fetchInFrame(frame, abs))
       if (!body) { log('  重试', name, '第' + (attempt + 1) + '次'); await new Promise(r => setTimeout(r, 1500)) }
     }
-    if (!body) { log('  缺失（取不到）', name); continue }
+    if (!body) { failedNames.push(abs); log('  缺失（取不到）', name); if (process.env.DEBUG_UNITY) console.log('[unity] failed abs', abs.slice(0, 120)); continue }
+    okAbs.push(abs)
     saveBuffer(name, body)
     const enc = compressionOf(abs)
     if (enc) compression[name] = enc
+  }
+
+  // 2.5) 相对路径兜底：配置里的 dataUrl 可能写成 './Build/x'，按 frame URL 解析会指错域。
+  // 用「已成功的绝对 URL」推导构建目录，再用它拼回绝对地址重试一次。
+  if (failedNames.length && okAbs.length) {
+    const buildBase = okAbs.find(x => /\/Build\//.test(x))
+      ? okAbs.find(x => /\/Build\//.test(x)).replace(/[^/]*$/, '')
+      : null
+    if (buildBase) {
+      for (const failed of failedNames) {
+        const base = failed.split('/').pop()
+        const abs = buildBase + base
+        const name = (relativePath(abs, { cdnHosts, stripVersion: true, basePath: ctx.basePath }) || '/Build/' + base).replace(/^\//, '')
+        if (ctx.isSaved('/' + name)) continue
+        if (process.env.DEBUG_UNITY) console.log('[unity] retry', abs.slice(0, 120))
+        const body = (await fetchDirect(abs)) || (await fetchInFrame(frame, abs))
+        if (!body) { if (process.env.DEBUG_UNITY) console.log('[unity] retry FAILED', abs.slice(0, 120)); continue }
+        saveBuffer(name, body)
+        const enc = compressionOf(abs)
+        if (enc) compression[name] = enc
+        log('  相对路径兜底成功:', name)
+      }
+    }
   }
 
   // 3) 游戏 html（空壳本身也要落盘，离线启动靠它）

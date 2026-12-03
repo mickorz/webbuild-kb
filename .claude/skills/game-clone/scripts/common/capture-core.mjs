@@ -140,15 +140,28 @@ export async function captureGame(opts) {
   // 记录器必须在 goto 之前挂上：首屏文档与首批资源就是在导航过程中产生的，
   // 放到引擎策略里（goto 之后）会整段漏掉，表现为「只采到平台 SDK」。
   let activeFrame = null
+  const pendingBodies = []   // 导航期读不到 body 的 URL，等 frame 就绪后回补
   page.on('response', async r => {
     try {
       const rel = relativePath(r.url(), { cdnHosts: hosts, stripVersion, basePath })
+      const _ct = r.headers()['content-type'] || ''
+      if (process.env.DEBUG_REC) console.log('[rec]', r.status(), rel, _ct.split(';')[0], r.url().split('/').pop().slice(0, 30))
       if (!rel || saved.has('/' + rel.replace(/^\//, ''))) return
       if (r.status() >= 400) return
       let body = await r.body().catch(() => null)
       if (!body && activeFrame) body = await fetchInFrame(activeFrame, r.url()).catch(() => null)
-      if (!body) return
+      // 注意：Buffer.alloc(0) 是真值，空响应体会绕过判空并存成 0 字节文件（实测 matching-moments 的 index.html 就是 0 字节）
+      if (!body || body.length === 0) {
+        if (pendingBodies.length < 300) pendingBodies.push(r.url())
+        return
+      }
+      if (process.env.DEBUG_REC) console.log('[save]', rel, body.length, 'total=' + saved.size)
       saveBuffer(rel === '/' ? 'index.html' : rel.replace(/^\//, ''), body)
+      // 兜底：首个 HTML 文档同时存一份根 index.html。
+      // 否则包装页游戏（/en_US/<slug>/index.html）会因为没有根入口而无法启动。
+      if ((r.headers()['content-type'] || '').includes('html') && !saved.has('/index.html')) {
+        saveBuffer('index.html', body)
+      }
     } catch {}
   })
 
@@ -193,6 +206,8 @@ export async function captureGame(opts) {
       let s2 = 0
       // 强正信号：引擎壳路径、包装页的 /en_US/<slug>/index.html、URL 含 slug
       if (/unity20|unity\/unity|godot/i.test(uPath)) s2 += 40
+      // game-files 是「游戏内容域」：任何落在它上面的 frame 都比门户包装页更可能是本体
+      if (/game-files\.crazygames\.com/i.test(uPath)) s2 += 35
       if (slug && uPath.includes('/en_US/' + slug + '/index.html')) s2 += 30
       if (slug && uPath.includes(slug)) s2 += 20
       if (f.childFrames().length === 0) s2 += 5
@@ -204,7 +219,10 @@ export async function captureGame(opts) {
     const ranked = matching.map(f => ({ f, s: score(f) })).sort((a, b) => b.s - a.s)
     if (process.env.DEBUG_FRAMES && i % 4 === 0) console.log('[frames]', i, JSON.stringify(matching.map(f => score(f) + ' ' + f.url().slice(0, 55))))
     // 只有「像游戏 frame」的才算找到（广告/空白 iframe 分数很低），否则继续等
-    if (ranked.length && ranked[0].s >= 20) { frame = ranked[0].f; break }
+    // 包装页（/en_US/<slug>/index.html，55 分）先出现，真实游戏帧（game-files，65 分）后出现。
+    // 前 10 秒只认高分帧，避免过早锁定门户壳；之后才退而求其次。
+    const need = i < 20 ? 60 : 20
+    if (ranked.length && ranked[0].s >= need) { frame = ranked[0].f; break }
     // 定时尝试点门户页 Play（iframe 可能由点击创建）
     if (i === 12) await portalPlay()
     await page.waitForTimeout(500)
@@ -225,7 +243,36 @@ export async function captureGame(opts) {
     try { const u = new URL(frameUrl); basePath = { host: u.host, path: u.pathname.replace(/[^/]*$/, '') } } catch {}
   }
   const baseUrl = frameUrl.replace(/[^/]*$/, '')
+
+  // 回补导航期没拿到 body 的资源（顺序执行，避免把 CDN 打爆）
+  if (pendingBodies.length) {
+    log('  回补导航期资源:', pendingBodies.length, '个')
+    for (const u of pendingBodies) {
+      const rel = relativePath(u, { cdnHosts: hosts, stripVersion, basePath })
+      if (!rel || saved.has('/' + rel.replace(/^\//, ''))) continue
+      const body = await fetchInFrame(frame, u).catch(() => null)
+      if (body) saveBuffer(rel.replace(/^\//, ''), body)
+    }
+  }
   log('游戏 iframe:', frameUrl.slice(0, 110))
+
+  // 资源清单兜底：response.body() 在导航期经常读不到（浏览器已驱逐），导致「同一游戏这次 47 个文件、下次 5 个」。
+  // 用 frame 内的 performance resource timing 拿到真实加载过的 URL 清单，再逐个用页内 fetch 取，结果确定。
+  const sweepResources = async () => {
+    const urls = await frame.evaluate(() => {
+      try { return performance.getEntriesByType('resource').map(e => e.name) } catch { return [] }
+    }).catch(() => [])
+    let n = 0
+    for (const u of [...new Set(urls)].slice(0, 600)) {
+      const rel = relativePath(u, { cdnHosts: hosts, stripVersion, basePath })
+      if (!rel) continue
+      const name = rel.replace(/^\//, '')
+      if (!name || saved.has('/' + name)) continue
+      const body = (await fetchDirect(u)) || (await fetchInFrame(frame, u))
+      if (body) { saveBuffer(name === '' ? 'index.html' : name, body); n++ }
+    }
+    if (n) log('  资源清单补采:', n, '个')
+  }
 
   // 引擎判定 → 选择采集策略
   const forced = opts.engine && opts.engine !== 'auto' ? opts.engine : null
@@ -257,7 +304,7 @@ export async function captureGame(opts) {
   /** 直连下载：context.request 带 referer/UA，CDN（Cloudflare）才放行；大文件明显快于 iframe+base64 回传 */
   const fetchDirect = async absUrl => {
     try {
-      const r = await context.request.get(absUrl, { headers: { referer: frameUrl, 'user-agent': userAgent }, timeout: 60000 })
+      const r = await context.request.get(absUrl, { headers: { referer: frameUrl, 'user-agent': userAgent }, timeout: 240000 })
       if (!r.ok()) return null
       return await r.body()
     } catch { return null }
@@ -273,6 +320,21 @@ export async function captureGame(opts) {
   }
 
   await mod.capture(ctx)
+  await sweepResources()
+
+  // 自动升级：探测抖动时可能选成 generic，但磁盘证据说这是 Godot/Unity，且采到的文件很少
+  // （典型表现：只拿到平台 SDK）。这时用磁盘判定强制重跑一次专用策略。
+  const engineNow = detectEngine(OUT, [...saved])
+  const NEEDS_ENGINE = new Set(['godot', 'unity'])
+  if (NEEDS_ENGINE.has(engineNow.id) && strategyId === 'generic' && saved.size <= 5) {
+    log('  ↻ 自动升级：磁盘判定为 ' + engineNow.name + '，改用专用策略重采')
+    let forcedMod = null
+    try { forcedMod = await import(`./engines/${engineNow.id}.mjs`) } catch {}
+    if (forcedMod) {
+      strategyId = engineNow.id
+      await forcedMod.capture({ ...ctx, engineAutoEscalated: true })
+    }
+  }
 
   // 平台附加资源（SDK 等）：所有引擎都要，统一在这里下载
   for (const asset of extraAssets) {
@@ -282,19 +344,31 @@ export async function captureGame(opts) {
     if (body) saveBuffer(name, body)
   }
 
-  // 平台 SDK 等：本地化 index.html 里的绝对引用，避免离线仍访问外网
-  for (const asset of extraAssets) {
-    const name = new URL(asset).pathname.split('/').pop()
-    if (!name) continue
-    const indexPath = join(OUT, 'index.html')
-    try {
-      const html = readFileSync(indexPath, 'utf8')
-      if (html.includes(asset)) {
-        writeFileSync(indexPath, html.split(asset).join('./' + name))
-        log('  rewrite index.html:', asset, '→ ./' + name)
-      }
-    } catch {}
+  // 最终本地化：把捕获文本（html/js/mjs/css/json）里指向远端的绝对 URL，
+  // 凡是本地已有同名副本的，统统改成本地相对路径。
+  // 只改 index.html 不够——SDK 引用常常出现在游戏 JS 或引擎壳里（实测 stuck-in-time / sweety-ludo 都残留）。
+  const basenames = new Map()
+  for (const rel of saved) {
+    const name = rel.replace(/^\//, '')
+    const base = name.split('/').pop()
+    if (base && !basenames.has(base)) basenames.set(base, './' + name)
   }
+  let rewritten = 0
+  for (const rel of [...saved]) {
+    const name = rel.replace(/^\//, '')
+    if (!/\.(html|js|mjs|css|json)$/i.test(name)) continue
+    // 没抓到同名文件的 URL 一律不动，避免把游戏需要的外链改坏
+    let text = ''
+    try { text = readFileSync(join(OUT, name), 'utf8') } catch { continue }
+    if (!/https?:\/\//.test(text)) continue
+    const next = text.replace(/https?:\/\/[^"'\s)]+/g, url => {
+      const base = url.split('/').pop().split('?')[0]
+      const local = basenames.get(base)
+      return local || url
+    })
+    if (next !== text) { writeFileSync(join(OUT, name), next); rewritten++ }
+  }
+  if (rewritten) log('  本地化引用: ' + rewritten + ' 个文本文件')
 
   // 启动壳（引擎策略可自行生成，如 Unity 需要注入运行时配置）
   if (!ctx.launcherWritten) writeFileSync(join(OUT, '_local.html'), `<!doctype html>

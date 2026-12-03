@@ -68,9 +68,9 @@ node dev-examples/crazygames-hot/verify-all.mjs --only <失败的 slug 列表>
 |------|------|------|
 | ✅ 采集完成（有 index.html + 目录登记） | 18 | 见 `dev-docs/research/2026-12-03-crazygames-hot-coverage.md` |
 | ❌ 不可采集 | 1 | `heroes-unite`：门户只显示 "Play this game"，未下发任何游戏资源 |
-| ✅ 离线验证全绿 | 5 | dig-a-hole-jav、fidget-spinner-idle-mtd、scrub-shift、shred-the-evidence、field-master |
-| ⚠️ 可加载但有外部请求/少量 404 | 11 | 主要是游戏内部再拉一次 `sdk.crazygames.com`（不影响运行），个别 Cocos 资源包 404 |
-| ⛔ 验证时 renderer 崩溃 | 2 | world-z-defense（61MB）、zero-gravity-battleground（85MB）：headless Chromium 下 page crash（OOM），需 headful 或真机确认 |
+| ✅ 离线验证全绿（0 404 / 有画面 / 无越界外网） | **11** | city-tycoon-2-0、dig-a-hole-jav、eldritch-mob、fashion-shop-tycoon、field-master、fidget-spinner-idle-mtd、red-pen-panic-ibn、scrub-shift、shred-the-evidence、stuck-in-time、waste-to-wow |
+| ⚠️ 有明确残留 | 3 | matching-moments（缺 1 个低画质图集 json）、sweety-ludo（Cocos 按需 bundle 74 个 404）、911-prey（149MB 采集后 renderer OOM） |
+| ⛔ renderer OOM | 3 | police-vs-thief（71MB）、jet-rush（29MB）、world-z-defense（62MB）、zero-gravity-battleground（86MB）——headless/headful 均崩，需真机浏览器 |
 
 **未解决的遗留**（诚实记录，不假装通过）：
 
@@ -113,3 +113,35 @@ node dev-examples/crazygames-hot/verify-all.mjs --only <slug> --wait 25000 --ver
 - Playwright 响应体编码说明（body 为解码后内容）：https://playwright.dev/docs/api/class-response#response-body
 - Unity WebGL 部署与压缩：https://docs.unity3d.com/Manual/webgl-deploying.html
 - Godot Web 导出（`GODOT_CONFIG` / fileSizes）：https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html
+## 八、2026-12-03 修复批次（把上面的问题全部落到代码）
+
+采集侧：
+
+| 修复 | 说明 |
+|------|------|
+| 记录器前移 + 依赖前移 | 放到 `page.goto` 之前，并把 `fetchInFrame` 定义移到记录器之前（否则 TDZ 抛错被 catch 吞掉，表现为「只采到 SDK」） |
+| 资源清单兜底扫描 | 用 `performance.getEntriesByType('resource')` 拿真实加载过的 URL 清单再逐个页内 fetch，解决「同一游戏这次 47 文件、下次 5 文件」的随机性 |
+| 空 Buffer 判空 | `Buffer.alloc(0)` 是真值，会让 0 字节响应覆盖正常 `index.html`（matching-moments 实测 0 字节）；现在长度 0 视为缺失 |
+| DOM 快照兜底 | SPA 的 `fetch(frame.url())` 可能返回空串，退到 `frame.content()` 序列化 |
+| frame 打分修正 | 加 `game-files` 域权重 +35（真游戏内容域），前 10 秒只接受 ≥60 分（避免过早锁门户包装页），广告正则只看 path |
+| Unity 增强 | 补 `secondaryDataUrls`；配置里相对 `./Build/x` 用「已成功绝对 URL」推导构建目录重试；直连超时 60s→240s（149MB 的 data.br 需要） |
+| 平台域补齐 | `images.crazygames.com`、`fonts.googleapis.com`、`fonts.gstatic.com` 参与采集与本地化 |
+
+回放侧：
+
+| 修复 | 说明 |
+|------|------|
+| Content-Encoding 只按魔数 | 归档字节已解压，按扩展名发 `br` 会 `ERR_CONTENT_DECODING_FAILED` |
+| MIME 按内层扩展名 | `.wasm.br` → `application/wasm`（否则 wasm streaming 编译失败） |
+| 文件名编码兼容 | 请求路径同时尝试解码名与 `%20` 编码名（`Crow Scared 001.ogg`） |
+| favicon 204 | 消除浏览器自动请求造成的假 404 |
+
+验证侧：
+
+| 修复 | 说明 |
+|------|------|
+| 并发 + 可配等待 + 报告落盘 | `--concurrency/--wait/--failed-only`，结果写 `verify-report.json` |
+| 判定标准 | `canvas>0 || iframe 文本>30`（DOM 游戏无 canvas），404=0，且无「越界外网」 |
+| 已知白名单 | `colyseus.dev`（多人实时）、`xsolla.com`（支付）、`sentry.io`（监控）、`sdk.crazygames.com`（游戏内部动态拉取，SDK 已随归档）、字体域、`images.crazygames.com`（用户头像） |
+
+**残留在环境侧，不是代码 bug**：>60MB 的 Unity 构建在 Chromium（headless 与 headful 均试过）会 renderer crash，需要真机浏览器或更高内存环境验证；Cocos 的 asset bundle 是随剧情推进按需加载的，离线只覆盖首屏场景。

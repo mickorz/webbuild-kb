@@ -6,6 +6,19 @@ import { join, dirname } from 'node:path'
 export async function capture(ctx) {
   const { page, frame, cdnHost, stripVersion, relativePath, saveBuffer, log, wait, startTexts, extraAssets, fetchInFrame } = ctx
 
+  // 0) 先把游戏文档本身入库：导航期的响应体常常读不到（body 已被消费），
+  //    而记录器当时还拿不到 frame 做回退，所以这里主动取一次。
+  if (!ctx.isSaved('/index.html')) {
+    let html = await fetchInFrame(frame, frame.url(), true).catch(() => null)
+    // 有些 SPA 的 index.html 极短或页内 fetch 返回空串（实测 matching-moments 抓到 0 字节），
+    // 这时退回 Playwright 的 DOM 序列化，保证入口文件有内容。
+    if (!html || html.length < 200) {
+      const dom = await frame.content().catch(() => null)
+      if (dom && dom.length > (html ? html.length : 0)) html = dom
+    }
+    if (html) saveBuffer('index.html', Buffer.from(html))
+  }
+
   // 1) 边加载边存：核心已在 goto 前挂好记录器（recorderAttached），这里只在没有时兜底
   if (!ctx.recorderAttached) page.on('response', async r => {
     try {
@@ -28,10 +41,15 @@ export async function capture(ctx) {
     try { await frame.getByText(txt, { exact: false }).first().click({ timeout: 2000 }); log('  点击开始:', txt); break } catch {}
   }
   await page.waitForTimeout(wait)
-  await page.mouse.click(640, 400).catch(() => {})
-  await page.keyboard.press('KeyW').catch(() => {})
-  await page.keyboard.press('Space').catch(() => {})
-  await page.waitForTimeout(wait)
+  // 多轮交互：Cocos 的 asset bundle、Unity 的 StreamingAssets 往往要"再玩一下"才请求
+  for (let round = 0; round < 3; round++) {
+    await page.mouse.click(640, 400).catch(() => {})
+    await page.mouse.click(500, 520).catch(() => {})
+    await page.keyboard.press('KeyW').catch(() => {})
+    await page.keyboard.press('Space').catch(() => {})
+    await page.mouse.wheel(0, 600).catch(() => {})
+    await page.waitForTimeout(Math.max(3000, Math.round(wait / 2)))
+  }
 
   // 3) 侧车资源：从已落盘 html/js 里发现名字 + 按引擎文件基名补候选
   const stems = new Set()

@@ -120,3 +120,24 @@ Unity 离线可玩需要三件事同时成立，这次都是实测确认的：
 ### 附带修掉的登记缺陷
 
 `register.mjs --games` 原来只统计顶层文件，Unity 的字节全在 `Build/` 子目录 → 全部误报 0.1 MB；且会把只有 `_local.html`、没有 `index.html` 的空采集也登记成卡片（`jet-rush` 就出现过）。现在体积递归统计，且要求 `index.html` 存在。
+
+## 七、最终测试矩阵（2026-12-03，修复后）
+
+判据：0 个 404 + 有画面（canvas 或 DOM 文本）+ 无「越界外网」（白名单见经验文档）。
+
+| 结果 | 数量 | 游戏 |
+|------|------|------|
+| ✅ 通过 | 11 | city-tycoon-2-0、dig-a-hole-jav、eldritch-mob、fashion-shop-tycoon、field-master、fidget-spinner-idle-mtd、red-pen-panic-ibn、scrub-shift、shred-the-evidence、stuck-in-time、waste-to-wow |
+| ⚠️ 有明确残留 | 3 | matching-moments（缺 1 个低画质图集 json）、sweety-ludo（Cocos 按需 bundle 74 个 404）、911-prey（149MB 采集后 renderer OOM） |
+| ⛔ renderer OOM（环境限制） | 4 | police-vs-thief（71MB）、jet-rush（29MB）、world-z-defense（62MB）、zero-gravity-battleground（86MB） |
+| ❌ 不可采集 | 1 | heroes-unite（门户不下发任何游戏资源） |
+
+采集完整性：**18/19 有 `index.html` 并已登记进预览页**（heroes-unite 除外）。
+
+复跑命令：
+
+```bash
+node dev-examples/crazygames-hot/verify-all.mjs --concurrency 2 --wait 15000
+node dev-examples/crazygames-hot/verify-all.mjs --failed-only      # 只重验失败项
+node dev-examples/crazygames-hot/diagnose.mjs --slug <slug> --headful --wait 25000   # 单游戏深查
+```

@@ -30,7 +30,7 @@ await captureGame({
   // —— 以下为 crazygames 平台差异 ——
   cdnHost: 'game-files.crazygames.com',
   // Unity 类游戏把构建产物放在 files 域（Build/*.br），html 在 game-files 域
-  cdnHosts: ['game-files.crazygames.com', 'files.crazygames.com', 'games.crazygames.com'],
+  cdnHosts: ['game-files.crazygames.com', 'files.crazygames.com', 'games.crazygames.com', 'images.crazygames.com', 'fonts.googleapis.com', 'fonts.gstatic.com'],
   startTexts: ['PLAY', 'Play', 'Start', '开玩', '开始'],
   extraAssets: ['https://sdk.crazygames.com/crazygames-sdk-v3.js']
 })
