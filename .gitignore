@@ -67,3 +67,6 @@ workspace/*/archive*/portless-serve.pid
 # 桌面端（可选打包实验）：依赖与产物不入库
 desktop/node_modules/
 desktop/dist/
+
+# 离线小游戏本地包（从 crazygames 抓的游戏资源，属抓取产物不入库；open-game.bat 与模板入库）
+workspace/*/game-local/
