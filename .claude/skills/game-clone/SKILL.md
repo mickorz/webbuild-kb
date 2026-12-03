@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.2.0
+version: 1.3.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -67,7 +67,9 @@ grep -oE '"https:[^"]*game-files[^"]*"' page.html | sort -u
 ### 2. 录制
 
 ```bash
-node scripts/crazygames/capture-game.mjs --url "<游戏页URL>" --out ./game-local
+# 目录约定（放在仓库里时）：workspace/game-clone/<平台>/<游戏slug>/
+node scripts/crazygames/capture-game.mjs --url "<游戏页URL>" \
+  --out ../../workspace/game-clone/crazygames/<游戏slug>
 # 可选: --slug <名字>（启动壳标题）  --wait 15000  --headless
 ```
 
@@ -125,14 +127,34 @@ await captureGame({
 
 平台差异的判定方法：抓一次门户页，看 iframe 的 `src` 落在哪个域、路径前两段是不是「游戏名 + 版本号」。
 
+## 5. 接入预览页
+
+录完必须登记，否则预览页看不到这个游戏：
+
+```bash
+node preview/register.mjs --games          # 扫 workspace/game-clone/<平台>/<游戏>/ 自动登记
+node preview/register.mjs --games --start  # 同时把 portless 路由拉起来
+```
+
+登记后：`https://game-<游戏slug>.localhost/` 可直接访问；预览页卡片点开即可（未启动会自动拉起）。
+`serve-game.mjs` 认 `PORT` 环境变量，因此能被 portless 直接托管：
+
+```bash
+portless game-<游戏slug> node <skill>/scripts/common/serve-game.mjs --dir . --no-open
+```
+
 ## 产物
 
+目录约定（平台分层，便于批量管理与预览页登记）：
+
 ```
-game-local/
-├── index.html          # 游戏本体（录制所得）
-├── _local.html         # 启动壳（iframe → ./index.html）
-├── _manifest.json      # 资源清单，用于核对缺漏
-└── ...                 # 游戏原始相对目录结构
+workspace/game-clone/
+└── <平台>/                       # 例如 crazygames / poki / itch
+    └── <游戏slug>/               # 例如 dig-a-hole-jav
+        ├── index.html            # 游戏本体（录制所得）
+        ├── _local.html           # 启动壳（iframe → ./index.html）
+        ├── _manifest.json        # 资源清单，用于核对缺漏
+        └── ...                   # 游戏原始相对目录结构
 ```
 
-产物目录属于抓取数据，**不要提交进仓库**（加入 `.gitignore`）。
+产物属于抓取数据，**不要提交进仓库**（`.gitignore` 已含 `workspace/*/game-local/`，新约定路径需自行确认被忽略）。

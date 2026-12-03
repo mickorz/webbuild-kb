@@ -70,3 +70,6 @@ desktop/dist/
 
 # 离线小游戏本地包（从 crazygames 抓的游戏资源，属抓取产物不入库；open-game.bat 与模板入库）
 workspace/*/game-local/
+
+# 离线小游戏产物（game-clone skill）：workspace/game-clone/<平台>/<游戏>/
+workspace/game-clone/*/*/

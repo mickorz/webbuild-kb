@@ -10,9 +10,11 @@
 // 用法:
 //   node preview/register.mjs --site <名> [--title <标题>] [--entry </path>] [--start]
 //   node preview/register.mjs --scan [--start]      # 扫 workspace/* 把所有站点补齐/刷新
+//   node preview/register.mjs --games [--start]    # 扫 workspace/game-clone/<平台>/<游戏>/ 登记离线小游戏
+//                                                  #   （目录约定见 game-clone skill；用 serve-game.mjs 提供服务）
 //   node preview/register.mjs --site <名> --no-start # 只登记不起服务（默认行为）
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, openSync } from 'node:fs'
-import { join, dirname, resolve } from 'node:path'
+import { join, dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 
@@ -76,16 +78,76 @@ function startWithPortless(site, archiveDir) {
   return child.pid
 }
 
+// —— 离线小游戏：workspace/game-clone/<平台>/<游戏>/（game-clone skill 的产物约定） ——
+const GAMES_ROOT = join(WORKSPACE, 'game-clone')
+const SERVE_GAME = join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs')
+
+function scanGames() {
+  if (!existsSync(GAMES_ROOT)) return []
+  const out = []
+  for (const plat of readdirSync(GAMES_ROOT, { withFileTypes: true })) {
+    if (!plat.isDirectory()) continue
+    const platDir = join(GAMES_ROOT, plat.name)
+    for (const game of readdirSync(platDir, { withFileTypes: true })) {
+      if (!game.isDirectory()) continue
+      const dir = join(platDir, game.name)
+      // 判定为游戏目录：有启动壳或 index.html
+      if (!existsSync(join(dir, '_local.html')) && !existsSync(join(dir, 'index.html'))) continue
+      out.push({ platform: plat.name, slug: game.name, dir })
+    }
+  }
+  return out
+}
+
+// 把仓库内的绝对路径转成「相对站点 serveDir」的 skill 脚本路径（统一用正斜杠）
+function relSkillPath(fromDir) {
+  return relative(fromDir, SERVE_GAME).split(String.fromCharCode(92)).join('/')
+}
+
+function registerGames() {
+  const found = scanGames()
+  if (!found.length) { console.log('未发现离线小游戏（期望 workspace/game-clone/<平台>/<游戏>/）'); return 0 }
+  let changed = 0
+  for (const g of found) {
+    const name = 'game-' + g.slug
+    const files = readdirSync(g.dir)
+    const size = files.reduce((n, f) => { try { const st = statSync(join(g.dir, f)); return n + (st.isFile() ? st.size : 0) } catch { return n } }, 0)
+    const entry = {
+      name,
+      title: g.slug + '（' + g.platform + ' · 离线小游戏）',
+      entry: '/',
+      tech: ['H5 游戏', g.platform],
+      clone: files.length + ' 文件 · ' + (size / 1024 / 1024).toFixed(1) + ' MB',
+      replay: 'serve-game.mjs（portless）',
+      note: '来源目录 workspace/game-clone/' + g.platform + '/' + g.slug,
+      ready: true,
+      marker: '本地离线版',
+      serveDir: 'workspace/game-clone/' + g.platform + '/' + g.slug,
+      serveCmd: 'node ' + relSkillPath(g.dir) + ' --dir . --no-open'
+    }
+    const existing = sites.find(x => x.name === name)
+    if (existing) { if (existing.serveCmd !== entry.serveCmd || existing.clone !== entry.clone) changed++; Object.assign(existing, entry) }
+    else { sites.push(entry); changed++ }
+    console.log('登记游戏:', name, '|', entry.clone, '|', entry.serveCmd)
+  }
+  return changed
+}
+
 const sites = (() => { try { return JSON.parse(readFileSync(SITES, 'utf8')) } catch { return [] } })()
 const before = new Map(sites.map(s => [s.name, JSON.stringify(s)]))
 const start = has('--start')
-const targets = has('--scan') ? readdirSync(WORKSPACE, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : vals('--site')
-if (!targets.length) {
-  console.error('用法: node preview/register.mjs --site <名> [--start]  |  --scan [--start]')
+const gamesMode = has('--games')
+const targets = gamesMode ? [] : (has('--scan') ? readdirSync(WORKSPACE, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : vals('--site'))
+if (!targets.length && !gamesMode) {
+  console.error('用法: node preview/register.mjs --site <名> [--start]  |  --scan [--start]  |  --games [--start]')
   process.exit(1)
 }
 
 let changed = 0, started = 0, skipped = 0
+if (gamesMode) {
+  changed += registerGames()
+  if (start) console.log('提示：--start 对游戏同样生效，逐个 portless 起来较慢；也可在预览页点卡片按需启动')
+}
 for (const site of targets) {
   const arch = findArchive(site)
   if (!arch) { console.log('跳过 ' + site + ': workspace/' + site + ' 下没有含 index.json 的归档'); skipped++; continue }

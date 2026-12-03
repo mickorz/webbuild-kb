@@ -2,7 +2,9 @@
 // 本地离线游戏静态服务（零依赖）：把录制下来的游戏目录跑起来
 //
 // 用法:
-//   node scripts/serve-game.mjs [--dir ./game-local] [--port 8911] [--no-open]
+//   node scripts/common/serve-game.mjs [--dir ./game-local] [--port 8911] [--no-open]
+//   portless <游戏名> node scripts/common/serve-game.mjs --dir <游戏目录> --no-open
+//     （portless 会注入 PORT，本脚本自动采用；得到一个稳定的 https://<游戏名>.localhost）
 //
 // 关键点（都是踩过的坑）:
 //   - 必须用 http:// 打开，file:// 下 ES module 与 fetch 会被浏览器禁掉
@@ -19,7 +21,8 @@ const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? arg
 const has = n => argv.includes(n)
 
 const ROOT = resolve(val('--dir') || './game-local')
-const PORT = Number(val('--port') || 8911)
+// 优先级：--port 显式指定 > PORT 环境变量（portless 注入）> 默认 8911
+const PORT = Number(val('--port') || process.env.PORT || 8911)
 const HOST = '127.0.0.1'
 const OPEN = !has('--no-open')
 
