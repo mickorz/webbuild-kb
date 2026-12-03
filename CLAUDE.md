@@ -65,6 +65,25 @@
 2. 运行产物（日志、临时输出、node_modules 等）加入 .gitignore 不提交；目录本身与试验脚本随仓库入库。详细约定见 `dev-examples/README.md`。
 3. 毕业路径：`dev-examples/` 里验证通过 → 合入正式代码 → 必要时在 `docs/` 落地读者向文档 → 删除沙盒里对应目录。
 
+## 引擎识别 Skill：`.claude/skills/check-engine/`
+
+判定网页游戏用什么引擎（Godot / Unity WebGL / Construct / GameMaker / Cocos / PlayCanvas / Phaser / PixiJS / Babylon / Three.js / 原生 Canvas / 未知），并输出证据。
+
+```bash
+node .claude/skills/check-engine/scripts/check-engine.mjs --dir <游戏目录>
+node .claude/skills/check-engine/scripts/check-engine.mjs --archive <UIForge 归档目录>
+node .claude/skills/check-engine/scripts/check-engine.mjs --scan <game-clone 根>
+node .claude/skills/check-engine/scripts/check-engine.mjs --url <门户页> --cdn <资源域关键字>
+```
+
+### 规则
+
+1. **判据只有一份权威来源**：`.claude/skills/check-engine/references/signatures.md`（配合脚本里的 `SIGNATURES` 表）。
+2. **新增/修正识别经验时**，必须同时更新两处：该 `signatures.md`（表格 + 「实测案例」补一条证据 + 坑）与脚本里的 `SIGNATURES`；再同步 `.claude/skills/game-clone/scripts/common/detect.mjs`（采集流程内部使用同一套判据，保持自包含）。
+3. **识别结论必须有证据**（文件名或代码特征），判不出就返回 `unknown`，不允许凭页面观感猜。
+4. 结论会写入目标目录的 `_capture.json`；预览页标签由 `node preview/register.mjs --games` 读取并展示。
+5. 采集游戏前**先识别再选策略**（Godot/Unity 有导出清单，可直接照单取；Three.js/Phaser/原生 Canvas 走通用录制）。
+
 ## 第三方参考项目：`thirdparties/` 与清单 `thirdparties/REFERENCES.md`
 
 `thirdparties/` 存放只读的外部参考项目（本地目录或 Git Submodule）；`thirdparties/REFERENCES.md` 是参考项目清单（地址、License、固定 commit、研究目的），随仓库入库。

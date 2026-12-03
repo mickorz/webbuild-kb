@@ -170,12 +170,19 @@ for (const site of targets) {
   const entry = val('--entry') || s.entry
   const catArg = val('--category')
   const title = val('--title') || (existing && existing.title) || site
+  // 归档若已做过引擎识别（detect-cli --archive / 采集时写入），把引擎并入标签
+  let engineName = null
+  try {
+    const cap = JSON.parse(readFileSync(join(arch.dir, '_capture.json'), 'utf8'))
+    engineName = cap && cap.engine ? cap.engine.name : null
+  } catch {}
+
   const patch = {
     name: site,
     title,
     entry,
     category: val('--category') || (existing && existing.category) || '',
-    tech: (existing && existing.tech) || ['（未登记）'],
+    tech: engineName ? ['H5 游戏', engineName] : ((existing && existing.tech) || ['（未登记）']),
     clone: s.entries + ' 条目 · ' + s.endpoints + ' API 端点',
     origin: s.origin || (existing && existing.origin) || '',
     replay: (existing && existing.replay) || (existsSync(join(arch.dir, 'serve.mjs')) ? 'serve.mjs 就绪' : '缺 serve.mjs'),

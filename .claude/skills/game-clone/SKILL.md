@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.5.0
+version: 1.5.1
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -118,7 +118,7 @@ flowchart TD
     H --> I[写 manifest 与 capture.json]
 ```
 
-探测判据（`scripts/common/detect.mjs`）：
+探测判据：权威文档在 **`.claude/skills/check-engine/references/signatures.md`**（同类实现见 `scripts/common/detect.mjs`）。**新增识别经验请加到 check-engine 那个文件**，再同步这里：
 
 | 引擎 | 判据 |
 |------|------|

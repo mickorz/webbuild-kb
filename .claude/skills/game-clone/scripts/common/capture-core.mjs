@@ -16,15 +16,25 @@ export function parseArgs(argv) {
   return { val, has }
 }
 
+/** 逐级向上查找 playwright 所在目录（兼容 <repo>/common 与 <repo>/workspace/common） */
+function playwrightSearchPaths() {
+  const paths = [process.cwd()]
+  let dir = process.cwd()
+  for (let i = 0; i < 8; i++) {
+    paths.push(join(dir, 'common'), join(dir, 'workspace', 'common'))
+    const up = dirname(dir)
+    if (up === dir) break
+    dir = up
+  }
+  return paths
+}
 /** 解析 playwright；找不到时返回 null 并给出安装提示 */
 export async function loadChromium() {
   const { createRequire } = await import('node:module')
   const req = createRequire(join(process.cwd(), 'package.json'))
   let entry
   try {
-    entry = req.resolve('playwright', {
-      paths: [process.cwd(), join(process.cwd(), '..', 'common'), join(process.cwd(), '..')]
-    })
+    entry = req.resolve('playwright', { paths: playwrightSearchPaths() })
   } catch {
     console.error('找不到 playwright。请在装有它的目录执行：\n  npm i -D playwright && npx playwright install chromium')
     return null

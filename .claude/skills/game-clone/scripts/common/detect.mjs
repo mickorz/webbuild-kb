@@ -46,9 +46,13 @@ export async function detectEngineAtRuntime(frame) {
   // 常见 2D/3D 库
   if (hasFile(/phaser[.-]/) || /Phaser\.AUTO/.test(html)) return hit('phaser', 'Phaser', ['file/code:Phaser'])
   if (hasFile(/pixi[.-]/) || /PIXI\.Application/.test(html)) return hit('pixi', 'PixiJS', ['file/code:PIXI'])
-  if (/THREE\.WebGLRenderer|three\.module/.test(html)) return hit('three', 'Three.js', ['code:THREE'])
+  if (/BABYLON\.|babylon\.js/i.test(html) || hasFile(/babylon[.-]/)) return hit('babylon', 'Babylon.js', ['file/code:BABYLON'])
+  if (/THREE\.[A-Z]|WebGLRenderer|three\.module/.test(html)) return hit('three', 'Three.js', ['code:THREE.*'])
   // 兜底
   if (hasFile(/\.wasm$/)) return hit('wasm-unknown', '未知（WASM 引擎）', ['file:*.wasm'])
+  if (lowFiles.filter(f => /\.mjs$/.test(f)).length >= 1 && /<canvas|getContext/.test(html)) {
+    return hit('canvas-vanilla', '原生 Canvas（无引擎框架）', ['files:*.mjs', 'html:<canvas>'])
+  }
   if (/<canvas/i.test(html)) return hit('canvas', '未知（Canvas/WebGL）', ['html:<canvas>'])
   return hit('unknown', '未知', [])
 }
@@ -77,8 +81,14 @@ export function detectEngine(out, savedList) {
   if (/playcanvas/i.test(text) || has(/playcanvas/)) return hit('playcanvas', 'PlayCanvas', ['code/file:playcanvas'])
   if (has(/phaser[.-]/) || /new Phaser\.|Phaser\.AUTO/.test(text)) return hit('phaser', 'Phaser', ['file/code:Phaser'])
   if (has(/pixi[.-]/) || /new PIXI\.|PIXI\.Application/.test(text)) return hit('pixi', 'PixiJS', ['file/code:PIXI'])
-  if (/THREE\.WebGLRenderer|from "three"|three\.module/.test(text)) return hit('three', 'Three.js', ['code:THREE.WebGLRenderer'])
+  if (/BABYLON\.|babylon\.js/.test(text) || has(/babylon[.-]/)) return hit('babylon', 'Babylon.js', ['code:BABYLON.*'])
+  // 压缩后的 bundle 里 THREE 与 WebGLRenderer 往往不相邻，用命名空间使用作为判据
+  if (/THREE\.[A-Z]/.test(text) || /WebGLRenderer/.test(text) || /from "three"|three\.module/.test(text)) return hit('three', 'Three.js', ['code:THREE.* / WebGLRenderer'])
   if (has(/\.wasm$/)) return hit('wasm-unknown', '未知（WASM 引擎）', ['file:*.wasm'])
+  // 原生实现：多个 ES module + canvas 用法，且前面没命中任何框架
+  if (low.filter(f => /\.mjs$/.test(f)).length >= 2 && /<canvas|getContext|requestAnimationFrame/.test(text)) {
+    return hit('canvas-vanilla', '原生 Canvas（无引擎框架）', ['files:*.mjs', 'code:<canvas/getContext>'])
+  }
   if (/<canvas/i.test(text)) return hit('canvas', '未知（Canvas/WebGL）', ['code:<canvas>'])
   return hit('unknown', '未知', [])
 }
