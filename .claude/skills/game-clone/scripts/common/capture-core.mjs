@@ -2,7 +2,7 @@
 // 平台差异（CDN 域、版本前缀规则、开始按钮文案、附加资源）由调用方以参数传入。
 import { createRequire } from 'node:module'
 import { join, dirname, resolve } from 'node:path'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 /** 解析 --key value / --flag 形式的参数 */
@@ -102,7 +102,7 @@ export async function captureGame(opts) {
   await page.waitForTimeout(wait)
 
   // 在游戏 iframe 内点「开始」，触发首屏之后的资源
-  const gameFrame = () => page.frames().find(f => f.url().includes(cdnHost.split('.').pop()))
+  const gameFrame = () => page.frames().find(f => f.url().includes(cdnHost))
   for (const txt of startTexts) {
     const f = gameFrame()
     if (!f) break
@@ -113,7 +113,7 @@ export async function captureGame(opts) {
   // 模拟操作，触发懒加载（音效/贴图/关卡数据多在首次交互后加载）
   const gf = gameFrame()
   if (gf) {
-    await gf.mouse.click(640, 400).catch(() => {})
+    await page.mouse.click(640, 400).catch(() => {})
     await page.keyboard.press('KeyW').catch(() => {})
     await page.keyboard.press('Space').catch(() => {})
     await page.waitForTimeout(wait)
@@ -129,6 +129,21 @@ export async function captureGame(opts) {
       saved.add('/' + name)
       writeFileSync(join(OUT, name), await res.body())
       console.log('saved extra', name)
+    } catch {}
+  }
+
+  // 离线保真：把 index.html 里指向平台的绝对资源地址（如 SDK）改写为本地副本，
+  // 否则离线运行时仍会去外网取，等于留下一个隐形外部依赖。
+  for (const asset of extraAssets) {
+    const name = new URL(asset).pathname.split('/').pop() || ''
+    if (!name) continue
+    const indexPath = join(OUT, 'index.html')
+    try {
+      const html = readFileSync(indexPath, 'utf8')
+      if (html.includes(asset)) {
+        writeFileSync(indexPath, html.split(asset).join('./' + name))
+        console.log('rewrite index.html:', asset, '→ ./' + name)
+      }
     } catch {}
   }
 
