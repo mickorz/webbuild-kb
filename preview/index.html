@@ -95,6 +95,21 @@
   }
   .src-site:hover { color: var(--accent); border-color: var(--accent); }
   footer { max-width: 1080px; margin: 32px auto 0; color: var(--muted); font-size: 12px; }
+  /* 分类 tab 栏 + 分组标题 */
+  .tabs { max-width: 1080px; margin: 18px auto 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab .n { opacity: .75; font-size: 12px; margin-left: 4px; }
+  .section-head {
+    max-width: 1080px; margin: 26px auto 12px; display: none;
+    font-size: 15px; font-weight: 600; color: var(--ink);
+    border-bottom: 1px solid var(--line); padding-bottom: 8px;
+  }
+  .section-head .cnt { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
 </style>
 </head>
 <body>
@@ -110,11 +125,11 @@
   </div>
 </header>
 
+<nav class="tabs" id="tabs"></nav>
 <main class="grid" id="grid"></main>
 <footer>数据来源：<code>preview/sites.json</code>。新增克隆站点后加一条记录即可。</footer>
 
 <script>
-  const grid = document.getElementById('grid');
   let sites = [];
 
   const el = (tag, cls, text) => {
@@ -223,10 +238,6 @@
     }
   }
 
-  function render() {
-    grid.replaceChildren(...sites.map(card));
-  }
-
   // 探测策略：走预览服务的服务端探测（/api/site/status）。
   // 不能用浏览器跨域探测：部分站点（如 python 复刻站）不发 CORS 头，会被误判为未运行；
   // 也不能用 no-cors：portless 代理会接住未启动域名并回错误页，看起来也“成功”（假阳性）。
@@ -261,11 +272,66 @@
     document.getElementById('checkHint').textContent = ok + ' / ' + sites.length + ' 个站点可访问（检测为尽力而为）';
   }
 
+  // —— 分类管理：sites.json 的 category 字段；tab 过滤 + 分组渲染 ——
+  const CAT_ORDER = ['工作台', '工具站', '小游戏', '资料库', '演示站'];
+  let activeCat = '全部';
+
+  const catOf = site => site.category || '未分类';
+  const grouped = () => {
+    const map = new Map();
+    for (const site of sites) {
+      const c = catOf(site);
+      if (!map.has(c)) map.set(c, []);
+      map.get(c).push(site);
+    }
+    // 排序：CAT_ORDER 优先，其余按出现顺序
+    return [...map.entries()].sort((a, b) => {
+      const ia = CAT_ORDER.indexOf(a[0]), ib = CAT_ORDER.indexOf(b[0]);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  };
+
+  function renderTabs() {
+    const tabs = document.getElementById('tabs');
+    const counts = new Map();
+    for (const site of sites) counts.set(catOf(site), (counts.get(catOf(site)) || 0) + 1);
+    const cats = ['全部', ...grouped().map(g => g[0])];
+    tabs.replaceChildren(...cats.map(c => {
+      const n = sites.filter(s => activeCat === '全部' || c === '全部' ? true : catOf(s) === c);
+      const b = el('button', 'tab' + (activeCat === c ? ' active' : ''), c);
+      const num = el('span', 'n', String(c === '全部' ? sites.length : (counts.get(c) || 0)));
+      b.append(num);
+      b.onclick = () => { activeCat = c; renderGrouped(); };
+      return b;
+    }));
+  }
+
+  function renderGrouped() {
+    const root = document.getElementById('gridRoot');
+    const groups = grouped().filter(([c]) => activeCat === '全部' || c === activeCat);
+    root.replaceChildren(...groups.map(([cat, list]) => {
+      const wrap = el('section');
+      const head = el('div', 'section-head', cat);
+      head.append(el('span', 'cnt', list.length + ' 个站点'));
+      const g = el('div', 'grid');
+      g.style.marginTop = '0';
+      for (const site of list) g.append(card(site));
+      wrap.append(head, g);
+      return wrap;
+    }));
+    renderTabs();
+  }
+
   fetch('sites.json', { cache: 'no-store' })
     .then(r => r.json())
-    .then(list => { sites = list; render(); recheck(); })
+    .then(list => {
+      sites = list;
+      document.getElementById('grid').id = 'gridRoot';
+      renderGrouped();
+      recheck();
+    })
     .catch(err => {
-      grid.replaceChildren(el('div', 'card', '读取 sites.json 失败：' + err.message));
+      document.getElementById('grid').replaceChildren(el('div', 'card', '读取 sites.json 失败：' + err.message));
     });
 
   document.getElementById('recheck').onclick = recheck;

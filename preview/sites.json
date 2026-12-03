@@ -13,7 +13,8 @@
     "note": "localStorage 登录种子已注入；回归 10/10",
     "ready": true,
     "marker": "笔枢",
-    "origin": "https://bishuxiezuo.cn"
+    "origin": "https://bishuxiezuo.cn",
+    "category": "工作台"
   },
   {
     "name": "yuzou-workbench",
@@ -29,7 +30,8 @@
     "origin": "https://yuzoudiyigongzuotai.cn",
     "clone": "315 条目 · 83 API 端点",
     "replay": "serve.mjs 就绪",
-    "note": ""
+    "note": "",
+    "category": "工作台"
   },
   {
     "name": "gameuidatabase",
@@ -44,7 +46,8 @@
     "note": "可跑 upgrade-replay-serve 升级",
     "ready": true,
     "marker": "Game UI Database",
-    "origin": "https://www.gameuidatabase.com"
+    "origin": "https://www.gameuidatabase.com",
+    "category": "资料库"
   },
   {
     "name": "saucedemo",
@@ -59,7 +62,8 @@
     "note": "cookie 登录种子已注入；回归 2/2",
     "ready": true,
     "marker": "Swag Labs",
-    "origin": "https://www.saucedemo.com"
+    "origin": "https://www.saucedemo.com",
+    "category": "演示站"
   },
   {
     "name": "picwish",
@@ -72,7 +76,8 @@
     "replay": "serve.mjs 就绪",
     "note": "",
     "ready": true,
-    "origin": "https://picwish.cn"
+    "origin": "https://picwish.cn",
+    "category": "工具站"
   },
   {
     "name": "mochu",
@@ -87,7 +92,8 @@
     "origin": "https://www.mochu.art",
     "replay": "serve.mjs 就绪",
     "note": "",
-    "ready": true
+    "ready": true,
+    "category": "工作台"
   },
   {
     "name": "tile-tide",
@@ -100,6 +106,7 @@
     "origin": "https://tile-tide.potebo.com",
     "replay": "serve.mjs 就绪",
     "note": "",
-    "ready": true
+    "ready": true,
+    "category": "小游戏"
   }
 ]

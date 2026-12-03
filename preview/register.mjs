@@ -100,6 +100,7 @@ for (const site of targets) {
     continue
   }
   const entry = val('--entry') || s.entry
+  const catArg = val('--category')
   const title = val('--title') || (existing && existing.title) || site
   const patch = {
     name: site,
@@ -110,6 +111,7 @@ for (const site of targets) {
     origin: s.origin || (existing && existing.origin) || '',
     replay: (existing && existing.replay) || (existsSync(join(arch.dir, 'serve.mjs')) ? 'serve.mjs 就绪' : '缺 serve.mjs'),
     note: (existing && existing.note) || '',
+    category: catArg || (existing && existing.category) || '未分类',
     ready: true
   }
   if (existing) Object.assign(existing, patch)
