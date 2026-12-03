@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.1.0
+version: 1.2.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -27,12 +27,21 @@ description_en: >-
 
 与网站复刻（`uiforge-site-clone`）的本质区别：门户站把**真实游戏托管在独立 CDN 域**（如 `*.game-files.crazygames.com`），门户页面只是一个壳。抓门户页没用——**要把 iframe 里的游戏资源完整落盘**。
 
-本 skill 自带两个脚本，不依赖仓库其他位置：
+本 skill 自带全部脚本，不依赖仓库其他位置。脚本按**平台分层**组织：
 
-| 脚本 | 作用 |
-|------|------|
-| `scripts/capture-game.mjs` | 真实浏览器录制游戏资源 → 本地目录 + 启动壳 + 资源清单 |
-| `scripts/serve-game.mjs` | 零依赖静态服务，把录好的游戏跑起来（正确 content-type + 404 打印） |
+```
+scripts/
+├── common/                      # 与平台无关的公共逻辑
+│   ├── capture-core.mjs         # 录制引擎（参数化：CDN 域 / 是否剥版本段 / 开始按钮文案 / 附加资源）
+│   └── serve-game.mjs           # 零依赖静态服务（正确 content-type + 404 打印）
+└── crazygames/                  # 平台差异，一个平台一个目录
+    └── capture-game.mjs         # 只填平台参数，调用 common 的引擎
+```
+
+| 层 | 放什么 | 判断标准 |
+|----|--------|----------|
+| `common/` | 录制引擎、静态服务、参数解析、路径归一化算法 | 换平台无需改动 |
+| `<平台>/` | CDN 域关键字、路径前缀规则、开始按钮文案、平台 SDK 地址、平台特有前置步骤 | 换平台必须改 |
 
 依赖：`playwright`（含 chromium）。脚本会自动在当前目录及上级目录中查找它，找不到时会提示安装命令：
 `npm i -D playwright && npx playwright install chromium`。
@@ -58,21 +67,21 @@ grep -oE '"https:[^"]*game-files[^"]*"' page.html | sort -u
 ### 2. 录制
 
 ```bash
-node scripts/capture-game.mjs --url "<游戏页URL>" --out ./game-local
-# 可选: --cdn <资源域关键字>（默认 game-files）  --slug <名字>（启动壳标题）  --wait 15000  --headless
+node scripts/crazygames/capture-game.mjs --url "<游戏页URL>" --out ./game-local
+# 可选: --slug <名字>（启动壳标题）  --wait 15000  --headless
 ```
 
 脚本做的事：
 
 - 监听整页响应（iframe 内的响应也会冒泡到 `page.on('response')`，无需单独监听 frame）
-- 只保留落在 `--cdn` 域名下的资源，路径归一化：去掉 `/<游戏目录>/<版本号>/` 前缀，其余相对结构保持不变
+- 只保留落在平台 CDN 域下的资源（crazygames: `game-files.crazygames.com`），路径归一化：去掉 `/<游戏目录>/<版本号>/` 前缀（由平台适配器决定是否剥；poki 这类无版本段的站点传 `stripVersion: false`）
 - 门户页加载后等待 → 在游戏 iframe 内点「开始」→ 模拟点击/按键触发懒加载
 - 产出 `index.html`（游戏本体）、`_local.html`（启动壳，iframe 指向本地 index）、`_manifest.json`（资源清单）
 
 ### 3. 本地运行验证
 
 ```bash
-node scripts/serve-game.mjs --dir ./game-local --port 8911
+node scripts/common/serve-game.mjs --dir ./game-local --port 8911
 ```
 
 必须走 `http://`（ES module + fetch 在 `file://` 下被浏览器禁掉；脚本会拒绝帮你用 file:// 打开）。
@@ -89,10 +98,32 @@ node scripts/serve-game.mjs --dir ./game-local --port 8911
 
 - **`_local.html` 别忘生成**：录制中途崩了（如 frame 定位失败）不会写启动壳，补一次即可
 - **SDK 是可选的**：crazygames SDK 拉不到时游戏走超时分支继续跑，不必阻塞
-- **content-type 必须对**：`.mjs` → `text/javascript`（否则被当文件下载）、`.wasm` → `application/wasm`（否则 WebAssembly 实例化失败）。`scripts/serve-game.mjs` 已内置映射
+- **content-type 必须对**：`.mjs` → `text/javascript`（否则被当文件下载）、`.wasm` → `application/wasm`（否则 WebAssembly 实例化失败）。`scripts/common/serve-game.mjs` 已内置映射
 - **file:// 打不开**：不要尝试直接用浏览器打开本地 html
-- **资源域换名**：换站点时用 `--cdn` 指定新的 CDN 关键字，并检查路径前缀是否需要调整（脚本按「两段 + 含数字的版本段」规则剥离）
+- **换平台**：新建 `scripts/<平台>/capture-game.mjs`，照抄 crazygames 那个文件改平台参数（`cdnHost` / `stripVersion` / `startTexts` / `extraAssets`），不要动 `common/` 里的引擎
 - **会话/云存档**：依赖门户账号的云存档离线不可用，进度存本地
+
+## 新增一个平台
+
+只需加一个目录、一个文件，`common/capture-core.mjs` 不动：
+
+```js
+// scripts/<平台>/capture-game.mjs
+import { parseArgs, captureGame } from '../common/capture-core.mjs'
+const { val, has } = parseArgs(process.argv.slice(2))
+await captureGame({
+  url: val('--url'),
+  out: val('--out') || './game-local',
+  headless: has('--headless'),
+  // ↓ 平台差异
+  cdnHost: 'game-files.crazygames.com',  // 游戏资源所在域的关键字
+  stripVersion: true,                    // 路径是否形如 /<游戏目录>/<版本>/...
+  startTexts: ['PLAY', 'Play', 'Start'], // 开始按钮文案候选
+  extraAssets: []                        // 平台 SDK 等额外必采 URL
+})
+```
+
+平台差异的判定方法：抓一次门户页，看 iframe 的 `src` 落在哪个域、路径前两段是不是「游戏名 + 版本号」。
 
 ## 产物
 
