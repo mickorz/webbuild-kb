@@ -2,8 +2,64 @@
 // 平台差异（CDN 域、版本前缀规则、开始按钮文案、附加资源）由调用方以参数传入。
 import { createRequire } from 'node:module'
 import { join, dirname, resolve } from 'node:path'
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+
+
+/** 借助页面上下文 fetch 取资源（Cloudflare 会拦掉「裸」二次请求，页内请求带齐 headers/cookie） */
+async function fetchViaPage(page, url) {
+  const b64 = await page.evaluate(async u => {
+    try {
+      const res = await fetch(u, { credentials: 'include' })
+      if (!res.ok) return null
+      const buf = new Uint8Array(await res.arrayBuffer())
+      let out = ''
+      const CH = 0x8000
+      for (let i = 0; i < buf.length; i += CH) out += String.fromCharCode.apply(null, buf.subarray(i, i + CH))
+      return btoa(out)
+    } catch { return null }
+  }, url).catch(() => null)
+  return b64 ? Buffer.from(b64, 'base64') : null
+}
+
+
+/**
+ * 侧车资源探测：有些引擎产物只在特定时机加载（如 Godot 的 index.audio.worklet.js 要等音频初始化），
+ * 采集时可能触发不到。这里从已落盘的 html/js 里把这类文件名找出来，再逐个用页内 fetch 补齐。
+ */
+async function probeSidecars(page, out, saved, baseUrl) {
+  const PATTERNS = [/([\w.-]+\.worklet\.js)/g, /([\w.-]+\.(?:wasm|pck|data|unityweb))/g]
+  const names = new Set()
+  for (const f of readdirSync(out)) {
+    if (!/\.(html|js)$/i.test(f)) continue
+    let text = ''
+    try { text = readFileSync(join(out, f), 'utf8') } catch { continue }
+    for (const re of PATTERNS) for (const m of text.matchAll(re)) names.add(m[1])
+  }
+  // 引擎产物常以自身基名拼侧车名（Godot: index.wasm → index.audio.worklet.js），
+  // 而 JS 里出现的是模板前缀（godot.*），所以按已落盘的引擎文件基名再补一轮候选。
+  const stems = new Set()
+  for (const p of saved) {
+    if (/\.(wasm|pck|data|unityweb)$/i.test(p)) stems.add(p.replace(/^\//, '').replace(/\.[^.]+$/, ''))
+  }
+  for (const stem of stems) {
+    names.add(stem + '.audio.worklet.js')
+    names.add(stem + '.audio.position.worklet.js')
+    names.add(stem + '.worker.js')
+  }
+  // 过滤空基名（如 .audio.worklet.js）与已存在的同名文件
+  const missing = [...names]
+    .filter(n => n && !n.startsWith('.'))
+    .filter(n => !saved.has('/' + n))
+    .filter((n, i, arr) => arr.indexOf(n) === i)
+  for (const name of missing.slice(0, 20)) {
+    const body = await fetchViaPage(page, new URL(name, baseUrl).href)
+    if (!body) { console.log('侧车缺失（取不到）', name); continue }
+    writeFileSync(join(out, name), body)
+    saved.add('/' + name)
+    console.log('saved sidecar', name, body.length + 'B')
+  }
+}
 
 /** 解析 --key value / --flag 形式的参数 */
 export function parseArgs(argv) {
@@ -87,8 +143,25 @@ export async function captureGame(opts) {
     try {
       const rel = relativePath(r.url(), { cdnHost, stripVersion })
       if (!rel || saved.has(rel)) return
-      const body = await r.body().catch(() => null)
-      if (!body) return
+      // 只收成功响应：4xx/5xx 存下来就是一张错误页，会把离线副本污染成「有文件但是坏的」
+      if (r.status() >= 400) { console.log('skip（HTTP ' + r.status() + '）', rel); return }
+      // 大二进制（Godot 的 index.wasm 等）有时 response.body() 会抛错（响应体已被页面消费/流式丢弃）。
+      // 回退：用浏览器上下文单独再请求一次，通常能拿到完整字节。
+      let body = await r.body().catch(() => null)
+      if (!body) {
+        // 回退 1：浏览器上下文再请求一次（部分场景 headers 足够）
+        try {
+          const again = await context.request.get(r.url())
+          if (again.ok()) body = await again.body()
+        } catch {}
+      }
+      if (!body) {
+        // 回退 2：在页面内用游戏自身的 fetch 取（Cloudflare 通常只放行带页面上下文的请求）
+        const inFrame = page.frames().find(f => f.url().includes(cdnHost))
+        body = await fetchViaPage(inFrame || page, r.url())
+        if (body) console.log('body 回退成功（页内 fetch）', rel)
+      }
+      if (!body) { console.log('skip（响应体不可读）', rel); return }
       saved.add(rel)
       const dest = join(OUT, rel === '/' ? 'index.html' : rel)
       mkdirSync(dirname(dest), { recursive: true })
@@ -146,6 +219,11 @@ export async function captureGame(opts) {
       }
     } catch {}
   }
+
+  // 侧车资源（引擎按需加载、采集时未触发的小文件）
+  const gameFr = page.frames().find(f => f.url().includes(cdnHost))
+  const frameUrl = gameFr ? gameFr.url() : null
+  if (frameUrl) await probeSidecars(gameFr || page, OUT, saved, frameUrl)
 
   // 启动壳：iframe 指向本地 index.html
   writeFileSync(join(OUT, '_local.html'), `<!doctype html>

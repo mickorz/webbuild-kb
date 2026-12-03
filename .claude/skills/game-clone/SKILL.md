@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.3.0
+version: 1.4.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -103,6 +103,9 @@ node scripts/common/serve-game.mjs --dir ./game-local --port 8911
 - **content-type 必须对**：`.mjs` → `text/javascript`（否则被当文件下载）、`.wasm` → `application/wasm`（否则 WebAssembly 实例化失败）。`scripts/common/serve-game.mjs` 已内置映射
 - **file:// 打不开**：不要尝试直接用浏览器打开本地 html
 - **换平台**：新建 `scripts/<平台>/capture-game.mjs`，照抄 crazygames 那个文件改平台参数（`cdnHost` / `stripVersion` / `startTexts` / `extraAssets`），不要动 `common/` 里的引擎
+- **大二进制（wasm）可能读不到**：`response.body()` 对 Godot 的 `index.wasm`（20+ MB）常抛错；引擎会回退到「用游戏 iframe 内的 fetch 再取一次」。注意回退**必须在 iframe 内执行**——在门户页顶层 fetch 是跨域，会被 CORS 拦
+- **引擎侧车文件按需加载**：Godot 的 `index.audio.worklet.js` / `index.audio.position.worklet.js` 要等音频初始化才请求，采不到就会在离线运行时 404。引擎会从已落盘的 html/js 里发现这类名字、并按引擎文件基名（`index.wasm` → `index.*`）补采
+- **只收 2xx**：4xx/5xx 的响应体存下来就是一张错误页，会让离线副本"有文件但是坏的"
 - **会话/云存档**：依赖门户账号的云存档离线不可用，进度存本地
 
 ## 新增一个平台
@@ -157,4 +160,4 @@ workspace/game-clone/
         └── ...                   # 游戏原始相对目录结构
 ```
 
-产物属于抓取数据，**不要提交进仓库**（`.gitignore` 已含 `workspace/*/game-local/`，新约定路径需自行确认被忽略）。
+产物属于抓取数据，**不要提交进仓库**（`.gitignore` 已含 `workspace/game-clone/*/*/`）。
