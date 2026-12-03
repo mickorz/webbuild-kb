@@ -2,7 +2,7 @@
 // crazygames 平台录制入口：只负责「平台差异」，录制逻辑全部在 ../../common/capture-core.mjs
 //
 // 用法:
-//   node scripts/crazygames/capture-game.mjs --url <游戏页URL> [--out ./game-local] [--slug <slug>] [--wait 15000] [--headless]
+//   node scripts/crazygames/capture-game.mjs --url <游戏页URL> [--out ./game-local] [--slug <slug>] [--engine auto|godot|unity|generic] [--wait 15000] [--headless]
 //
 // 平台特征（改这里就能适配新平台，见兄弟目录）:
 //   - 游戏托管在  <游戏slug>.game-files.crazygames.com/<slug>/<版本>/
@@ -24,6 +24,8 @@ await captureGame({
   slug: val('--slug') || undefined,
   wait: Number(val('--wait') || 15000),
   headless: has('--headless'),
+  platform: 'crazygames',
+  engine: val('--engine') || 'auto',   // auto=先探测；也可强制 godot/unity/generic
   // —— 以下为 crazygames 平台差异 ——
   cdnHost: 'game-files.crazygames.com',
   startTexts: ['PLAY', 'Play', 'Start', '开玩', '开始'],

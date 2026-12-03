@@ -111,17 +111,21 @@ function registerGames() {
   let changed = 0
   for (const g of found) {
     const name = 'game-' + g.slug
+    // 读取抓取元信息（含引擎分类），有就写进 tech 与标题
+    let cap = null
+    try { cap = JSON.parse(readFileSync(join(g.dir, '_capture.json'), 'utf8')) } catch {}
+    const engineName = cap && cap.engine ? cap.engine.name : null
     const files = readdirSync(g.dir)
     const size = files.reduce((n, f) => { try { const st = statSync(join(g.dir, f)); return n + (st.isFile() ? st.size : 0) } catch { return n } }, 0)
     const entry = {
       name,
-      title: g.slug + '（' + g.platform + ' · 离线小游戏）',
+      title: g.slug + '（' + g.platform + (engineName ? ' · ' + engineName : '') + ' · 离线小游戏）',
       entry: '/',
-      tech: ['H5 游戏', g.platform],
+      tech: ['H5 游戏', g.platform, ...(engineName ? [engineName] : [])],
       category: '小游戏',
       clone: files.length + ' 文件 · ' + (size / 1024 / 1024).toFixed(1) + ' MB',
       replay: 'serve-game.mjs（portless）',
-      note: '来源目录 workspace/game-clone/' + g.platform + '/' + g.slug,
+      note: '来源目录 workspace/game-clone/' + g.platform + '/' + g.slug + (cap && cap.strategy ? ' · 采集策略 ' + cap.strategy : ''),
       ready: true,
       marker: '本地离线版',
       serveDir: 'workspace/game-clone/' + g.platform + '/' + g.slug,

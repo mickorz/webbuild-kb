@@ -1,6 +1,6 @@
 ---
 name: game-clone
-version: 1.4.0
+version: 1.5.0
 display_name: 离线小游戏下载
 display_name_en: Offline H5 Game Clone
 description: >
@@ -31,9 +31,13 @@ description_en: >-
 
 ```
 scripts/
-├── common/                      # 与平台无关的公共逻辑
-│   ├── capture-core.mjs         # 录制引擎（参数化：CDN 域 / 是否剥版本段 / 开始按钮文案 / 附加资源）
-│   └── serve-game.mjs           # 零依赖静态服务（正确 content-type + 404 打印）
+├── common/                      # 与平台无关
+│   ├── capture-core.mjs         # 编排：探测 → 判定引擎 → 分派 → 本地化 SDK → 写清单
+│   ├── detect.mjs               # 引擎识别（运行时探测 + 抓完复核两套判据）
+│   ├── serve-game.mjs           # 零依赖静态服务（正确 content-type + 404 打印）
+│   └── engines/                 # 引擎专用采集策略
+│       ├── godot.mjs            # Godot：读 GODOT_CONFIG 精确取件，不等懒加载
+│       └── generic.mjs          # 兜底：监听响应 + 点开始 + 模拟操作 + 侧车补齐
 └── crazygames/                  # 平台差异，一个平台一个目录
     └── capture-game.mjs         # 只填平台参数，调用 common 的引擎
 ```
@@ -96,6 +100,56 @@ node scripts/common/serve-game.mjs --dir ./game-local --port 8911
 4. 截图确认画面出现（应有场景 + 操作提示）
 5. 交互可用（点击/按键有反应）
 
+### 3.5 引擎判定与分派（决定采集策略）
+
+采集分两步走，**先判定引擎再采集**，比「盲抓 + 兜底」快且完整：
+
+```mermaid
+flowchart TD
+    A[打开门户页] --> B[等游戏 iframe 出现]
+    B --> C[运行时探测引擎]
+    C --> D{结论明确?}
+    D -->|否 继续等 弱信号 canvas unknown| C
+    D -->|是| E{有专用策略?}
+    E -->|godot| F[读 GODOT_CONFIG 精确取件]
+    E -->|其他或无| G[通用录制 响应监听 点击 侧车]
+    F --> H[本地化平台 SDK]
+    G --> H
+    H --> I[写 manifest 与 capture.json]
+```
+
+探测判据（`scripts/common/detect.mjs`）：
+
+| 引擎 | 判据 |
+|------|------|
+| Godot | html 含 `GODOT_CONFIG` / 出现 `*.pck` |
+| Unity WebGL | html 含 `createUnityInstance` / 出现 `*.unityweb`、`Build/` |
+| Construct 3 | `c3runtime.js` / `offline.json` |
+| GameMaker | `html5game/` / `*.html5` |
+| Cocos / PlayCanvas / Phaser / PixiJS / Three.js | 库文件名或特征 API |
+| 兜底 | 有 wasm → `wasm-unknown`；只有 canvas → `canvas` |
+
+**弱结论会继续等**：门户站 iframe 懒加载，引擎标识也是引擎脚本注入后才出现。实测同一站点 6s 判 `未知`、9s 判 `canvas`、12s 才判对 `godot`，所以探测是轮询（最多约 12s）而不是一次性。
+
+采集完再跑一次**基于磁盘文件的复核**，两次结果都写进 `_capture.json`：
+
+```json
+{
+  "source": "https://www.crazygames.com/game/<slug>",
+  "platform": "crazygames",
+  "engine":      { "id": "godot", "name": "Godot", "evidence": ["file:*.pck"] },
+  "engineProbe": { "id": "godot", "evidence": ["html:GODOT_CONFIG"] },
+  "strategy": "godot",
+  "files": 7, "bytes": 25949833, "durationMs": 162611
+}
+```
+
+可强制指定引擎跳过探测：`--engine godot|unity|generic`。
+
+**Godot 专用策略为什么快**：`index.html` 里的 `GODOT_CONFIG.fileSizes` 就是完整文件清单（`index.pck`/`index.wasm` 等），直接照单取；通用录制器只能靠「等 + 点开始」碰运气，且 Godot 的音频 worklet 在音频初始化前根本不会请求。
+
+**大文件下载顺序**：优先 `context.request.get`（带 referer/UA，Cloudflare 才放行），失败再回落到「游戏 iframe 内 fetch」——后者要把字节 base64 回传，23MB 的 wasm 会慢很多。总耗时主要由 CDN 速率决定（同一文件实测 7s~37s 波动）。
+
 ### 4. 常见坑
 
 - **`_local.html` 别忘生成**：录制中途崩了（如 frame 定位失败）不会写启动壳，补一次即可
@@ -106,6 +160,8 @@ node scripts/common/serve-game.mjs --dir ./game-local --port 8911
 - **大二进制（wasm）可能读不到**：`response.body()` 对 Godot 的 `index.wasm`（20+ MB）常抛错；引擎会回退到「用游戏 iframe 内的 fetch 再取一次」。注意回退**必须在 iframe 内执行**——在门户页顶层 fetch 是跨域，会被 CORS 拦
 - **引擎侧车文件按需加载**：Godot 的 `index.audio.worklet.js` / `index.audio.position.worklet.js` 要等音频初始化才请求，采不到就会在离线运行时 404。引擎会从已落盘的 html/js 里发现这类名字、并按引擎文件基名（`index.wasm` → `index.*`）补采
 - **只收 2xx**：4xx/5xx 的响应体存下来就是一张错误页，会让离线副本"有文件但是坏的"
+- **别探不存在的文件**：Godot 的 `index.worker.js` 只有配置 `threads:true` 才存在；不判断配置就探它，线上 404 后回退会挂住一分钟
+- **页内 fetch 要有超时**：回退路径的 `frame.evaluate` 可能长时间不返回，必须加超时（默认 20s）
 - **会话/云存档**：依赖门户账号的云存档离线不可用，进度存本地
 
 ## 新增一个平台

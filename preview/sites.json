@@ -128,16 +128,17 @@
   },
   {
     "name": "game-fidget-spinner-idle-mtd",
-    "title": "fidget-spinner-idle-mtd（crazygames · 离线小游戏）",
+    "title": "fidget-spinner-idle-mtd（crazygames · Godot · 离线小游戏）",
     "entry": "/",
     "tech": [
       "H5 游戏",
-      "crazygames"
+      "crazygames",
+      "Godot"
     ],
     "category": "小游戏",
-    "clone": "9 文件 · 24.7 MB",
+    "clone": "12 文件 · 24.7 MB",
     "replay": "serve-game.mjs（portless）",
-    "note": "来源目录 workspace/game-clone/crazygames/fidget-spinner-idle-mtd",
+    "note": "来源目录 workspace/game-clone/crazygames/fidget-spinner-idle-mtd · 采集策略 godot",
     "ready": true,
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/crazygames/fidget-spinner-idle-mtd",
