@@ -82,3 +82,6 @@ dev-examples/crazygames-hot/verify-report.json
 
 # 预览页运行日志（本地运行产物）
 /preview-serve.log
+
+# game-template-analysis 中间产物（提取JS/索引/probe副本）
+dev-examples/game-template-analysis/*/out/
