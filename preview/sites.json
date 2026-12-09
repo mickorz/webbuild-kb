@@ -8,7 +8,7 @@
       "REST API",
       "SSE"
     ],
-    "clone": "556 条目 · 69 API 端点",
+    "clone": "778 条目 · 69 API 端点",
     "replay": "v2.7（FIFO / latest / cursor / SSE）",
     "note": "localStorage 登录种子已注入；回归 10/10",
     "ready": true,
@@ -47,7 +47,7 @@
     "ready": true,
     "marker": "Game UI Database",
     "origin": "https://www.gameuidatabase.com",
-    "category": "资料库"
+    "category": "美术资源站"
   },
   {
     "name": "saucedemo",
@@ -77,7 +77,7 @@
     "note": "",
     "ready": true,
     "origin": "https://picwish.cn",
-    "category": "工具站"
+    "category": "美术工作台"
   },
   {
     "name": "mochu",
@@ -93,7 +93,7 @@
     "replay": "serve.mjs 就绪",
     "note": "",
     "ready": true,
-    "category": "工作台"
+    "category": "美术工作台"
   },
   {
     "name": "tile-tide",
@@ -210,7 +210,7 @@
       "Unity WebGL"
     ],
     "category": "小游戏",
-    "clone": "10 文件 · 149.4 MB",
+    "clone": "12 文件 · 149.4 MB",
     "replay": "serve-game.mjs（portless）",
     "note": "来源目录 workspace/game-clone/crazygames/911-prey · 采集策略 unity",
     "ready": true,
@@ -432,6 +432,136 @@
     "ready": true,
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/crazygames/world-z-defense---zombie-defense",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "pogglo",
+    "title": "pogglo",
+    "entry": "/",
+    "category": "游戏站",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "7266 条目 · 92 API 端点",
+    "origin": "https://pogglo.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "art-test",
+    "title": "art-test",
+    "entry": "/art-test/",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "72 条目 · 24 API 端点",
+    "origin": "https://external.xk-devops.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "aimeter",
+    "title": "aimeter",
+    "entry": "/access/unified-entry",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "166 条目 · 32 API 端点",
+    "origin": "https://aimeter.xk-devops.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "studioziver",
+    "title": "studioziver",
+    "entry": "/",
+    "category": "游戏站",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "887 条目 · 27 API 端点",
+    "origin": "https://studioziver.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "aigame-news",
+    "title": "aigame-news",
+    "entry": "/zh",
+    "category": "游戏资讯",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "424 条目 · 3 API 端点",
+    "origin": "https://aigame.news",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "sgames",
+    "title": "sgames",
+    "entry": "/tags/1001arabiannights/",
+    "category": "游戏站",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "11491 条目 · 0 API 端点",
+    "origin": "https://sgames.org",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "tapegame",
+    "title": "tapegame",
+    "entry": "/",
+    "category": "游戏站",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "465 条目 · 0 API 端点",
+    "origin": "https://tapegame.org",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "playmyai",
+    "title": "playmyai",
+    "entry": "/",
+    "category": "游戏站",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "718 条目 · 2 API 端点",
+    "origin": "https://playmyai.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "game-antpixelpuzzle",
+    "title": "antpixelpuzzle（standalone · 原生 Canvas（单文件内联 JS，seed 程序化生成关卡） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "原生 Canvas（单文件内联 JS，seed 程序化生成关卡）"
+    ],
+    "category": "小游戏",
+    "clone": "247 文件 · 9.8 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/antpixelpuzzle · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/antpixelpuzzle",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]

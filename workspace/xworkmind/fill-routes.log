@@ -1,0 +1,19 @@
+fill-routes: xworkmind.com → E:\WorkProjects\webbuild-kb\workspace\xworkmind\archive-xworkmind（并发 1，最多 6 轮，含 sitemap 全集）
+初始: 1 个 HTML 页，缺失路由 25
+sitemap: 57 条 <loc>，其中未归档 56 条
+合并 sitemap 后目标 76 条
+
+第 1 轮：补抓 76 条路由（待补 76）
+  分片 1/1: 76 个 URL → archive-fill-1-0-*
+  合并 +455 条 → 共 496 条；重注入种子 0 页；剩余缺失 283
+
+第 2 轮：补抓 283 条路由（待补 283）
+  分片 1/1: 283 个 URL → archive-fill-2-0-*
+  合并 +924 条 → 共 1420 条；重注入种子 0 页；剩余缺失 820
+
+第 3 轮：补抓 820 条路由（待补 820）
+  分片 1/1: 820 个 URL → archive-fill-3-0-*
+  合并 +1557 条 → 共 2977 条；重注入种子 0 页；剩余缺失 1358
+
+第 4 轮：补抓 1358 条路由（待补 1358）
+  分片 1/1: 1358 个 URL → archive-fill-4-0-*

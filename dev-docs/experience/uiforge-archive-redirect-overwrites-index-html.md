@@ -43,3 +43,5 @@ https://picwish.cn/photo-enhancer-vip-agreement/
 - 多轮补采 + 合并的站，**每轮合并后都验一次首页标题**（成本 1 秒，比事后排查整个首页不对快得多）。
 - 这种重定向路由即使抓了也基本没有价值（内容就是跳转目标页），发现 `index.html` 多主就直接剔条目，不必纠结。
 - `audit-route-coverage.mjs` 报的「缺失路由」里，若某个 URL 在真站是 301，抓它只会再污染一次 `index.html`——优先剔条目而不是补抓。
+- **姊妹变体（2026-12-04，pogglo.com）**：非 HTML 入口 URL 也会覆盖首页——对 `https://site/site.webmanifest` 直接跑 uiforge-archive，产出条目 file 被分配成 `index.html`（内容是 manifest 的 JSON viewer 包裹页）。修复同上三步，另把该 entry 的 file 改指独立落盘文件（`site.webmanifest.json`）。详见 uiforge-portal-crossdomain-iframe-games.md 现象四。
+- **姊妹变体 2（2026-12-07，aimeter）**：**无扩展名的非首页路由**也会覆盖——`GET /manual`（真站 301 → 403 nginx）的条目 file 被分配成 `aimeter.xk-devops.com/index.html`，首页变成 nginx 403 页，而根路径照样能打开（只是内容是 403）。特征：`index.json` 里 `/` 条目 status=200 但 `files/index.html` 开头是 `<html><head><title>403 Forbidden</title>`。修复：curl 真站首页覆写 → 把该路由条目 file 改指自己的落盘文件（`manual/index.html`）、status 改回 403 → 重注入种子。检查法：`head -c 200 files/<主域>/index.html` 看是否以 `<!DOCTYPE html>` 开头。

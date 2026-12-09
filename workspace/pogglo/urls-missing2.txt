@@ -1,0 +1,16 @@
+https://pogglo.com/site.webmanifest
+https://pogglo.com/ai-made-games/
+https://pogglo.com/made-with/codex/
+https://pogglo.com/shihaitian97/car-circle-%E5%A4%8D%E5%88%BB/
+https://pogglo.com/made-with/claude/
+https://pogglo.com/made-with/
+https://pogglo.com/made-with/gpt/
+https://pogglo.com/made-with/cursor/
+https://pogglo.com/de/made-with/gemini/
+https://pogglo.com/en/made-with/gemini/
+https://pogglo.com/es/made-with/gemini/
+https://pogglo.com/fr/made-with/gemini/
+https://pogglo.com/ja/made-with/gemini/
+https://pogglo.com/ko/made-with/gemini/
+https://pogglo.com/pt/made-with/gemini/
+https://pogglo.com/zh/made-with/gemini/

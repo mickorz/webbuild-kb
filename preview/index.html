@@ -212,14 +212,36 @@
     return d ? d.className : '';
   }
 
-  // 链接点击：站点已在跑 → 直接新标签页打开；未跑 → 先调预览服务拉起来再跳。
+  // 链接点击：绿点只是页面加载时的快照——服务可能在页面打开后死掉了。
+  // 所以点击时总是实时探测一次：活着直接跳；死了走启动接口，就绪后再跳。
   // 先同步 window.open 保留用户手势（避免被弹窗拦截），拿到 URL 后再导航。
   async function openSite(ev, site, openEl) {
-    if (dotState(site.name).includes('ok')) return   // 已运行，交给浏览器默认行为
     ev.preventDefault()
     const blank = window.open('about:blank', '_blank')
+    let url = 'https://' + site.name + '.localhost' + (site.entry || '/')
+    // 实时探测（1.5s 超时）：绿点也可能已过期
+    openEl.textContent = '检查中…'
+    let alive = false
+    try {
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 1500)
+      const r = await fetch('/api/site/status?site=' + encodeURIComponent(site.name), { cache: 'no-store', signal: ctrl.signal })
+      clearTimeout(timer)
+      const j = await r.json()
+      alive = !!j.ok
+      if (j.url) url = j.url
+    } catch { alive = false }
+    if (alive) {
+      setState(site.name, '运行中', false)
+      if (blank) blank.location.href = url
+      else window.open(url, '_blank')
+      openEl.textContent = '打开 →'
+      probe(site)
+      return
+    }
+    // 服务死了 → 走启动流程
     openEl.textContent = '启动中…'
-    setState(site.name, '正在启动回放（portless）…', false)
+    setState(site.name, '服务未响应，正在启动回放（portless）…', false)
     try {
       const r = await fetch('/api/site/start?site=' + encodeURIComponent(site.name), { cache: 'no-store' })
       const j = await r.json()
@@ -275,7 +297,7 @@
   }
 
   // —— 分类管理：sites.json 的 category 字段；tab 过滤 + 分组渲染 ——
-  const CAT_ORDER = ['工作台', '工具站', '小游戏', '资料库', '演示站'];
+  const CAT_ORDER = ['工作台', '美术工作台', '美术资源站', '工具站', '游戏站', '游戏资讯', '小游戏', '演示站'];
   let activeCat = '全部';
 
   const catOf = site => site.category || '未分类';

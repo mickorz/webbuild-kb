@@ -1,0 +1,14 @@
+https://external.xk-devops.com/art-test/?view=home
+https://external.xk-devops.com/art-test/?view=ai_tools
+https://external.xk-devops.com/art-test/?view=asset_hub
+https://external.xk-devops.com/art-test/?view=video_gen
+https://external.xk-devops.com/art-test/?view=model
+https://external.xk-devops.com/art-test/?view=model_hub
+https://external.xk-devops.com/art-test/?view=gallery
+https://external.xk-devops.com/art-test/?view=ref_gallery
+https://external.xk-devops.com/art-test/?view=ref_gallery_action
+https://external.xk-devops.com/art-test/?view=studio
+https://external.xk-devops.com/art-test/?view=task
+https://external.xk-devops.com/art-test/?view=tasks
+https://external.xk-devops.com/art-test/?view=cost_dashboard
+https://external.xk-devops.com/art-test/?view=monitor_dashboard

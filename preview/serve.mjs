@@ -9,10 +9,20 @@
 import http from 'node:http'
 import https from 'node:https'
 import { readFile, readdir, mkdir } from 'node:fs/promises'
-import { existsSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, openSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { extname, join, normalize, dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
+// 定位全局 portless 的 cli.js，直接 node 执行，避免经 cmd.exe 多一层进程
+function portlessCliJs() {
+  try {
+    const root = spawnSync('npm', ['root', '-g'], { encoding: 'utf8', windowsHide: true, shell: true })
+    const p = join((root.stdout || '').trim(), 'portless', 'dist', 'cli.js')
+    if (existsSync(p)) return p
+  } catch {}
+  return null
+}
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
@@ -50,12 +60,14 @@ const listRoutes = async () => { const r = await capture(run('portless list')); 
 
 // 启动后真正的就绪判据：拿目标 URL 打一次 HTTPS（忽略自签证书）。
 // 只看 portless list 不够——路由已注册但应用还没监听时也会出现（表现为浏览器 502）。
+// 注意：只认 2xx/3xx。portless 对「路由在但上游死」返回 404，若把 4xx 也当就绪，
+// 接口会在应用真正起来前误报 ok，用户点开就是 404（本次踩过的坑）。
 const httpsOk = (url, timeoutMs = 4000) => new Promise(done => {
   let settled = false
   const finish = v => { if (!settled) { settled = true; done(v) } }
   const req = https.get(url, { rejectUnauthorized: false, timeout: timeoutMs }, res => {
     res.resume()
-    finish(res.statusCode >= 200 && res.statusCode < 500)
+    finish(res.statusCode >= 200 && res.statusCode < 400)
   })
   req.on('timeout', () => { req.destroy(); finish(false) })
   req.on('error', () => finish(false))
@@ -69,7 +81,7 @@ const httpsFetchHead = (url, timeoutMs = 4000, maxBytes = 65536) => new Promise(
     let buf = ''
     res.setEncoding('utf8')
     res.on('data', chunk => { if (buf.length < maxBytes) buf += chunk })
-    res.on('end', () => finish({ ok: res.statusCode >= 200 && res.statusCode < 500, status: res.statusCode, text: buf }))
+    res.on('end', () => finish({ ok: res.statusCode >= 200 && res.statusCode < 400, status: res.statusCode, text: buf }))
     res.on('error', () => finish({ ok: false, status: 0, text: buf }))
   })
   req.on('timeout', () => { req.destroy(); finish({ ok: false, status: 0, text: '' }) })
@@ -101,7 +113,29 @@ async function startSite(site) {
   if (!sites.some(s => s.name === site)) return { code: 400, body: { ok: false, error: 'unknown-site', site } }
 
   const routes = await listRoutes()
-  if (routes.includes(site + '.localhost')) return { code: 200, body: { ok: true, already: true, url: 'https://' + site + '.localhost/' } }
+  if (routes.includes(site + '.localhost')) {
+    // 路由已注册 ≠ 服务活着：serve 进程可能已被杀/超时退出（portless 对「路由在但上游死」返 404）。
+    // 先探测 entry；不通就清掉该路由，走下面的完整启动流程。
+    const entry0 = (sites.find(s => s.name === site)?.entry) || '/'
+    const url0 = 'https://' + site + '.localhost' + (entry0.startsWith('/') ? entry0 : '/' + entry0)
+    if (await httpsOk(url0)) return { code: 200, body: { ok: true, already: true, url: 'https://' + site + '.localhost/' } }
+    if (!quietMode()) {
+      try {
+        const shim = process.platform === 'win32' ? 'portless.cmd' : 'portless'
+        const shimDir = process.env.APPDATA ? null : null
+      } catch {}
+    }
+    // 清理残留：杀该站点旧的 serve 进程 + 删 pid 文件，然后走完整启动流程
+    const meta0 = sites.find(s => s.name === site)
+    const dir0 = meta0?.serveDir ? resolve(REPO, meta0.serveDir) : await findServeDir(site)
+    const logDir0 = meta0?.serveDir ? dir0 : join(WORKSPACE, site)
+    const pidFile0 = join(logDir0, 'portless-serve.pid')
+    try {
+      const oldPid = Number(readFileSync(pidFile0, 'utf8').trim())
+      if (oldPid) { try { process.kill(oldPid, 0); process.kill(oldPid) } catch {} }
+    } catch {}
+    try { rmSync(pidFile0, { force: true }) } catch {}
+  }
 
   const meta = sites.find(s => s.name === site)
   // 站点可自带启动描述（serveDir/serveCmd）：用于归档不在本机、但仓库内有等价可服务产物的场景
@@ -119,9 +153,11 @@ async function startSite(site) {
     if (oldPid) { try { process.kill(oldPid, 0); process.kill(oldPid) } catch {} }
   } catch {}
   // windowsHide: 从预览页「打开」按钮按需启动时不弹命令行窗口
-  const child = spawn('portless ' + site + ' ' + serveCmd, {
-    cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd], windowsHide: true
-  })
+  // 直接用 node 跑 portless 的 cli.js，避免经 cmd.exe 多一层进程（每站点少一个 cmd）
+  const cli = portlessCliJs()
+  const child = cli
+    ? spawn(process.execPath, [cli, site, ...serveCmd.split(/\s+/)], { cwd: dir, detached: true, stdio: ['ignore', logFd, logFd], windowsHide: true })
+    : spawn('portless ' + site + ' ' + serveCmd, { cwd: dir, detached: true, shell: true, stdio: ['ignore', logFd, logFd], windowsHide: true })
   child.unref()
   try { writeFileSync(pidFile, String(child.pid)) } catch {}
 

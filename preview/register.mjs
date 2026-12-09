@@ -19,6 +19,16 @@ import { join, dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
 
+// 定位全局 portless 的 cli.js，直接 node 执行，避免经 cmd.exe 多一层进程
+function portlessCliJs() {
+  try {
+    const root = spawnSync('npm', ['root', '-g'], { encoding: 'utf8', windowsHide: true, shell: true })
+    const p = join((root.stdout || '').trim(), 'portless', 'dist', 'cli.js')
+    if (existsSync(p)) return p
+  } catch {}
+  return null
+}
+
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
 const WORKSPACE = join(REPO, 'workspace')
@@ -175,7 +185,10 @@ for (const site of targets) {
     console.log(site + ': 保留人工配置（serveDir=' + existing.serveDir + '），不用归档统计覆盖')
     continue
   }
-  const entry = val('--entry') || s.entry
+  // entry 优先级：显式 --entry > 已有登记的 entry > 自动推断。
+  // 自动推断取 html[0] 的 pathname，归档合并/补抓后条目顺序一变 entry 就会漂移（如从 / 变成 /games/xxx/），
+  // 因此已登记过的站点一律沿用原 entry（需变更时显式传 --entry）。
+  const entry = val('--entry') || (existing && existing.entry) || s.entry
   const catArg = val('--category')
   const title = val('--title') || (existing && existing.title) || site
   // 归档若已做过引擎识别（detect-cli --archive / 采集时写入），把引擎并入标签

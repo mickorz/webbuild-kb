@@ -1,0 +1,172 @@
+增量模式：已载入 18 条既有响应
+
+[1/14] https://external.xk-devops.com/art-test/?view=home
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=home[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\0/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\0/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\0 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[2/14] https://external.xk-devops.com/art-test/?view=ai_tools
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=ai_tools[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m16[0m responses [2m(scripts, css, 13 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\1/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\1/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\1 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[3/14] https://external.xk-devops.com/art-test/?view=asset_hub
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=asset_hub[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m17[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\2/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\2/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\2 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[4/14] https://external.xk-devops.com/art-test/?view=video_gen
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=video_gen[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m20[0m responses [2m(scripts, css, 15 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\3/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\3/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\3 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[5/14] https://external.xk-devops.com/art-test/?view=model
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=model[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\4/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\4/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\4 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[6/14] https://external.xk-devops.com/art-test/?view=model_hub
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=model_hub[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m23[0m responses [2m(scripts, css, 13 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\5/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\5/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\5 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[7/14] https://external.xk-devops.com/art-test/?view=gallery
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=gallery[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\6/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\6/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\6 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[8/14] https://external.xk-devops.com/art-test/?view=ref_gallery
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=ref_gallery[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\7/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\7/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\7 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[9/14] https://external.xk-devops.com/art-test/?view=ref_gallery_action
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=ref_gallery_action[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\8/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\8/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\8 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[10/14] https://external.xk-devops.com/art-test/?view=studio
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=studio[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\9/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\9/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\9 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[11/14] https://external.xk-devops.com/art-test/?view=task
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=task[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m18[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\10/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\10/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\10 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[12/14] https://external.xk-devops.com/art-test/?view=tasks
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=tasks[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m17[0m responses [2m(scripts, css, 14 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\11/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\11/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\11 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[13/14] https://external.xk-devops.com/art-test/?view=cost_dashboard
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=cost_dashboard[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m16[0m responses [2m(scripts, css, 13 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\12/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\12/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\12 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+
+[14/14] https://external.xk-devops.com/art-test/?view=monitor_dashboard
+
+  [1mUIForge archive[0m [2m← https://external.xk-devops.com/art-test/?view=monitor_dashboard[0m
+    [36mexploring[0m [2m(warming cache: scroll + in-page controls)…[0m
+    [36mrecorded[0m   [32m15[0m responses [2m(scripts, css, 12 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32marchive-art-test.parts\13/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32marchive-art-test.parts\13/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd archive-art-test.parts\13 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+
+node:fs:441
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\WorkProjects\webbuild-kb\workspace\art-test\archive-art-test.parts\0\index.json'
+    at readFileSync (node:fs:441:20)
+    at file:///E:/WorkProjects/webbuild-kb/workspace/art-test/capture-all.mjs:59:26
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\WorkProjects\\webbuild-kb\\workspace\\art-test\\archive-art-test.parts\\0\\index.json'
+}
+
+Node.js v24.18.0

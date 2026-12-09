@@ -75,6 +75,12 @@ function audit() {
     const route = '/' + (r === 'index.html' ? '' : r.replace(/\.html$/, ''))
     captured.add(route)
     captured.add(route + '.html')
+    // 目录式布局 <path>/index.html → 路由 <path> 与 <path>/（站点链接多为尾斜杠形式）
+    if (route.endsWith('/index')) {
+      const dir = route.slice(0, -'/index'.length) || '/'
+      captured.add(dir)
+      captured.add(dir === '/' ? '/' : dir + '/')
+    }
   }
   const missing = new Map()
   for (const f of htmls) {
@@ -121,30 +127,30 @@ async function sitemapRoutes(captured) {
   }
 }
 
-// —— 单批抓取（并行分片） ——
+// —— 单批抓取（并行分片） —— 返回全部子分片目录数组
 function runCapture(urls, round) {
   const groups = Array.from({ length: Math.min(concurrency, urls.length) }, () => [])
   urls.forEach((u, i) => groups[i % groups.length].push(u))
-  const parts = []
+  const parts = []   // 每个 URL 的独立子分片目录
   return Promise.all(groups.map((g, gi) => new Promise(res => {
-    const out = join(process.cwd(), `archive-fill-${round}-${gi}`)
-    parts[gi] = out
-    rmSync(out, { recursive: true, force: true })
-    const args = [TOOL, g[0], '--out-dir', out, '--explore']
-    if (state && existsSync(state)) args.push('--storage-state', state)
-    if (headed) args.push('--headed')   // 登录站必须带，否则全部被重定向到 /login
-    // uiforge-archive 一次只吃一个 URL：串行跑该组的其它 URL
-    const runOne = (i = 1) => {
-      if (i < g.length) args.splice(1, 1, g[i])
+    // uiforge-archive 每次运行会全量重写 out-dir 的 index.json：组内共用目录会丢掉
+    // 前面所有 URL 的条目（merge 只能看到组内最后一个 URL），因此每个 URL 独立子分片
+    const outs = g.map((_, i) => join(process.cwd(), `archive-fill-${round}-${gi}-${i}`))
+    outs.forEach(o => rmSync(o, { recursive: true, force: true }))
+    parts.push(...outs)
+    const runOne = (i = 0) => {
+      if (i >= g.length) return res()
+      const args = [TOOL, g[i], '--out-dir', outs[i], '--explore']
+      if (state && existsSync(state)) args.push('--storage-state', state)
+      if (headed) args.push('--headed')   // 登录站必须带，否则全部被重定向到 /login
       execFile(process.execPath, args, { env: CHILD_ENV, maxBuffer: 1 << 26 }, (err, stdout) => {
-        if (err && !existsSync(join(out, 'index.json'))) return res({ out, ok: false, err: err.message })
-        if (i + 1 < g.length) return runOne(i + 1)
-        res({ out, ok: true })
+        // 单 URL 失败不中断本组；空子分片在 merge 时因无 index.json 自动跳过
+        runOne(i + 1)
       })
     }
-    console.log(`  分片 ${gi + 1}/${groups.length}: ${g.length} 个 URL → ${out}`)
-    runOne(0)
-  })))
+    console.log(`  分片 ${gi + 1}/${groups.length}: ${g.length} 个 URL → archive-fill-${round}-${gi}-*`)
+    runOne()
+  }))).then(() => parts)
 }
 
 function mergeParts(parts) {
@@ -179,7 +185,15 @@ function mergeParts(parts) {
       merged.set(e.key, e)
       fileOwner.set(e.file, e.url)
     }
-    if (existsSync(join(p, 'files'))) cpSync(join(p, 'files'), join(archive, 'files'), { recursive: true })
+    // 整目录 cpSync 会覆盖主档已有文件（曾把首页 index.html 覆盖成分片最后抓的页面，
+    // 如跳转后的 ads 页），改为逐文件「主档没有才复制」
+    if (existsSync(join(p, 'files'))) {
+      for (const f of walk(join(p, 'files'))) {
+        const rel = relative(join(p, 'files'), f)
+        const dest = join(archive, 'files', rel)
+        if (!existsSync(dest)) { mkdirSync(dirname(dest), { recursive: true }); cpSync(f, dest) }
+      }
+    }
     rmSync(p, { recursive: true, force: true })
   }
   main.entries = [...merged.values()]
@@ -225,9 +239,7 @@ for (let round = 1; round <= maxRounds && target.length; round++) {
   const slice = batchSize ? target.slice(0, batchSize) : target
   console.log(`\n第 ${round} 轮：补抓 ${slice.length} 条路由（待补 ${target.length}）`)
   const parts = await runCapture(slice.map(p => `https://${host}${p}`), round)
-  const bad = parts.filter(p => !p.ok)
-  if (bad.length) console.log(`  ${bad.length} 个分片失败: ${bad.map(b => b.err).join(' | ').slice(0, 300)}`)
-  const added = mergeParts(parts.map(p => p.out))
+  const added = mergeParts(parts)
   const injected = injectSeeds()
   a = audit()
   console.log(`  合并 +${added} 条 → 共 ${JSON.parse(readFileSync(join(archive, 'index.json'), 'utf8')).count} 条；重注入种子 ${injected} 页；剩余缺失 ${a.missing.length}`)

@@ -29,9 +29,24 @@ catch { console.error(`归档里没有 ${host} 的 HTML 目录: ${siteDir}`); pr
 // 归档文件 → 可命中的路由集合：/x.html 与 /x 等价（serve 的 byPath 兑底两种都认），首页为 /
 const formsOf = r => {
   if (r === 'index.html') return ['/', '/index.html']
+  // 目录式布局 <path>/index.html → 对应路由 <path> 与 <path>/（站点链接多为尾斜杠形式）
+  if (r.endsWith('/index.html')) {
+    const dir = r.slice(0, -'/index.html'.length)
+    return ['/' + dir, '/' + dir + '/', '/' + r]
+  }
   return ['/' + r.replace(/\.html$/, ''), '/' + r]
 }
 const captured = new Set()
+// index.json 的 entry pathname 是权威路由（文件名可能被消毒：%XX→_XX、内容后缀改名）
+try {
+  const idx = JSON.parse(readFileSync(join(archive, 'index.json'), 'utf8'))
+  for (const e of idx.entries) {
+    try {
+      const u = new URL(e.url)
+      if (u.hostname === host) captured.add(u.pathname)
+    } catch {}
+  }
+} catch {}
 for (const f of htmls) for (const x of formsOf(relative(siteDir, f).split('\\').join('/'))) captured.add(x)
 const missing = new Map()
 
@@ -46,6 +61,8 @@ for (const f of htmls) {
     try { u = new URL(h, `https://${host}/` + relative(siteDir, f).split('\\').join('/')) } catch { continue }
     if (u.host !== host) continue
     if (/\.(php|xml|txt|css|js|pdf|png|jpe?g|webp|svg|ico)$/i.test(u.pathname)) continue
+    // JS 模板字符串伪链接（${...} 被 URL 编码成 %7B...%7D）与 Cloudflare 内部路径不是真路由
+    if (u.pathname.includes('%7B') || u.pathname.startsWith('/cdn-cgi/')) continue
     if (!captured.has(u.pathname) && !captured.has(u.pathname.replace(/\/$/, '')) && !captured.has(u.pathname.replace(/\/$/, '') + '.html')) missing.set(u.pathname, (missing.get(u.pathname) || 0) + 1)
   }
 }

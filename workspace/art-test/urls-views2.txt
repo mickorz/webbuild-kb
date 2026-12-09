@@ -1,0 +1,8 @@
+https://external.xk-devops.com/art-test/?view=video_analysis
+https://external.xk-devops.com/art-test/?view=remove_bg
+https://external.xk-devops.com/art-test/?view=dinov3
+https://external.xk-devops.com/art-test/?view=leaderboard
+https://external.xk-devops.com/art-test/?view=admin-panel
+https://external.xk-devops.com/art-test/?view=product
+https://external.xk-devops.com/art-test/?view=user_eval
+https://external.xk-devops.com/art-test/?view=explore

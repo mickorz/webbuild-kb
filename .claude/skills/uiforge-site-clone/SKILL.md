@@ -26,7 +26,7 @@ description_en: >-
 
 # 网站复刻抓取（uiforge-site-clone）
 
-用 UIForge（`thirdparties/UIForge`，只读 submodule）把目标网站捕获为自包含、可离线回放的 Archive：原站真实 JS + 全部网络响应离线重放，登录站注入种子保持登录态。捕获后起本地回放服务器，在真实浏览器里验证渲染与交互。
+用 UIForge（`thirdparties/UIForge`，**自有 fork，可修改**）把目标网站捕获为自包含、可离线回放的 Archive：原站真实 JS + 全部网络响应离线重放，登录站注入种子保持登录态。捕获后起本地回放服务器，在真实浏览器里验证渲染与交互。
 
 ## 触发条件（硬性）
 
@@ -40,7 +40,7 @@ description_en: >-
 ## Capability Boundary
 
 - 只做 **Archive 捕获 + 回放验证**。不做 Restore（可编辑 React 还原）、不做 Freeze（像素冻结）——用户需要时提示单独执行对应 UIForge 工具链
-- 不修改 `thirdparties/` 下任何子模块源码
+- `thirdparties/UIForge` 是**本项目自有 fork（mickorz/UIForge），允许修改并 push 回该 fork**（规则见项目 CLAUDE.md「第三方参考项目」规则 2 例外）；改完同步 `thirdparties/REFERENCES.md` 的固定 commit。其余 `thirdparties/` 子模块（browser-bridge / portless / Agent-Reach / ego-lite / PrprprWarp）仍严格只读
 - **登录墙必须停**：目标站需要登录时，立即停下向用户询问账号密码，等用户提供后才能继续；不得猜测凭据，memory/文档中的旧凭据也必须先向用户确认沿用
 - 凭据（`credentials.json` / `auth.json`）与抓取产物（`archive-*/`）一律 gitignore，不入库、不写进文档、不内嵌进脚本源码
 - 不执行「杀全部 node 进程」类命令；回放服务器占用端口/目录时按 PID 单独处理
@@ -85,6 +85,20 @@ echo ok > save-state.txt   # 触发保存；也可以让用户直接关窗口（
 
 # 带登录态 + 交互预热抓取（NODE_PATH 让 UIForge 工具找到 common 里的 playwright）
 NODE_PATH="<common-abs>" node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --storage-state ./auth.json
+# 默认自动拦截广告/分析域（实测单页 18.3s → 7.6s，业务响应零损失）
+#   --no-block           关闭拦截（某站业务依赖第三方域时）
+#   --block '<pattern>'  自定义拦截名单（可多次）
+
+# 【立即可视化——别等全部抓完】首页一抓完就起回放给用户看
+# 一条命令：杀掉旧回放实例 → 用最新归档重新起 portless 路由 → **探测真实可访问性** → 打印 URL
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点名> --open
+#   成功会打印 `回放已刷新 → https://<站点名>.localhost/  (HTTP 200)`
+#   失败会以非 0 退出并打印排查步骤 —— **绝不把没起来的 URL 报给用户**
+#   注：Git Bash 下传 --entry / 必须加 MSYS_NO_PATHCONV=1，否则 / 会被转成 C:/Program Files/Git/
+
+# 上面那条已经包含 preview/register.mjs --site <站点名> --start（首次登记也用它）
+# 之后的补抓每完成一轮，再跑一次 reload-replay 刷新即可（serve 启动时把 index.json 载入内存，不重启看不到新页）：
+#   node <skill>/scripts/reload-replay.mjs --site <站点名>        # 用户按 F5 就能看到新内容
 
 # 【必做】路由完整性闭环：审计缺口 → 并行补抓 → 合并（剔 301 撞车）→ 全量重注入种子 → 再审计
 # 不跑这步就等于「只抓了入口页」，其它路由回放全是 204 空白（用户视角 = 没复刻）
@@ -93,8 +107,9 @@ node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
 #   --sitemap：把 /sitemap.xml 的 <loc> 当目标全集（内容/博客/工具站必加，一轮打到 0 缺口）
 #   跑完看最后一行：缺失 0 才算完；>0 时第二轮会继续（新页面会诞生新链接）
 
-# 起离线回放（打印 http://localhost:8787）
-cd archive-<站点名> && node serve.mjs
+# 起离线回放（如果已在「立即可视化」那步起过，这里只需刷新）
+cd archive-<站点名> && node serve.mjs         # 手动起一个独立端口（默认 8787）用于本地调试
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点名> --open   # 推荐：走 portless，稳定域名
 
 # 用默认浏览器打开回放页（git-bash 写法；cmd 内去掉 cmd //c 前缀）
 cmd //c start "" http://localhost:8787/console/console.html
@@ -107,9 +122,70 @@ node ../../.claude/skills/uiforge-site-clone/scripts/inject-session-seed.mjs --f
 
 # 收尾必做：登记到预览页 + 拿到稳定的 portless 域名（幂等，可反复执行）
 node ../../preview/register.mjs --site <站点名> --start
-#   --start 立即用 portless 起回放；不带则只登记，之后在预览页点灰点卡片按需启动
+#   推荐直接用 reload-replay.mjs（它会先杀掉旧实例再起，避免多个进程抢端口）
 #   批量补齐历史站点：node ../../preview/register.mjs --scan
 ```
+
+## 大站先搭骨架，验收后再补细节（>500 页必走）
+
+**问题**：页面量一大（门户/聚合/内容站常见几千上万页），一次性抓全耗时数小时以上，中途无法交付、用户只能等，且比例极高的详情页往往根本不需要。
+
+**规则**：sitemap 或清单 **超过 500 页**时，必须先做分级并只抓骨架，**停下来交给用户验收**，确认后再继续。
+
+```bash
+# 1) 分级：读 sitemap（含子 sitemap，按来源名分层）或已有清单，产出三层 URL + 报告
+node ../../.claude/skills/uiforge-site-clone/scripts/plan-capture-tiers.mjs \
+  --start https://site/ --out ./tiers --sample 3
+#   --urls urls.txt        已有清单（无子 sitemap 信息，走结构启发式）
+#   --max-skeleton 200     骨架页数上限（浅层单页超出的归详情，默认 200）
+#   --keep-shallow         浅层单页全部保留在骨架
+#   产出: urls-skeleton.txt / urls-theme.txt / urls-detail.txt + tier-report.md
+```
+
+分层依据（优先级从高到低）：**子 sitemap 名**（`main`/`categories`/`tags` → 骨架或主题；`games_1`/`posts_2` → 详情）→ **URL 深度**（≤1 视为骨架）→ **一级路径关键词**（`tags`/`categories`/`collections` → 主题）。
+
+分阶段执行：
+
+```bash
+# 阶段 1：只抓骨架（通常几十到一两百页）
+# 先抓入口页，然后**立刻**起回放让用户看到效果（不等骨架全部抓完）
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点> --open
+
+# 批量骨架（分 2-3 片并行，每片独立 --out；ego 并发 ≤3）
+node ../../thirdparties/UIForge/tools/uiforge-archive.mjs --urls urls-skeleton.txt --out-dir ./archive-<站点> --ego
+# 分片时：--urls urls-part-N.txt --out-dir ./archive-<站点>-partN，完成后 fast-merge
+
+# 骨架抓完后再刷一次，此时才把骨架交给用户验收
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点> --open
+# → **停在验收点**：汇报「骨架 N 页已完成，覆盖 X 个栏目；站点共 Y 页，详情层 Z 页待定」
+
+# 阶段 2（用户验收后）：主题层，每跑完一轮就 reload-replay 刷新，用户边看边等
+node ../../thirdparties/UIForge/tools/uiforge-archive.mjs --urls urls-theme.txt --out-dir ./archive-<站点> --ego
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点>
+
+# 阶段 3（用户明确要求时才做）：详情层，先问要哪些前缀/多少页
+```
+
+> **持续可见原则**：任何批量抓取都应该「跑一段 → reload-replay → 用户能看到进展」循环，不要闷头抓完再展示。批量模式自带 `.ego-done` 续抓，中途 Ctrl-C 不会丢进度。
+
+**验收点必须停下来问用户**，不要自作主张继续抓详情层：
+
+> 用 `ask_user_question` 给出选项：① 只到主题层就够 ② 抓某个前缀下前 N 页 ③ 全量（说明预计耗时）
+
+成本估算（决定要不要问）：**页数 × 每页耗时 ÷ 并发**。实测参考：
+
+| 抓取方式 | 每页耗时 | 说明 |
+|---|---|---|
+| **ego-lite + 默认禁广告（当前默认）** | **7~8s** | 实测 sgames 单页 7.6s |
+| ego-lite + `--no-block` | 18~50s | 广告/分析域阻塞网络空闲 |
+| Playwright 无头 | 10~15s | 公开站 |
+| Playwright 有头 | 20~50s | Cloudflare 站 |
+| 627 页 × 3 片（默认配置） | 约 30 分钟 | |
+| 5000 页 × 5 片 | 约 3~5 小时 | 必须先问用户 |
+
+实战（sgames.org）：sitemap 43,083 页；先问范围 → 用户选「主题层」→ 只抓 627 页（分类 + tags）；**若一开始就抓全量，需 40+ 小时且 Cloudflare 会限流中断**。
+
+性能优化清单与实测瓶颈见 dev-docs/research/2026-12-07-capture-performance-analysis.md（ROI 排序：禁广告域 > 关 explore > 复用进程）。
 
 ## API 覆盖率审计与交互补采
 
@@ -137,7 +213,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 ## Error Policy
 
 - **登录墙**：停下向用户索要账号密码（含 memory 中已有旧凭据的情况，需用户确认沿用），拿到后写入站点目录的 `credentials.json` 再继续；禁止自行尝试凭据
-- 回放白屏 + network 有 `GET /login.html` 失败 → 登录态在 localStorage、回放 origin 没有，按 clone-flow.md 第 6 步注入种子
+- 回放白屏 + network 有 `GET /login.html` 失败 → 登录态在 localStorage、回放 origin 没有，按 clone-flow.md 第 7 步注入种子
 - `Playwright not found` → 确认 playwright 装在 `workspace/common/`；自有脚本自动解析 `cwd/../common`，UIForge 工具需 `NODE_PATH` 指向 common 绝对路径（git-bash 用 `cygpath -w`）
 - **chromium build 不存在 / install 下载超时** → 不要硬下载：先 `ls ~/Library/Caches/ms-playwright/` 看已有 build，按 clone-flow.md 第 0 步的版本映射把 playwright 锁到命中缓存的版本（映射实测见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）
 - **login-capture 在 SPA 上失败**（networkidle 超时 / 点了隐藏按钮 / 密码框判定误报）→ v1.4 脚本已修；仍失败时写站点本地变体（domcontentloaded + 等选择器 + 点表单 submit + cookie 判据），参照 workspace/yuzou-workbench/login-capture-local.mjs（经验见 dev-docs/experience/better-auth-spa-login-automation.md）
@@ -147,7 +223,17 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - **凭据被前端格式校验挡住 / 站点只收短信验证码或扫码** → 不要在用户名 vs 手机号之间反复试：先用 `curl` 探后端登录接口（如 `POST /base/passport/v2/login/{telephone,email}` + `GET .../validates?...`）确认账号是否存在，再改走 `scripts/manual-login.mjs` 人工登录（open browser → 用户自己填 → `echo ok > save-state.txt` 保存）。佐糖实战：用户名登录不存在，见 dev-docs/experience/uiforge-username-login-not-supported-manual-login.md
 - **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
 - `Cannot find module .../UIForge/tools/...` → UIForge submodule 未初始化：`git submodule update --init --recursive thirdparties/UIForge`
-- 登录后抓取响应数明显偏少 → token 可能过期，重跑 `login-capture.mjs` 刷新 `auth.json`
+- **Cloudflare 拦截**（`403 Attention Required` / `Sorry, you have been blocked`）→ `curl` 与**无头** Playwright 都会挂；改用 **ego-lite**（`uiforge-archive.mjs ... --ego`，本项目规则默认）或有头模式（`--headed`）。连 `sitemap.xml` 也会被限流（返回 0 条或超时）—— sitemap 也在浏览器内 `fetch` 拿，再导出清单交给 `--urls`
+- **批量抓取脚本必须容错**：`capture-all.mjs` 已内置（单 URL 失败记 `capture-failures.log` 并继续）。自写脚本用 `execFileSync` 时必须 try/catch，否则 Cloudflare 间歇拦截/超时会让**整个分片退出**，前面已抓的全白费
+- **合并大量分片不要用递归 `cpSync`**：数百分片 × 数万文件会超时（`merge-archives.mjs` 对 <=50 页级没问题）；大站用 `workspace/<站点>/fast-merge.mjs` 模式：entries 按 key 去重 + 逐文件 `copyFileSync` 跳过已存在。**合并前先备份主 `index.json`**（参数写错会把主归档写成 0 条；真丢了可从 `files/` 扫 `index.html` 重建 entries）
+- **语言切换/站内跳转跳出回放** → HTML 里的绝对 URL（包括多语言**子域名**如 `de.site.org`、跨域 iframe 域）。批量改写为相对路径：先子域后主域、带尾斜杠与不带尾斜杠各一条，避免双斜杠。改写后验证：`grep -rhoE 'https?://[a-z]{0,2}\.?site\.org' files/<主域>/ | wc -l` 应为 0；再用浏览器查 `document.querySelectorAll('a')` 的绝对链接数
+- **回放域名 404 / 打不开** → 先分三层查，不要重抓：
+  1. `portless list` —— 路由在不在？不在就是回放服务没起来（不是归档问题）
+  2. `tail workspace/<站点>/portless-serve.log` —— 0 字节说明 spawn 的子进程秒退（Windows 上 `register --start` 偶发静默失败：仍打印「启动 1 项」但进程不存在）
+  3. `node <skill>/scripts/reload-replay.mjs --site <站点名>` —— 它会杀旧进程、重启、**并且探测 HTTP 状态**；失败会自动兜底手动拉起并在真的不可达时报错退出
+  
+  归档侧要查的只有两件：`archive-*/serve.mjs` 是否存在、`index.json` 里有没有目标路径的条目（`node -e "const j=require('./index.json');console.log(j.entries.filter(e=>e.url==='https://site/').length)"`）
+
 - 完成标准：`fill-routes.mjs` 跑出**缺失路由 0**（否则等于没复刻全站）；已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
 
 ## 多 URL 合并抓取（SPA 多路由站推荐）
@@ -163,26 +249,53 @@ node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
 - 单 URL 约 1 分钟，4 并发；合并时自动丢弃「301 跳转页撞车」条目（防覆盖 index.html），并重注入登录态种子
 - 只需知道缺口就够时：`node <skill>/scripts/audit-route-coverage.mjs --archive ./archive-<站点名>`
 
-需要**手工指定**抓哪些页面时（精选页面 / 排除博客），才用 capture-all：
+需要**手工指定**抓哪些页面时（精选页面 / 排除博客），用**内置批量模式**（推荐）或 capture-all：
 
-单页 shell 多路由的 SPA 用 capture-all.mjs 逐 URL 抓取后自动合并（模板拷自 workspace/bishuxiezuo/，yuzou 实战见 examples/yuzou-workbench-example.md）：
+### 内置批量模式 `--urls`（推荐，5.2s/页、可续抓）
 
 ```bash
 # 先枚举站内路由（尤其 SPA 壳 + 静态多路由站）：只抓入口页会让其它路由回放 204 空白
 node ../../.claude/skills/uiforge-site-clone/scripts/collect-site-urls.mjs \
   --start https://site/ --start https://site/create --state ./auth.json --hover 全部工具 --out urls.txt
 
-# urls.txt 每行一个 URL（含所有 *-frame?embed=1 之类 iframe 路由与落地页）
-nohup env NODE_PATH="<common-abs>" node capture-all.mjs --out ./archive-<站点名> --state ./auth.json \
-  $(sed 's/^/ --url /' urls.txt | tr -d '\n') > capture.log 2>&1 &
-# 每 URL 约 1 分钟，定期 tail capture.log 看 [n/N] 进度；结束后自动合并为单一 index.json
+# 一次 ego 进程 + 同一个 space 顺序抓完，结果合并成单一 archive
+# 每页输出进度与 ETA；已完成 URL 记在 <out-dir>/.ego-done，中断后重跑自动续抓
+NODE_PATH="<common-abs>" node ../../thirdparties/UIForge/tools/uiforge-archive.mjs \
+  --urls urls.txt --out-dir ./archive-<站点名> --ego
 
-# 路由多（50+）时分片并行：每片单独 --out ./archive-<站点>-partN，跑完用 merge-archives.mjs 并回主归档
-# （scripts/merge-archives.mjs；4 片 50 URL 约 15 分钟）
-node merge-archives.mjs ./archive-<站点> ./archive-<站点>-part1 ./archive-<站点>-part2 ...
+# 路由很多（>200 页）时分片并行：每片单独 --out + 单独 urls 文件，跑完用 fast-merge 合并
+# 注意：ego 浏览器并发建议 ≤3 片（更多会互相抢资源，反而变慢）
+for p in 1 2 3; do
+  node ../../thirdparties/UIForge/tools/uiforge-archive.mjs --urls urls-part-$p.txt --out-dir ./archive-<站点>-part$p --ego &
+done
+node ../../.claude/skills/uiforge-site-clone/scripts/fast-merge.mjs \
+  --out ./archive-<站点> ./archive-<站点>-part1 ./archive-<站点>-part2 ./archive-<站点>-part3
 ```
 
-> 合并/补采后必须对 **所有** `files/<域名>/**/*.html` 重跑 `inject-auth-seed.mjs`，并 **重启回放服务器**（index.json 启动时一次性载入内存）。
+批量模式的关键行为：
+
+| 行为 | 说明 |
+|---|---|
+| 单进程复用 space | 省掉每页 5~8s 的进程/space 创建（实测 7.6s → **5.2s/页**） |
+| 默认禁广告域 | 导航 7.4s → 1.1s（`--no-block` 关闭） |
+| 单页失败自动重试 1 次 | 失败项记入结果而不中断整批 |
+| `.ego-done` 断点续抓 | 中断后重跑自动跳过已完成页 |
+| 进度 + ETA | 每页输出 `[n/N] ok 5.2s/页 剩余约 X 分钟` |
+
+### capture-all.mjs（旧方案，需按站点 `--state` 注入登录态时）
+
+```bash
+# 需带 storageState（Playwright 登录态）时用它；公开站/ego 模式用上面的 --urls 批量模式
+nohup env NODE_PATH="<common-abs>" node capture-all.mjs --out ./archive-<站点名> --state ./auth.json \
+  $(sed 's/^/ --url /' urls.txt | tr '\n' ' ') > capture.log 2>&1 &
+# 失败项进 <out>/capture-failures.log（单 URL 失败不会带崩整片）
+
+# 分片并行后合并
+node ../../.claude/skills/uiforge-site-clone/scripts/fast-merge.mjs \
+  --out ./archive-<站点> ./archive-<站点>-part1 ./archive-<站点>-part2
+```
+
+> 合并后必须对 **所有** `files/<域名>/**/*.html` 重跑 `inject-auth-seed.mjs`，并 **重启回放服务器**（index.json 启动时一次性载入内存）。
 >
 > **合并后必查首页标题**：301/JS 跳转路由会被存成 `index.html` 覆盖首页（经验见 dev-docs/experience/uiforge-archive-redirect-overwrites-index-html.md）；发现被覆盖就剔除指错条目、从真站 `curl` 回首页 HTML 再重注入。
 >

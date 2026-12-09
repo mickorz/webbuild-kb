@@ -128,6 +128,47 @@ node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./arch
 - `--explore` 必须加：抓取过程中自动滚动、点击页内控件，把这些交互触发的 API 数据也录进归档——探索越多，离线回放可用的交互越多
 - 结束后关注输出的响应数（scripts/css/data-API/fonts/images 分类计数），登录后抓取的 data/API 载荷应明显多于匿名抓取；明显偏少说明 token 失效，重跑第 2 步
 
+## 第 3.2 步：首页一抓完就起回放，让用户实时看（必做，不要等）
+
+**规则**：抓完入口页（哪怕只有 1 页）就**立刻**起回放并把 URL 给用户，之后所有补抓都是「边跑边看」。用户能自己刷页面看进度，不需要等几小时才看到第一眼。
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点名> --open
+```
+
+它做三件事：**杀掉该站点旧的回放实例** → 用最新归档重新起 portless 路由 → 打印（并打开）`https://<站点名>.localhost<entry>`。
+
+为什么需要专门的脚本（而不是直接 `preview/register.mjs --start`）：
+
+- `serve.mjs` 启动时把 `index.json` **一次性载入内存**，补抓/合并后不重启看不到新页面；
+- `register.mjs --start` 只负责起新进程，**不会杀旧的**（重复调用会叠进程，旧进程继续服务旧数据、甚至抢端口）。
+
+此时的状态要说清楚给用户：
+
+- 首页/入口页完整可用，可以真实交互（滚动、点按、表单、锚点）
+- 站内其它链接若未抓，会 599（serve v2）或 204（serve v1）——属预期，不是缺陷
+
+## 第 3.4 步：大站先搭骨架并验收（>500 页必做）
+
+先算规模，别赌自己能一次抓完：
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/plan-capture-tiers.mjs \
+  --start https://site/ --out ./tiers --sample 3
+```
+
+它读 sitemap（含子 sitemap，按 `games_*` / `categories` / `tags` 等来源名分层）或已有清单，输出 `urls-skeleton.txt` / `urls-theme.txt` / `urls-detail.txt` + `tier-report.md`（含每组页数与耗时估算）。
+
+| 总页数 | 做法 |
+|---|---|
+| ≤ 500 | 直接全量抓（跳过本步） |
+| 500 ~ 2000 | 先抓骨架（几十到一两百页）→ 起回放给用户看 → 确认后抓主题层 |
+| > 2000 | 同上，但**详情层必须先问用户**要哪些前缀/多少页，禁止默认全量 |
+
+骨架阶段产出的回放就是**验收点**，汇报三件事：骨架覆盖了哪些栏目、总页数、详情层待定多少页。用户回复后再继续。
+
+> 实战（sgames.org）：43,083 页 → 先问范围 → 只抓主题层 627 页（约 4 小时）；若不问直接全量，需 40+ 小时且会在 Cloudflare 限流处中断。
+
 ## 第 3.5 步：路由完整性闭环（必做，别等用户反馈）
 
 **这一步不是可选的。** 回放服务器只服务归档清单里的 URL，清单外的请求一律返回 204 空 body —— 用户点导航就是空白，看上去像「没复刻」。而只抓入口页几乎必然漏：
@@ -149,7 +190,15 @@ node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
 - picwish 实战：5 页 → 59 → 199 → sitemap 全集 294 → 367 页 HTML / 8600 条响应 / 缺失 0；没跑这步前用户报的就是「其它链接都没复刻」
 - 坑：301/JS 跳转路由会被存成 `index.html` 盖掉首页（见 dev-docs/experience/uiforge-archive-redirect-overwrites-index-html.md）；`fill-routes` 已在合并时剔除，手工合并后要 `grep -o "<title>[^<]*" files/<域名>/index.html` 自查
 
-## 第 4 步：起回放服务器并用默认浏览器打开
+## 第 4 步：补抓每一轮后刷新回放（让用户看到进展）
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <站点名>
+```
+
+用户按 F5 就能看到新抓的页面。建议每完成一轮批量抓取（或每 5~10 分钟）刷一次，**不要闷头抓完才展示**。
+
+## 第 5 步：起回放服务器并用默认浏览器打开
 
 ```bash
 cd archive-<站点名> && node serve.mjs
@@ -178,7 +227,7 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 
 镜像在 `files/` 下按真实 URL 路径存放（真实文件名与扩展名），服务器每次请求读最新文件——改镜像内文本，刷新即生效。
 
-## 第 5 步：回放验证（渲染）
+## 第 6 步：回放验证（渲染）
 
 真实浏览器打开回放 URL，检查三项：
 
@@ -188,7 +237,7 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 
 **验证时机**：SPA 懒加载 iframe / 按需拉数据的视图需要等网络请求完成（几秒级），刚 navigate 完就 `evaluate` 查 iframe src 或 innerText 会误判为空——先 sleep 数秒或等网络空闲再断言。`serve.mjs`（v1）对未捕获 URL 返回 204 空 body，network 里 204 多为未抓到的接口（telemetry 类无害，业务类要补采）。
 
-## 第 6 步：白屏修复（仅登录站需要）
+## 第 7 步：白屏修复（仅登录站需要）
 **症状**：抓取正常（响应数多）但回放全白，network 面板出现 `GET http://localhost:8787/login.html` 失败（ERR）。
 
 **根因**：站点 JS 启动时校验 localStorage 里的 token，失败则跳登录页。`--storage-state` 只在抓取时的 Playwright 上下文生效；回放用的是用户自己的浏览器，其 origin（localhost:8787）没有这些 localStorage 键 → 校验失败 → 跳 `login.html` → 镜像里没有该文件 → 404 → 白屏。详见 `dev-docs/experience/uiforge-replay-login-localstorage-whitepage.md`。
@@ -203,7 +252,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs \
 
 `--entry` 是入口 HTML 在 `files/<域名>/` 下的相对路径（如 `console/console.html`）。脚本幂等：已注入自动跳过。刷新回放页面即可看到登录后界面。
 
-## 第 6.5 步：会话 TTL 短的站——每个 URL 前重新登录
+## 第 7.5 步：会话 TTL 短的站——每个 URL 前重新登录
 
 better-auth 一类站点的会话绝对有效期可能只有 15~25 分钟。批量抓几十个 URL 时，会话一过期 SPA 就静默跳 `/login`，归档里会塞满登录页壳、API 全覆盖不到（症状：每轮补采只新增个位数条目、`/login` 条目反复出现、回放页面只剩导航）。
 
@@ -215,7 +264,7 @@ better-auth 一类站点的会话绝对有效期可能只有 15~25 分钟。批�
 node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> --state ./auth.json   --relogin "node login-capture-local.mjs" --batch 8 --concurrency 2 --sitemap --max-rounds 12
 ```
 
-## 第 7 步：交互验证与收尾
+## 第 8 步：交互验证与收尾
 
 - **iframe 视图**（`/ops-tools` 这类 → `*-frame?embed=1`）父页只有导航：验收要把 `page.frames()` 的正文合计后再与真站比，只看父页 `innerText` 会把正常页面误判为空白
 - 在回放页面至少真实点击一个交互（选项卡、编辑按钮、下拉等），确认弹出/切换的是预期内容——离线回放跑的是原站真实 JS + 缓存数据，交互应与原站一致

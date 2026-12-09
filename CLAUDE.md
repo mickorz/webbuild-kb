@@ -84,6 +84,18 @@ node .claude/skills/check-engine/scripts/check-engine.mjs --url <门户页> --cd
 4. 结论会写入目标目录的 `_capture.json`；预览页标签由 `node preview/register.mjs --games` 读取并展示。
 5. 采集游戏前**先识别再选策略**（Godot/Unity 有导出清单，可直接照单取；Three.js/Phaser/原生 Canvas 走通用录制）。
 
+## Web 浏览器任务统一走 ego-browser：`.claude/skills/ego-browser/`
+
+本仓库所有涉及网页/浏览器的任务（打开网页、抓取数据、登录站点、填表单、点按钮、截图、页面调试、UI 检查、采集复刻等），**默认一律通过 ego-browser（ego lite 浏览器）执行，不用其它浏览器工具或内置浏览器**。
+
+### 规则
+
+1. **任何浏览器任务开始前**，先运行 `ego-browser skill` 并按其输出执行（该命令由 ego lite 应用提供，打印与已装版本匹配的用法指南）。
+2. **用法来源唯一**：skill 本体在 `.claude/skills/ego-browser/`（从 `thirdparties/ego-lite/skills/ego-browser/` 同步而来，固定 REF-006 commit）；升级时从对应 commit 重新复制，不手改。
+3. **`ego-browser` 命令找不到时**：读 `.claude/skills/ego-browser/references/install.md` 按步骤安装（Windows 见 `install-windows.md`），装好后回到原任务继续。
+4. **清 Cookie/缓存/存储前**必读 `.claude/skills/ego-browser/references/clearing-state.md`，部分清除会波及整个浏览器配置。
+5. Agent 在自己的 Space 里操作，不抢用户的标签页；结果以 snapshot 为准，不凭观感猜页面内容。
+
 ## 第三方参考项目：`thirdparties/` 与清单 `thirdparties/REFERENCES.md`
 
 `thirdparties/` 存放只读的外部参考项目（本地目录或 Git Submodule）；`thirdparties/REFERENCES.md` 是参考项目清单（地址、License、固定 commit、研究目的），随仓库入库。
@@ -91,7 +103,8 @@ node .claude/skills/check-engine/scripts/check-engine.mjs --url <门户页> --cd
 ### 规则
 
 1. **引入必登记**：每引入一个第三方项目（无论本地目录还是 Submodule），必须同步更新 `thirdparties/REFERENCES.md`：ID（REF-xxx 连续编号）、仓库地址、本地路径、固定 commit、License、复用策略、研究目的。
-2. **只读参考**：仅用于查阅方法论、模板和文档结构，不得直接修改任何第三方项目内容。
+2. **只读参考**：默认仅用于查阅方法论、模板和文档结构，不得直接修改第三方项目内容。
+   - **例外：自有 fork 子模块允许修改**。若子模块 origin 指向自己的 fork（当前：`thirdparties/UIForge` → `github.com/mickorz/UIForge`、`thirdparties/portless` → `github.com/mickorz/portless`，均已在 `REFERENCES.md` 标注「用户 fork，可修改」），允许直接修改、提交并 push 到该 fork；改完同步更新 `REFERENCES.md` 的固定 commit 与变更说明，并在主仓库提交新 commit 引用。非 fork 的第三方仓库（browser-bridge、Agent-Reach、ego-lite、PrprprWarp 等）仍严格遵守只读。
 3. **Submodule 固定 commit**：Submodule 固定明确 commit 并随仓库提交（克隆后 `git submodule update --init --recursive` 还原）；`.gitignore` 默认不忽略 `thirdparties/`，直接引入即可；不入库的本地只读目录单独追加 ignore 条目。
 4. **升级方式**：本地目录用重新下载/克隆覆盖；Submodule 用 `git submodule update --remote` 固定新 commit 并更新清单。
 5. **复用前检查**：复用第三方代码前核对其 License 与版权声明；无 License 的仓库只读研究、禁止复制代码。
