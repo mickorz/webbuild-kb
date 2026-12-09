@@ -9,7 +9,7 @@
 	url = https://github.com/vitalysim/browser-bridge
 [submodule "thirdparties/portless"]
 	path = thirdparties/portless
-	url = https://github.com/vercel-labs/portless.git
+	url = https://github.com/mickorz/portless.git
 	branch = main
 [submodule "thirdparties/Agent-Reach"]
 	path = thirdparties/Agent-Reach
