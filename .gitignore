@@ -73,6 +73,8 @@ workspace/*/game-local/
 
 # 离线小游戏产物（game-clone skill）：workspace/game-clone/<平台>/<游戏>/
 workspace/game-clone/*/*/
+# 例外：独立站单文件游戏入库备份（体量小且不可重新采集脚本化价值低，采一次用一次）
+!workspace/game-clone/standalone/antpixelpuzzle/
 
 dev-examples/crazygames-hot/hot-engines.json
 

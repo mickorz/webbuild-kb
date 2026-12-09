@@ -1,0 +1,25 @@
+{
+ "source": "https://antpixelpuzzle.com/",
+ "platform": "standalone",
+ "engine": {
+  "id": "canvas",
+  "name": "原生 Canvas（单文件内联 JS，seed 程序化生成关卡）",
+  "evidence": [
+   "html: 2.0MB 内联 <script>，无引擎特征（无 GODOT_CONFIG/createUnityInstance/c3runtime/Phaser/PIXI）",
+   "code: hash()/seed 共 1600+ 处引用，720 关程序化生成",
+   "canvas: #board #parade #arcCv"
+  ]
+ },
+ "engineProbe": {
+  "id": "canvas",
+  "evidence": [
+   "html:inline-script",
+   "canvas:#board"
+  ]
+ },
+ "strategy": "static-download",
+ "files": 244,
+ "bytes": 10307144,
+ "notes": "独立域名单文件游戏，同源自包含，静态落盘；字体已本地化(193 woff2)；gtag//api beacon 离线静默失败无影响",
+ "verified": "2026-12-09 ego-browser 实测：字体/缩略图/二维码渲染正常；进每日关、4 连教学、2 次拿盒（方块消耗+计数递减+槽位入盒+蚁迹渲染）全通；唯一 404 为 /api/ads-config 运行时 API，离线预期"
+}
