@@ -165,3 +165,19 @@ dev-docs/research/game-template/<游戏slug>/
 - [ ] 页面元数据与代码 / 运行时数据的差异被明确指出并以运行时为准
 - [ ] 真实运行逻辑与模拟 / 求解代码被明确区分
 - [ ] 原始游戏目录文件清单前后一致（`git status` 干净）
+
+
+## 阶段一工作流：需求基座文档（v0.4）
+
+在完成源码逆向分析（00-06 文档）后，将分析成果**转化为需求语言**，产出
+`GAME_TEMPLATE_REQUIREMENTS.md`（12 章固定结构，模板见
+[references/template-requirements-template.md](references/template-requirements-template.md)）。
+
+要点：
+- **需求语言而非代码语言**：模块条目写功能/输入/输出/依赖/可变性/源码位置，不罗列函数名
+- **事实与推断分离**：REQ-BASE-* 编号 + 行号证据 + A/B/C 分级；推断项标「未确认问题」
+- **可变边界是核心资产**：第 10 章矩阵（保留/配置化/替换/扩展/重构）供变体需求推导消费
+- **脱离对话可用**：文档被 `game-variant-requirements` skill 独立消费，不依赖本对话上下文
+- **不含变体信息**：只描述「这款游戏有什么能力、边界在哪」
+
+已验证样本：`dev-docs/research/game-template/antpixelpuzzle/GAME_TEMPLATE_REQUIREMENTS.md`（85 条 REQ-BASE）
