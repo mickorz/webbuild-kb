@@ -172,7 +172,9 @@ async function visibleLayer(page, sample, results) {
       // 等结算界面
       await page.waitForFunction(() => over && !document.querySelector('#winBox').hidden || over && !document.querySelector('#loseBox').hidden, null, { timeout: 180000, polling: 250 })
       const state = await page.evaluate(() => ({ over, left, winShown: !document.querySelector('#winBox').hidden, loseShown: !document.querySelector('#loseBox').hidden, stars: document.querySelector('#winStars') ? document.querySelector('#winStars').textContent : '' }))
-      rec.win = state.winShown && !state.loseShown && state.left === 0
+      // 三星断言（GTA-4 Batch 0）：胜利界面 + 失败隐藏 + 剩余为零 + 恰好三星
+      rec.win = state.winShown && !state.loseShown && state.left === 0 && (state.stars.match(/★/g) || []).length === 3
+      rec.stars = (state.stars.match(/★/g) || []).length
       rec.state = state
       const shot = path.join(outDir, 'screenshots', `visible-${String(n).padStart(3, '0')}-${rec.win ? 'win' : 'lose'}.png`)
       await page.screenshot({ path: shot })

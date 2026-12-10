@@ -4,10 +4,18 @@
  "baseSha256": "b3a0a6e10c8a18bfcbe1cd14bdc18cd6565d1f0074d22c15763e3f8e98dc26f7",
  "levels": 5,
  "solutionKeys": 5,
+ "levelFingerprints": {
+  "1": "1yu817o",
+  "2": "1ga2cox",
+  "3": "jic50k",
+  "4": "ruosh6",
+  "5": "1uf1mnn"
+ },
  "compose": {
   "foodsReplaced": {
    "from": 1256411,
-   "to": 4069
+   "to": 4069,
+   "switches": []
   },
   "chaptersReplaced": {
    "count": 1
@@ -41,9 +49,14 @@
     "count": 3
    }
   },
-  "theme": 9
+  "theme": 9,
+  "isolationRemovedBytes": 3132,
+  "resourcesClosed": {
+   "fonts": 197,
+   "cssRefs": 197
+  }
  },
- "outputSha256": "d2b3be1b9c33667afcc08f1b849cf25a7330266ed6ed9d88e5d0e496cc55a539",
+ "outputSha256": "0e095b907fe3e73a940dd450cbf37a94d04c85da0511842bfc4ff841b4ae2ffc",
  "levelsFingerprintSource": "levels.variant.mjs@f64c185d4f22",
  "variantJsonSource": "35f9e4351efd"
 }

@@ -73,7 +73,8 @@ check('pal/build 字符集静态预警', charsetWarn.length === 0, charsetWarn.j
 // 5. 解序列覆盖：solution.json 覆盖全部关卡且非空
 const solFile = path.join(varDir, 'solution.json')
 if (!skipBrowser) {
-  const sol = fs.existsSync(solFile) ? JSON.parse(fs.readFileSync(solFile, 'utf8')) : null
+  const solData = fs.existsSync(solFile) ? JSON.parse(fs.readFileSync(solFile, 'utf8')) : null
+  const sol = solData ? (solData.solutions || solData) : null
   check('解序列覆盖全部关卡', !!sol && LEVELS.every((_, i) => (sol[String(i + 1)] || '').length > 0), sol ? `${Object.keys(sol).length}/${LEVELS.length}` : '缺 solution.json')
 }
 
@@ -89,7 +90,7 @@ if (!skipBrowser) {
     const turboPass = res.turbo.filter(x => x.win).length
     check('变体关卡全部通过 turbo 真实引擎验证', turboPass === res.turbo.length && turboPass === LEVELS.length, `${turboPass}/${res.turbo.length}`)
     const vis = res.visible || []
-    check('至少一关通过 visible 真实点击（winShown + 三星）', vis.length >= 1 && vis.every(v => v.win), vis.map(v => `L${v.n}:${v.win ? 'win' : 'lose'}`).join(' '))
+    check('至少一关通过 visible 真实点击（胜利界面+剩余零+恰好三星）', vis.length >= 1 && vis.every(v => v.win && v.stars === 3), vis.map(v => `L${v.n}:${v.win ? 'win' : 'lose'}/${v.stars ?? '?'}星`).join(' '))
   }
 }
 

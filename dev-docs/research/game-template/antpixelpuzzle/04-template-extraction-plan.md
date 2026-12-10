@@ -98,13 +98,24 @@ export const LEVELS = [
 
 验证数据口径约定（防混滑）：L3 turbo 是真实游戏引擎函数执行，不是真实鼠标点击；L4 才验证输入链路。
 
-## 7. 分阶段实施（对应用户的四轮计划）
+## 7. 构建器能力矩阵（GTA-4 Batch 0 后）
 
-| 轮 | 交付 | 本方案对应件 |
-|----|------|-------------|
-| 第二轮 验证分析准确性 | ego-browser 自动回归脚本（SOLVED 重放） | §6 动态抽样 |
-| 第三轮 提取第一个模板 | variant.json + levels 变体生成 + 主题色板外置 + 构建合成脚本 | §2 §3 |
-| 第四轮 生产第二款游戏 | 一个完整变体（建议 60-120 关：3-6 章新主题像素画 + 全机制保留） | §4 工作流 + §6 回归 |
+| 能力 | 状态 | 说明 |
+|------|------|------|
+| variant.json / levels.variant.mjs 配置化 | ✅ 已实现 | 六要素关卡 + 主题 + 存档键族 |
+| build() 序列化注入 | ✅ 已实现 | 方法简写转命名函数表达式，vm 自校验 |
+| 解生成（smartPlay 外层复刻） | ✅ 已实现 | solution.json 含序列 + 逐关 levelPrint 指纹 |
+| 每日池契约 | ✅ 已实现 | 必填 + 池 id ⊆ 变体关卡 id（缺失即报错） |
+| 机制开关（mechSwitches） | ✅ 已实现 | FOODS.<x>Off 注入，白名单 10 个开关校验 |
+| 资源闭包 | ✅ 已实现 | fonts.css/fonts/ QR 图复制 + 字体引用完整性检查 |
+| 原作隔离 | ✅ 已实现 | ld+json/gtag/ads/canonical/og/twitter 删除，description 替换 |
+| boot 异常断言 | ✅ 已实现 | validate 检查 pageerror 空栈 |
+| 三星自动断言 | ✅ 已实现 | 胜利界面+失败隐藏+剩余零+恰好三颗 |
+| i18n 文案替换 | 🔶 预留（GTA-4 Batch 1 实装） | i18nOverrides 字段已预留，机制已定位（zh-CN 单行大对象） |
+| groundCache 地面主题色 | 🔶 预留（Batch 1） | buildGround 硬编码色清单已摸清 |
+| SEO 缩略图生成 | 🔶 预留（Batch 1） | img/levels/ 由 drawArt 截图 |
+| 图片导入型关卡 DSL | ❌ 未实现（路线图外） | 像素画仍走 build() 代码形态 |
+| 多引擎支持 | ❌ 未实现 | Engine Profile 按需新增 |
 
 ## 8. 风险与已知上限
 

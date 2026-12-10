@@ -120,13 +120,14 @@ async function solveLevels() {
         }
         return { win: false, prefix }
       }
-      const out = {}
+      const out = {}, fps = {}
       for (let n = 1; n <= VL.length; n++) {
         const sp = speed, snd = Sound.on
         quietFx = true; Sound.on = false; replaying = true; speed = 30
-        let seq = null, win = false, err = null
+        let seq = null, win = false, err = null, fp = null
         try {
           loadLevel(n - 1, true); layout()
+          fp = levelPrint(LV)
           const r = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
           win = r.win && r.prefix.length > 0
           seq = r.prefix
@@ -134,10 +135,11 @@ async function solveLevels() {
         } catch (e) { err = String(e) }
         finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
         out[String(n)] = win ? seq.join('') : ''
-        console.log(`  解 L${n}: ${win ? seq.length + ' 步' : 'FAIL ' + err}`)
+        fps[String(n)] = fp
+        console.log(`  解 L${n}: ${win ? seq.length + ' 步' : 'FAIL ' + err}（指纹 ${fp}）`)
         if (!win) throw new Error(`第 ${n} 关解生成失败：${err}`)
       }
-      return out
+      return { solutions: out, fingerprints: fps }
     }, '(' + serializeJS(LEVELS) + ')')
     await browser.close()
     return solutions
@@ -159,11 +161,14 @@ function compose(solutions) {
   let out = html
   const stats = {}
 
-  // 1. FOODS 替换（尾锚：LEVEL GENERATION banner，全文件唯一）
+  // 1. FOODS 替换（尾锚：LEVEL GENERATION banner，全文件唯一）+ 机制开关注入（原作逃生口，白名单校验）
+  const ALLOWED_SWITCHES = ['bellOff', 'blastOff', 'bogoOff', 'bridgeOff', 'frostOff', 'magnetOff', 'mergeOff', 'refundOff', 'uturnOff', 'zipOff']
+  const mechStmts = Object.entries(variant.mechSwitches || {})
+  for (const [k] of mechStmts) if (!ALLOWED_SWITCHES.includes(k)) throw new Error(`未知机制开关 FOODS.${k}（可用：${ALLOWED_SWITCHES.join(',')}）`)
   const [fs_, fe_] = locateByAnchor(out, 'const FOODS=', '/* ================= LEVEL GENERATION')
-  const foodsSrc = 'const FOODS=' + serializeJS(LEVELS) + ';'
+  const foodsSrc = 'const FOODS=' + serializeJS(LEVELS) + ';' + mechStmts.map(([k, v]) => `FOODS.${k}=${serializeJS(v)}`).join('')
   out = out.slice(0, fs_) + foodsSrc + out.slice(fe_)
-  stats.foodsReplaced = { from: fe_ - fs_, to: foodsSrc.length }
+  stats.foodsReplaced = { from: fe_ - fs_, to: foodsSrc.length, switches: Object.keys(variant.mechSwitches || {}) }
 
   // 2. CHAPTERS 替换（尾锚：Level thumbnails 注释；一章 20 关，末章收尾）
   const n = LEVELS.length
@@ -180,15 +185,17 @@ function compose(solutions) {
   out = out.replace(/window\.SOLVED=\{[\s\S]*?\};/, solSrc)
   stats.solvedLen = solSrc.length
 
-  // 3.5 每日池替换：原作池是原作 slug，变体不换则 renderMenu→dailyCard 查空池炸 boot（GTA-3 实测）
-  if (variant.dailyPools) {
-    for (const [k, pool] of Object.entries(variant.dailyPools)) {
-      const name = k === 'easy' ? 'DAILY_EASY' : 'DAILY_HARD'
-      const re = new RegExp('const ' + name + '=\\[[^\\]]*\\];')
-      if (!re.test(out)) throw new Error(`找不到 ${name} 池注入点`)
-      out = out.replace(re, `const ${name}=` + serializeJS(pool) + ';')
-      stats['pool_' + name] = pool.length
-    }
+  // 3.5 每日池替换（必填契约：缺失即报错；池内 id 必须存在于变体关卡，否则 dailyCard 炸 boot——GTA-3 实测）
+  if (!variant.dailyPools || !variant.dailyPools.easy) throw new Error('variant.json 缺少 dailyPools.easy（原作池 slug 在变体 FOODS 中不存在，会炸 boot）')
+  const ids = new Set(LEVELS.map(F => F.id))
+  for (const [k, pool] of Object.entries(variant.dailyPools)) {
+    const missing = pool.filter(id => !ids.has(id))
+    if (missing.length) throw new Error(`dailyPools.${k} 中的关卡 id 不存在于变体关卡：${missing.join(',')}`)
+    const name = k === 'easy' ? 'DAILY_EASY' : 'DAILY_HARD'
+    const re = new RegExp('const ' + name + '=\\[[^\\]]*\\];')
+    if (!re.test(out)) throw new Error(`找不到 ${name} 池注入点`)
+    out = out.replace(re, `const ${name}=` + serializeJS(pool) + ';')
+    stats['pool_' + name] = pool.length
   }
 
   // 4. 存档键族替换（全量字面量）
@@ -213,8 +220,20 @@ function compose(solutions) {
     out = out.slice(0, rs) + root + out.slice(re_)
   }
 
-  // 6. 标题
-  if (variant.title) out = out.replace(/<title>[^<]*<\/title>/, `<title>${variant.title}</title>`)
+  // 6. 标题 + 原作身份/外联隔离（GTA-4 Batch 0：SEO meta、结构化数据、统计与广告全清）
+  if (variant.title) {
+    out = out.replace(/<title>[^<]*<\/title>/, `<title>${variant.title}</title>`)
+    out = out.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${variant.title}">`)
+  }
+  const isoBefore = out.length
+  out = out.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '')      // ld+json VideoGame/FAQ（原作身份）
+  out = out.replace(/<script async src="https:\/\/www\.googletagmanager\.com[^>]*><\/script>\s*/g, '')  // gtag 外联
+  out = out.replace(/<script>window\.dataLayer[\s\S]*?<\/script>\s*/g, '')                     // gtag consent
+  out = out.replace(/<script>window\.ADS_MODE='game';<\/script><script defer src="\/assets\/ads[^<]*<\/script>\s*/g, '') // 广告
+  out = out.replace(/<link rel="canonical"[^>]*>\s*/g, '')
+  out = out.replace(/<meta property="og:[^>]*>\s*/g, '')
+  out = out.replace(/<meta name="twitter:[^>]*>\s*/g, '')
+  stats.isolationRemovedBytes = isoBefore - out.length
 
   // 语法自校验：主脚本能通过 vm 解析（不执行）
   const sm = out.match(/<script>([\s\S]*?)<\/script>/g) || []
@@ -231,11 +250,18 @@ function compose(solutions) {
 async function main() {
   const baseShaNow = crypto.createHash('sha256').update(fs.readFileSync(path.join(BASE_DIR, 'index.html'))).digest('hex')
 
-  // 解序列：已有 solution.json 用之；否则 --solve 生成（--skip-solve 跳过用于纯文本试验）
-  let solutions = null
+  // 解序列：已有 solution.json 用之（含逐关指纹）；否则 --solve 生成
+  let solutions = null, fingerprints = {}
   const solFile = path.join(varDir, 'solution.json')
-  if (fs.existsSync(solFile)) { solutions = JSON.parse(fs.readFileSync(solFile, 'utf8')); console.log(`解序列：读取 ${path.basename(solFile)}（${Object.keys(solutions).length} 关）`) }
-  else if (solveOnly || !has('--skip-solve')) { console.log('解序列：真实引擎贪心生成中...'); solutions = await solveLevels(); fs.writeFileSync(solFile, JSON.stringify(solutions, null, 1)); console.log(`  已写入 ${path.basename(solFile)}`) }
+  if (fs.existsSync(solFile)) {
+    const solData = JSON.parse(fs.readFileSync(solFile, 'utf8'))
+    solutions = solData.solutions || solData; fingerprints = solData.fingerprints || {}
+    console.log(`解序列：读取 ${path.basename(solFile)}（${Object.keys(solutions).length} 关，${Object.keys(fingerprints).length} 条指纹）`)
+  } else if (solveOnly || !has('--skip-solve')) {
+    console.log('解序列：smartPlay 搜索中（真实游戏环境加载关卡 → fastSim look-ahead 搜索 → turbo 全量确认）...')
+    const r = await solveLevels(); solutions = r.solutions; fingerprints = r.fingerprints
+    fs.writeFileSync(solFile, JSON.stringify({ solutions, fingerprints }, null, 1)); console.log(`  已写入 ${path.basename(solFile)}`)
+  }
   else console.log('解序列：--skip-solve，SOLVED 置空（仅用于结构试验，不可游玩验证）')
 
   const { out, beforeSha, afterSha, stats } = compose(solutions)
@@ -249,14 +275,31 @@ async function main() {
     baseSha256: baseShaNow,            // 基础源码指纹（validate 核对只读性）
     levels: LEVELS.length,
     solutionKeys: Object.keys(solutions || {}).length,
+    levelFingerprints: fingerprints,   // 逐关 levelPrint（解序列与关卡版本的绑定追溯）
     compose: stats,
     outputSha256: afterSha,
     levelsFingerprintSource: 'levels.variant.mjs@' + crypto.createHash('sha256').update(fs.readFileSync(path.join(varDir, 'levels.variant.mjs'))).digest('hex').slice(0, 12),
     variantJsonSource: crypto.createHash('sha256').update(fs.readFileSync(path.join(varDir, 'variant.json'))).digest('hex').slice(0, 12),
   }
+
+  // 资源闭包：运行必需资源复制（白名单式，避免 SEO 内页链接误报）+ 完整性检查
+  fs.cpSync(path.join(BASE_DIR, 'fonts.css'), path.join(outDir, 'fonts.css'))
+  fs.cpSync(path.join(BASE_DIR, 'fonts'), path.join(outDir, 'fonts'), { recursive: true })
+  if (fs.existsSync(path.join(BASE_DIR, 'img', 'minigame-qr.png'))) {
+    fs.mkdirSync(path.join(outDir, 'img'), { recursive: true })
+    fs.cpSync(path.join(BASE_DIR, 'img', 'minigame-qr.png'), path.join(outDir, 'img', 'minigame-qr.png'))
+  }
+  const missing = []
+  if (!fs.existsSync(path.join(outDir, 'fonts.css'))) missing.push('fonts.css')
+  const cssRefs = [...new Set([...fs.readFileSync(path.join(outDir, 'fonts.css'), 'utf8').matchAll(/\.\/fonts\/[^)]+/g)].map(m => m[0]))]
+  for (const ref of cssRefs) if (!fs.existsSync(path.join(outDir, ref))) missing.push(ref)
+  if (out.includes('/img/minigame-qr.png') && !fs.existsSync(path.join(outDir, 'img', 'minigame-qr.png'))) missing.push('/img/minigame-qr.png')
+  if (missing.length) throw new Error('产物资源闭包不完整，缺失：' + missing.join(', '))
+  stats.resourcesClosed = { fonts: fs.readdirSync(path.join(outDir, 'fonts')).length, cssRefs: cssRefs.length }
   fs.writeFileSync(path.join(outDir, 'build-meta.json'), JSON.stringify(meta, null, 1))
+
   console.log(`构建完成 → ${path.relative(REPO, outDir)}`)
-  console.log(`  关卡 ${LEVELS.length} · 解 ${meta.solutionKeys} · 基础源码 SHA ${baseShaNow.slice(0, 12)} · 产物 SHA ${afterSha.slice(0, 12)}`)
+  console.log(`  关卡 ${LEVELS.length} · 解 ${meta.solutionKeys} · 基础源码 SHA ${baseShaNow.slice(0, 12)} · 产物 SHA ${afterSha.slice(0, 12)} · 资源闭包 ${cssRefs.length} 字体引用完整`)
   process.exit(0)
 }
 
