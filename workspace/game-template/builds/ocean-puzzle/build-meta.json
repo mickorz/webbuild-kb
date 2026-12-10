@@ -2,8 +2,8 @@
  "variant": "ocean-puzzle",
  "baseDir": "workspace\\game-clone\\standalone\\antpixelpuzzle",
  "baseSha256": "b3a0a6e10c8a18bfcbe1cd14bdc18cd6565d1f0074d22c15763e3f8e98dc26f7",
- "levels": 20,
- "solutionKeys": 20,
+ "levels": 60,
+ "solutionKeys": 60,
  "solveStats": null,
  "levelFingerprints": {
   "1": "1yu817o",
@@ -25,20 +25,60 @@
   "17": "1fsck9q",
   "18": "1b85yc8",
   "19": "dlbiy4",
-  "20": "1y3acvm"
+  "20": "1y3acvm",
+  "21": "pc26g0",
+  "22": "1qkvjlt",
+  "23": "1kve1f1",
+  "24": "n7smfo",
+  "25": "1hvar80",
+  "26": "118hsi7",
+  "27": "9d5a6j",
+  "28": "110wzam",
+  "29": "1lj6e4h",
+  "30": "163qtxu",
+  "31": "2hu1ue",
+  "32": "8f1oof",
+  "33": "14aaboa",
+  "34": "gxg282",
+  "35": "qk1hj8",
+  "36": "1gy9etm",
+  "37": "clzxjf",
+  "38": "rbd2gy",
+  "39": "10vjxsg",
+  "40": "1wlekgh",
+  "41": "57kv7t",
+  "42": "1ojqbys",
+  "43": "1c8b3za",
+  "44": "f0hn4h",
+  "45": "1kejgmb",
+  "46": "1goc6t6",
+  "47": "1jb7vr",
+  "48": "hyhyeu",
+  "49": "1d466qq",
+  "50": "cqj0zn",
+  "51": "18n1m7d",
+  "52": "152no9h",
+  "53": "1n58zh4",
+  "54": "10li2nx",
+  "55": "1sarinz",
+  "56": "eo1tsq",
+  "57": "27fco3",
+  "58": "ak31tf",
+  "59": "1j1f0a9",
+  "60": "j3xgj9"
  },
  "compose": {
   "foodsReplaced": {
    "from": 1256411,
-   "to": 15159,
+   "to": 39840,
    "switches": []
   },
   "chaptersReplaced": {
-   "count": 1
+   "count": 3
   },
-  "solvedLen": 513,
-  "pool_DAILY_EASY": 5,
-  "pool_DAILY_HARD": 0,
+  "solvedLen": 1464,
+  "pool_DAILY_EASY": 40,
+  "pool_DAILY_HARD": 20,
   "keys": {
    "crumb-colony-v2": {
     "to": "oceanpuzzle-v2",
@@ -158,14 +198,15 @@
     "count": 1
    }
   },
+  "injectCss": 77,
   "isolationRemovedBytes": 3133,
   "resourcesClosed": {
    "fonts": 197,
    "cssRefs": 197
   },
-  "thumbs": 1
+  "thumbs": 3
  },
- "outputSha256": "1f3cc83490aafa8c1f5cc9d153aecac913ded8b404d49693a0f4ecea0e1dc9df",
- "levelsFingerprintSource": "levels.variant.mjs@fb53deca3a6c",
- "variantJsonSource": "73b2ef271c72"
+ "outputSha256": "a98dc09955d8676bd785ce78943defce41fefc09984b9c4167ce586671dce0a8",
+ "levelsFingerprintSource": "levels.variant.mjs@6c6c6d586974",
+ "variantJsonSource": "2d3473ea6e73"
 }

@@ -112,9 +112,9 @@ async function solveLevels() {
     // （全局词法变量无变化，泄漏点未定位——规避：每关全新 browser context，确定性恢复）
     // 解生成两段式：① smartPlay 外层复刻（fastSim look-ahead 搜完整固定解）→ ② 真实引擎回放校验
     // （fastSim 偏乐观，原作 verify 纪律：候选解必须真实回放通过才算 SOLVED；失败换 seed 重搜）
-    const solveOne = async (n) => {
+    const solveOne = async (n, seedOverride) => {
       const { ctx, page } = await makePage()
-      const r = await page.evaluate(({ n, LEVELS_SRC }) => {
+      const r = await page.evaluate(({ n, seedOverride, LEVELS_SRC }) => {
         const VL = eval(LEVELS_SRC)
         FOODS.length = VL.length
         for (let i = 0; i < VL.length; i++) FOODS[i] = VL[i]
@@ -126,8 +126,8 @@ async function solveLevels() {
         const turboReplay = (seqArr) => {
           const win0 = () => { if (over) return left === 0; return false }
           let s2 = 0, it2 = 0, stopped2 = 'end', w = false
-          loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
-          loadLevel(n - 1, true); layout()
+          const fps = []
+          for (let k = 0; k < 12; k++) { loadLevel(n - 1, true); layout(); const f = levelPrint(LV); if (fps.length && fps[fps.length - 1] === f) break; fps.push(f) }  // fp 稳定化
           while (it2 < 200000) {
             it2++
             if (over) { w = left === 0; break }
@@ -164,13 +164,13 @@ async function solveLevels() {
           return { win: false, prefix }
         }
         try {
-          const seeds = [null, 777, 1544, 2311, 3088, 3855]
+          const seeds = [seedOverride, 777, 1544, 2311, 3088, 3855]
           for (const sd of seeds) {
             tries++
             if (sd != null) FOODS[n - 1].diff.seed = sd
-            loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
-            loadLevel(n - 1, true); layout()
-            fp = levelPrint(LV)
+            const fps = []
+            for (let k = 0; k < 12; k++) { loadLevel(n - 1, true); layout(); const f = levelPrint(LV); if (fps.length && fps[fps.length - 1] === f) break; fps.push(f) }  // fp 稳定化
+            fp = fps[fps.length - 1]
             const s0 = performance.now()
             const cand = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
             solveMs += performance.now() - s0
@@ -184,13 +184,13 @@ async function solveLevels() {
         } catch (e) { err = String(e) }
         finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
         return { seq, win, err, fp, tries, effectiveSeed: FOODS[n - 1].diff.seed, solveMs: Math.round(solveMs), verifyMs: Math.round(verifyMs), totalMs: Math.round(performance.now() - t0) }
-      }, { n, LEVELS_SRC })
+      }, { n, seedOverride, LEVELS_SRC })
       await ctx.close()
       return r
     }
     const out = {}, fps = {}, statsPerLevel = {}, seedUpdates = []
     for (let n = 1; n <= LEVELS.length; n++) {
-      const r = await solveOne(n)
+      const r = await solveOne(n, undefined)
       const win = r.win && r.seq && r.seq.length > 0
       out[String(n)] = win ? r.seq.join('') : ''
       fps[String(n)] = r.fp
@@ -294,6 +294,12 @@ function compose(solutions) {
       out = out.replace(re, () => newH)
       stats.ground[oldH] = { to: newH, count: c }
     }
+  }
+
+  // 6.8 变体自定义 CSS 注入（GTA-5 Batch 2：parade 底色/微信入口隐藏等视觉隔离）
+  if (variant.theme && variant.theme.injectCss) {
+    out = out.replace('</head>', `<style>/* variant inject */ ${variant.theme.injectCss}</style></head>`)
+    stats.injectCss = variant.theme.injectCss.length
   }
 
   // 7. 标题 + 原作身份/外联隔离（GTA-4 Batch 0：SEO meta、结构化数据、统计与广告全清）

@@ -26,7 +26,8 @@
       "#6b4a2e": "#16405e",
       "#3a2414": "#0e2c46",
       "#160c06": "#081a2e"
-    }
+    },
+    "injectCss": "#parade{background:#0e2c46} .wxside,.wx-chip,.wxnudge{display:none!important}"
   },
   "i18n": {
     "text": {
@@ -50,9 +51,65 @@
       "starfish",
       "jellyfish",
       "crab",
-      "tangfish"
+      "tangfish",
+      "pufferfish",
+      "seahorse",
+      "octopus",
+      "seaturtle",
+      "angelfish",
+      "whale",
+      "lionfish",
+      "moray",
+      "shrimp",
+      "squid",
+      "swordfish",
+      "lumjelly",
+      "anchor",
+      "pearlshell",
+      "butterflyfish",
+      "triggerfish",
+      "cleaner-shrimp",
+      "parrotfish",
+      "surgeonfish",
+      "boxfish",
+      "sea-slug",
+      "trumpetfish",
+      "grouper",
+      "coral-branch",
+      "sea-fan",
+      "giant-clam",
+      "hermit-crab",
+      "lanternfish",
+      "anglerfish",
+      "giant-squid",
+      "oarfish",
+      "monkfish",
+      "sea-spider",
+      "silverfish",
+      "isopod"
     ],
-    "hard": []
+    "hard": [
+      "mantaray",
+      "angelfish",
+      "lobster",
+      "electric-eel",
+      "porcupinefish",
+      "devilfish",
+      "blue-anemone",
+      "coral-garden",
+      "deep-octopus",
+      "chimaera",
+      "lancetfish",
+      "gulper-eel",
+      "yeti-crab",
+      "siphonophore",
+      "goblin-shark",
+      "pillar-pipe",
+      "scorpionfish",
+      "deep-lobster",
+      "ghost-fish",
+      "kraken"
+    ]
   },
   "notes": "GTA-4 演示变体：海洋主题完整化（主题色/地面色/i18n/缩略图），保留全部原作玩法与机制"
 }

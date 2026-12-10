@@ -19,7 +19,47 @@
   "17": "001213200123",
   "18": "000111222333",
   "19": "00001112223333",
-  "20": "00011122333"
+  "20": "00011122333",
+  "21": "0000121122333",
+  "22": "000111222333",
+  "23": "000111222333",
+  "24": "00001111222333",
+  "25": "000111222333",
+  "26": "00001112223333",
+  "27": "0001112223333",
+  "28": "000111222333",
+  "29": "000111122223333",
+  "30": "000120113333",
+  "31": "00112233",
+  "32": "00011222333",
+  "33": "00011222333",
+  "34": "0011230223",
+  "35": "0001122233",
+  "36": "0001112322",
+  "37": "121332000",
+  "38": "1000123223",
+  "39": "010122332",
+  "40": "112233000001122",
+  "41": "001112233",
+  "42": "000111222333",
+  "43": "0000111122223333",
+  "44": "000011112222333",
+  "45": "00001112223333",
+  "46": "00012113323",
+  "47": "00111222333",
+  "48": "01002322",
+  "49": "10000112233223",
+  "50": "000001211113333",
+  "51": "0011122333",
+  "52": "01023202",
+  "53": "0001123213",
+  "54": "10010123222",
+  "55": "000011112222333",
+  "56": "000121113322",
+  "57": "01000232123",
+  "58": "0100222333",
+  "59": "100023223",
+  "60": "010001022222333333"
  },
  "fingerprints": {
   "1": "1yu817o",
@@ -41,155 +81,469 @@
   "17": "1fsck9q",
   "18": "1b85yc8",
   "19": "dlbiy4",
-  "20": "1y3acvm"
+  "20": "1y3acvm",
+  "21": "pc26g0",
+  "22": "1qkvjlt",
+  "23": "1kve1f1",
+  "24": "n7smfo",
+  "25": "1hvar80",
+  "26": "118hsi7",
+  "27": "9d5a6j",
+  "28": "110wzam",
+  "29": "1lj6e4h",
+  "30": "163qtxu",
+  "31": "2hu1ue",
+  "32": "8f1oof",
+  "33": "14aaboa",
+  "34": "gxg282",
+  "35": "qk1hj8",
+  "36": "1gy9etm",
+  "37": "clzxjf",
+  "38": "rbd2gy",
+  "39": "10vjxsg",
+  "40": "1wlekgh",
+  "41": "57kv7t",
+  "42": "1ojqbys",
+  "43": "1c8b3za",
+  "44": "f0hn4h",
+  "45": "1kejgmb",
+  "46": "1goc6t6",
+  "47": "1jb7vr",
+  "48": "hyhyeu",
+  "49": "1d466qq",
+  "50": "cqj0zn",
+  "51": "18n1m7d",
+  "52": "152no9h",
+  "53": "1n58zh4",
+  "54": "10li2nx",
+  "55": "1sarinz",
+  "56": "eo1tsq",
+  "57": "27fco3",
+  "58": "ak31tf",
+  "59": "1j1f0a9",
+  "60": "j3xgj9"
  },
  "statsPerLevel": {
   "1": {
    "taps": 15,
    "tries": 1,
-   "solveMs": 18,
-   "verifyMs": 237,
-   "totalMs": 270
+   "solveMs": 27,
+   "verifyMs": 396,
+   "totalMs": 457
   },
   "2": {
    "taps": 9,
    "tries": 1,
-   "solveMs": 14,
-   "verifyMs": 151,
-   "totalMs": 180
+   "solveMs": 16,
+   "verifyMs": 174,
+   "totalMs": 219
   },
   "3": {
    "taps": 15,
    "tries": 1,
-   "solveMs": 21,
-   "verifyMs": 182,
-   "totalMs": 217
+   "solveMs": 26,
+   "verifyMs": 207,
+   "totalMs": 267
   },
   "4": {
    "taps": 18,
    "tries": 1,
-   "solveMs": 23,
-   "verifyMs": 176,
-   "totalMs": 216
+   "solveMs": 24,
+   "verifyMs": 152,
+   "totalMs": 204
   },
   "5": {
    "taps": 10,
    "tries": 1,
-   "solveMs": 15,
-   "verifyMs": 131,
-   "totalMs": 164
+   "solveMs": 19,
+   "verifyMs": 178,
+   "totalMs": 237
   },
   "6": {
    "taps": 17,
    "tries": 1,
-   "solveMs": 20,
-   "verifyMs": 141,
-   "totalMs": 175
+   "solveMs": 25,
+   "verifyMs": 234,
+   "totalMs": 289
   },
   "7": {
    "taps": 14,
    "tries": 1,
-   "solveMs": 19,
-   "verifyMs": 161,
-   "totalMs": 194
+   "solveMs": 23,
+   "verifyMs": 146,
+   "totalMs": 195
   },
   "8": {
    "taps": 14,
    "tries": 1,
-   "solveMs": 18,
-   "verifyMs": 178,
-   "totalMs": 212
+   "solveMs": 21,
+   "verifyMs": 185,
+   "totalMs": 234
   },
   "9": {
    "taps": 16,
    "tries": 1,
-   "solveMs": 23,
-   "verifyMs": 190,
-   "totalMs": 230
+   "solveMs": 26,
+   "verifyMs": 205,
+   "totalMs": 269
   },
   "10": {
    "taps": 13,
    "tries": 1,
    "solveMs": 19,
-   "verifyMs": 194,
-   "totalMs": 228
+   "verifyMs": 193,
+   "totalMs": 244
   },
   "11": {
    "taps": 10,
    "tries": 1,
-   "solveMs": 15,
-   "verifyMs": 160,
-   "totalMs": 188
+   "solveMs": 17,
+   "verifyMs": 285,
+   "totalMs": 327
   },
   "12": {
    "taps": 11,
    "tries": 1,
-   "solveMs": 16,
-   "verifyMs": 149,
-   "totalMs": 177
+   "solveMs": 19,
+   "verifyMs": 199,
+   "totalMs": 247
   },
   "13": {
    "taps": 10,
    "tries": 1,
-   "solveMs": 14,
-   "verifyMs": 150,
-   "totalMs": 177
+   "solveMs": 15,
+   "verifyMs": 174,
+   "totalMs": 214
   },
   "14": {
    "taps": 16,
    "tries": 1,
-   "solveMs": 20,
-   "verifyMs": 121,
-   "totalMs": 156
+   "solveMs": 23,
+   "verifyMs": 157,
+   "totalMs": 205
   },
   "15": {
    "taps": 13,
    "tries": 1,
-   "solveMs": 17,
-   "verifyMs": 142,
-   "totalMs": 173
+   "solveMs": 26,
+   "verifyMs": 231,
+   "totalMs": 310
   },
   "16": {
    "taps": 15,
    "tries": 1,
-   "solveMs": 19,
-   "verifyMs": 167,
-   "totalMs": 201
+   "solveMs": 28,
+   "verifyMs": 180,
+   "totalMs": 236
   },
   "17": {
    "taps": 12,
-   "tries": 2,
-   "solveMs": 22,
-   "verifyMs": 907,
-   "totalMs": 1659
+   "tries": 1,
+   "solveMs": 12,
+   "verifyMs": 886,
+   "totalMs": 2311
   },
   "18": {
    "taps": 12,
    "tries": 1,
-   "solveMs": 15,
-   "verifyMs": 138,
-   "totalMs": 166
+   "solveMs": 22,
+   "verifyMs": 239,
+   "totalMs": 285
   },
   "19": {
    "taps": 14,
    "tries": 1,
-   "solveMs": 19,
-   "verifyMs": 174,
-   "totalMs": 207
+   "solveMs": 18,
+   "verifyMs": 261,
+   "totalMs": 308
   },
   "20": {
    "taps": 11,
    "tries": 1,
    "solveMs": 15,
-   "verifyMs": 136,
-   "totalMs": 164
+   "verifyMs": 168,
+   "totalMs": 208
+  },
+  "21": {
+   "taps": 13,
+   "tries": 1,
+   "solveMs": 20,
+   "verifyMs": 171,
+   "totalMs": 219
+  },
+  "22": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 17,
+   "verifyMs": 170,
+   "totalMs": 210
+  },
+  "23": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 21,
+   "verifyMs": 232,
+   "totalMs": 283
+  },
+  "24": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 22,
+   "verifyMs": 191,
+   "totalMs": 242
+  },
+  "25": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 26,
+   "verifyMs": 168,
+   "totalMs": 223
+  },
+  "26": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 17,
+   "verifyMs": 175,
+   "totalMs": 210
+  },
+  "27": {
+   "taps": 13,
+   "tries": 1,
+   "solveMs": 15,
+   "verifyMs": 127,
+   "totalMs": 163
+  },
+  "28": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 19,
+   "verifyMs": 190,
+   "totalMs": 234
+  },
+  "29": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 26,
+   "verifyMs": 229,
+   "totalMs": 283
+  },
+  "30": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 10,
+   "verifyMs": 1162,
+   "totalMs": 2455
+  },
+  "31": {
+   "taps": 8,
+   "tries": 1,
+   "solveMs": 12,
+   "verifyMs": 157,
+   "totalMs": 191
+  },
+  "32": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 195,
+   "totalMs": 239
+  },
+  "33": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 20,
+   "verifyMs": 192,
+   "totalMs": 242
+  },
+  "34": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 13,
+   "verifyMs": 1233,
+   "totalMs": 2840
+  },
+  "35": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 226,
+   "totalMs": 271
+  },
+  "36": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 8,
+   "verifyMs": 973,
+   "totalMs": 2694
+  },
+  "37": {
+   "taps": 9,
+   "tries": 1,
+   "solveMs": 11,
+   "verifyMs": 733,
+   "totalMs": 1193
+  },
+  "38": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 10,
+   "verifyMs": 1000,
+   "totalMs": 2326
+  },
+  "39": {
+   "taps": 9,
+   "tries": 1,
+   "solveMs": 6,
+   "verifyMs": 886,
+   "totalMs": 2014
+  },
+  "40": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 1073,
+   "totalMs": 2364
+  },
+  "41": {
+   "taps": 9,
+   "tries": 1,
+   "solveMs": 16,
+   "verifyMs": 171,
+   "totalMs": 213
+  },
+  "42": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 20,
+   "verifyMs": 175,
+   "totalMs": 223
+  },
+  "43": {
+   "taps": 16,
+   "tries": 1,
+   "solveMs": 22,
+   "verifyMs": 215,
+   "totalMs": 266
+  },
+  "44": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 31,
+   "verifyMs": 192,
+   "totalMs": 249
+  },
+  "45": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 22,
+   "verifyMs": 169,
+   "totalMs": 214
+  },
+  "46": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 7,
+   "verifyMs": 893,
+   "totalMs": 1994
+  },
+  "47": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 17,
+   "verifyMs": 166,
+   "totalMs": 202
+  },
+  "48": {
+   "taps": 8,
+   "tries": 2,
+   "solveMs": 11,
+   "verifyMs": 1731,
+   "totalMs": 3562
+  },
+  "49": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 10,
+   "verifyMs": 943,
+   "totalMs": 2176
+  },
+  "50": {
+   "taps": 15,
+   "tries": 2,
+   "solveMs": 29,
+   "verifyMs": 2519,
+   "totalMs": 5287
+  },
+  "51": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 165,
+   "totalMs": 201
+  },
+  "52": {
+   "taps": 8,
+   "tries": 1,
+   "solveMs": 7,
+   "verifyMs": 931,
+   "totalMs": 1819
+  },
+  "53": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 8,
+   "verifyMs": 877,
+   "totalMs": 1613
+  },
+  "54": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 12,
+   "verifyMs": 958,
+   "totalMs": 2428
+  },
+  "55": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 23,
+   "verifyMs": 176,
+   "totalMs": 227
+  },
+  "56": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 9,
+   "verifyMs": 1177,
+   "totalMs": 2771
+  },
+  "57": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 13,
+   "verifyMs": 921,
+   "totalMs": 2208
+  },
+  "58": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 12,
+   "verifyMs": 1258,
+   "totalMs": 2606
+  },
+  "59": {
+   "taps": 9,
+   "tries": 1,
+   "solveMs": 7,
+   "verifyMs": 335,
+   "totalMs": 440
+  },
+  "60": {
+   "taps": 18,
+   "tries": 1,
+   "solveMs": 31,
+   "verifyMs": 1451,
+   "totalMs": 3015
   }
  },
- "seedUpdates": [
-  {
-   "n": 17,
-   "id": "mantaray",
-   "seed": 777
-  }
- ]
+ "seedUpdates": []
 }

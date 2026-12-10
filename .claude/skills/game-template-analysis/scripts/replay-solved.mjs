@@ -109,7 +109,21 @@ const TURBO_FN = (ns) => ns.map(n => {
   let win = false, s = 0, it = 0, stopped = 'end', refusedAt = -1, err = null;
   let final = null;
   try {
-    loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
+  // fp 稳定化（GTA-5 Batch 1）：buildLevel 输出依赖 context 操作历史（loadLevel/fastSim 均泄漏），
+  // 循环 loadLevel 直到 levelPrint 连续两次一致（上限 12 次），此后 tray 对本 context 稳定
+  const stabilize = (n) => {
+    const fps = []
+    for (let k = 0; k < 12; k++) {
+      loadLevel(n - 1, true); layout()
+      const f = levelPrint(LV)
+      if (fps.length && fps[fps.length - 1] === f) return { fp: f, k: k + 1 }
+      fps.push(f)
+    }
+    return { fp: fps[fps.length - 1] || '', k: 12, unstable: true }
+  }
+
+    stabilize(n - 1 + 1)
+    const fp = levelPrint(LV); void fp
     loadLevel(n - 1, true); layout();
     while (it < 200000) {
       it++;
@@ -147,50 +161,84 @@ const MECHS_FN = () => DAILY_MECHS.map((m, i) => ({ m, i }));
 
 // ---------- 可见层（真实点击） ----------
 async function visibleLayer(browser, port, sample, results) {
-  const page = await browser.newContext({ viewport: { width: 1524, height: 700 } }).then(c => c.newPage())
-  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
-  await page.waitForFunction(() => typeof FOODS !== 'undefined', null, { timeout: 30000 })
+  // 三合一（GTA-5 Batch 2）：fresh context → 真实 UI 进关 → 当前 tray 上运行时求解 → 真实点击执行 → 三星断言
+  // 注意：每次 loadLevel 产生不同 tray（跨调用泄漏，GTA-4 已知坑）——解必须在「点击时」的 tray 上求解，
+  // 因此 openLevel 后不做任何 loadLevel，直接在当前 LV 上 smartPlay 求解并点击
   for (const n of sample) {
-    const rec = { n, mode: 'visible', took: 0, seqLen: 0, win: null, durationMs: 0, screenshot: null, err: null }
+    const rec = { n, mode: 'visible', took: 0, seqLen: 0, win: null, durationMs: 0, screenshot: null, err: null, stars: null }
     const t1 = Date.now()
     let seq = []
+    let ctx = null, page = null
     try {
-      await page.evaluate((n) => { loadLevel(n - 1, true) }, n)   // warm-up 丢弃（同 context 首次 tray 不稳定）
+      ctx = await browser.newContext({ viewport: { width: 1524, height: 700 } })
+      page = await ctx.newPage()
+      await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+      await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
+      await page.waitForTimeout(1500)
       await page.evaluate((n) => { openLevel(n - 1) }, n)
-      // 关掉所有机制教学卡（#introOk），直到没有（教学卡会 paused=true 挡操作）
+      await page.waitForTimeout(1200)
       for (let i = 0; i < 10 && !(await page.evaluate(() => document.querySelector('#introBox').hidden)); i++) {
         await page.click('#introOk'); await page.waitForTimeout(200)
       }
-      // 速度调到 3x（真实点击 speedBtn 两次）
       await page.evaluate(() => { if (speed === 1) document.querySelector('#speedBtn').click(); })
       await page.evaluate(() => { if (speed === 2) document.querySelector('#speedBtn').click(); })
-      const seq2 = await page.evaluate((n) => (SOLVED[String(n)] || '').split('').map(Number), n)
-      seq = seq2
+      // 当前 tray 上运行时求解（点击即验证，无回放环节——回放会换 tray）
+      seq = await page.evaluate((n) => {
+        const sp = speed, snd = Sound.on
+        quietFx = true; Sound.on = false; replaying = true; speed = 30
+        let seq = null, err = null
+        const smartPlayExtract = (E, cols0, S, R = 6) => {
+          const prefix = []
+          for (let step = 0; step < 200; step++) {
+            let opts = null; const st = {}
+            const done = fastSim(E, cols0, S, ctx => { opts = ctx.options.slice(); return null }, SOLVE_RND, prefix, st)
+            if (done) return { win: true, prefix }
+            if (!opts || !opts.length) return { win: false, prefix }
+            let best = opts[0], bw = -1
+            for (const o of opts) {
+              let w = 0
+              for (let t = 0; t < R; t++) if (fastSim(E, cols0, S, POLICY.sensible, SOLVE_RND, [...prefix, o])) w++
+              if (w > bw) { bw = w; best = o }
+              if (bw === R) break
+            }
+            prefix.push(best)
+          }
+          return { win: false, prefix }
+        }
+        try {
+          const r = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
+          if (!(r.win && r.prefix.length > 0)) err = 'smartPlay 未通关（当前 tray 无 fastSim 可通解）'
+          else seq = r.prefix
+        } catch (e) { err = String(e) }
+        finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
+        if (err) throw new Error(err)
+        return seq
+      }, n)
       rec.seqLen = seq.length
+      // 真实点击执行解序列
       for (const ci of seq) {
-        // 等待棋盘静息（idleNow）或结束
         await page.waitForFunction(() => over || idleNow(), null, { timeout: 180000, polling: 250 })
         if (await page.evaluate(() => over)) break
         await page.click(`#tray .tcol:nth-child(${ci + 1}) .box.front`, { timeout: 10000 })
         rec.took++
       }
-      // 等结算界面
-      await page.waitForFunction(() => over && !document.querySelector('#winBox').hidden || over && !document.querySelector('#loseBox').hidden, null, { timeout: 180000, polling: 250 })
+      await page.waitForFunction(() => over && (!document.querySelector('#winBox').hidden || !document.querySelector('#loseBox').hidden), null, { timeout: 180000, polling: 250 })
       const state = await page.evaluate(() => ({ over, left, winShown: !document.querySelector('#winBox').hidden, loseShown: !document.querySelector('#loseBox').hidden, stars: document.querySelector('#winStars') ? document.querySelector('#winStars').textContent : '' }))
-      // 三星断言（GTA-4 Batch 0）：胜利界面 + 失败隐藏 + 剩余为零 + 恰好三星
       rec.win = state.winShown && !state.loseShown && state.left === 0 && (state.stars.match(/★/g) || []).length === 3
       rec.stars = (state.stars.match(/★/g) || []).length
       rec.state = state
       const shot = path.join(outDir, 'screenshots', `visible-${String(n).padStart(3, '0')}-${rec.win ? 'win' : 'lose'}.png`)
       await page.screenshot({ path: shot })
       rec.screenshot = path.relative(outDir, shot)
+      await ctx.close()
     } catch (e) {
       rec.err = String(e).slice(0, 300)
-      try { const shot = path.join(outDir, 'screenshots', `visible-${String(n).padStart(3, '0')}-error.png`); await page.screenshot({ path: shot }); rec.screenshot = path.relative(outDir, shot) } catch { }
+      try { if (page) await page.screenshot({ path: path.join(outDir, 'screenshots', `visible-${String(n).padStart(3, '0')}-error.png`) }) } catch { }
+      try { await ctx.close() } catch { }
     }
     rec.durationMs = Date.now() - t1
     results.push(rec)
-    log(`  [visible] 第${n}关 ${rec.win === null ? 'ERROR' : rec.win ? 'WIN' : 'LOSE'} (${rec.took}/${seq.length} taps, ${(rec.durationMs / 1000).toFixed(0)}s)${rec.err ? ' ' + rec.err : ''}`)
+    console.log(`  [visible] 第${n}关 ${rec.win === null ? 'ERROR' : rec.win ? 'WIN/' + rec.stars + '星' : 'LOSE'} (${rec.took}/${rec.seqLen} taps, ${(rec.durationMs / 1000).toFixed(0)}s)${rec.err ? ' ' + rec.err.slice(0, 120) : ''}`)
     if (stopOnFail && (rec.err || rec.win === false)) break
   }
 }

@@ -1,5 +1,5 @@
 {
- "/build-meta.json": "24d4b97df7f841ee0fd9e4060268b84d90acf51f2769e0f61387a978bc7af7c2",
+ "/build-meta.json": "b92d1c63d9103de4e02f9b3c525f00a8d65586f1fe68a63152a1de4f8598e52b",
  "/fonts/2Eb5L_R5IXJEWhD3AOhSvFC554MOOahI4mR4jPe9.woff2": "9529b73618191d937b5812e9be74a20d531f79226e20deb272d0408835b532d4",
  "/fonts/2Eb5L_R5IXJEWhD3AOhSvFC554MOOahI4mRIjpWmcd2sME07NgirVXtlnqDJjtoEkzukmSp9MDttOpdc.100.woff2": "d98dddeb5eb32bb865bbb8639e442f173982ae7807028fb82f71b1111bfc1700",
  "/fonts/2Eb5L_R5IXJEWhD3AOhSvFC554MOOahI4mRIjpWmcd2sME07NgirVXtlnqDJjtoEkzukmSp9MDttOpdc.101.woff2": "0a347e99b24b7b868dad330a7ab6ebbd3868e404f0682f820dc3bf0aa183a6ea",
@@ -199,7 +199,9 @@
  "/fonts/m8JXjfVPf62XiF7kO-i9YLNlaw.woff2": "e6c72ea4702249202bcdd79d3343057e4e25ef1f04e3fcffd8602ab53b40b4cc",
  "/fonts.css": "4859bdd66c145cd92c8a9b29395949dedc8ddd874c5ac72acef120c72635fa91",
  "/img/levels/1.png": "82a426a21d156c47224f433c0e5d8c0b1b95693c38420ff4765d85f4c5701fc1",
+ "/img/levels/21.png": "b8470230f5ed9c2cabb920863d2583422bc11631ae3b4858c7dc1b0965bbf372",
+ "/img/levels/41.png": "0b43f9e5aa1bcbec970fa18f146244a6250c403f70a348e531f807ef106e65e6",
  "/img/minigame-qr.png": "7c80ed0ce5ab6205f56696471b2416d2047857f74013e9ca6d7dedba94cbcf03",
- "/index.html": "1f3cc83490aafa8c1f5cc9d153aecac913ded8b404d49693a0f4ecea0e1dc9df",
+ "/index.html": "a98dc09955d8676bd785ce78943defce41fefc09984b9c4167ce586671dce0a8",
  "/_local.html": "be8ef8545809f1383f07dd7aee6cd93b484400256619c2cf5f6e25497996c9b8"
 }
