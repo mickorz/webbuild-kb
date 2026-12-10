@@ -7,8 +7,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { spawn, spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(HERE, '..', '..', '..', '..')
@@ -48,6 +49,24 @@ if (fs.existsSync(refFile)) {
   else check('跨次构建产物一致', false, `产物 ${outSha.slice(0, 12)} 与 meta ${meta.outputSha256.slice(0, 12)} 均不同`)
 }
 fs.writeFileSync(refFile, outSha)
+
+  // 资源包 manifest 校验（GTA-5 Batch 0）：产物与 resources-manifest.json 逐文件比对
+  const manifestFile = path.join(outDir, 'resources-manifest.json')
+  if (fs.existsSync(manifestFile)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'))
+    const drift = []
+    for (const [rel, sha] of Object.entries(manifest)) {
+      const fp = path.join(outDir, rel)
+      if (!fs.existsSync(fp)) drift.push(rel + ' 缺失')
+      else if (crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex') !== sha) drift.push(rel + ' 内容漂移')
+    }
+    const actual = []
+    const SKIP = (rp) => rp === 'resources-manifest.json' || rp.startsWith('.reference') || rp === 'validation' || rp.startsWith('validation/')
+    const walkM = (dir, rel) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const fp = path.join(dir, e.name), rp = (rel ? rel + '/' + e.name : e.name).split(path.sep).join('/'); if (e.isDirectory()) { if (!SKIP(rp + '/')) walkM(fp, rp) } else if (!SKIP(rp)) actual.push('/' + rp) } }
+    walkM(outDir, '')
+    const extra = actual.filter(f => !(f in manifest))
+    check('资源包 manifest 一致', drift.length === 0 && extra.length === 0, drift.concat(extra.map(e => e + ' 未登记')).join('; ') || `${Object.keys(manifest).length} 文件全部一致`)
+  }
 
 // 3. 存档隔离：产物内不得残留原作键名
 const prod = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
@@ -93,6 +112,47 @@ if (!skipBrowser) {
     check('变体关卡全部通过 turbo 真实引擎验证', turboPass === res.turbo.length && turboPass === LEVELS.length, `${turboPass}/${res.turbo.length}`)
     const vis = res.visible || []
     check('至少一关通过 visible 真实点击（胜利界面+剩余零+恰好三星）', vis.length >= 1 && vis.every(v => v.win && v.stars === 3), vis.map(v => `L${v.n}:${v.win ? 'win' : 'lose'}/${v.stars ?? '?'}星`).join(' '))
+
+    // 指纹强制校验 + 每日关运行时契约（GTA-5 Batch 0）
+    {
+      const req0 = createRequire(path.join(REPO, 'package.json'))
+      const pwPath0 = req0.resolve('playwright', { paths: [process.cwd(), path.join(REPO, 'workspace', 'common'), REPO] })
+      const pwMod0 = await import((await import('node:url')).pathToFileURL(pwPath0).href)
+      const chromium0 = pwMod0.chromium ?? (pwMod0.default && pwMod0.default.chromium)
+      const servePort = 8960
+      const serve2 = spawn(process.execPath, [path.join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs'), '--dir', outDir, '--port', String(servePort), '--no-open'], { stdio: 'ignore' })
+      try {
+        for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://127.0.0.1:${servePort}/index.html`)).ok) break } catch { } await new Promise(r => setTimeout(r, 500)) }
+        const b2 = await chromium0.launch({ headless: true })
+        const c2 = await b2.newContext()
+        const p2 = await c2.newPage()
+        await p2.goto(`http://127.0.0.1:${servePort}/index.html`, { waitUntil: 'load' })
+        await p2.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
+        const fpCheck = {}
+        for (let i = 0; i < LEVELS.length; i++) {
+          // 每关独立 context：同 context 首次 buildLevel 的 tray 会翻转（GTA-4 Batch 2 已知坑），与 solve 的 warm-up 后语义对齐
+          const pc = await b2.newContext()
+          const pp = await pc.newPage()
+          await pp.goto(`http://127.0.0.1:${servePort}/index.html`, { waitUntil: 'load' })
+          await pp.waitForFunction(() => typeof FOODS !== 'undefined', null, { timeout: 30000 })
+          fpCheck[String(i + 1)] = await pp.evaluate((li) => { buildLevel(li); return levelPrint(buildLevel(li)) }, i)   // warm-up 对齐 solve 语义
+          await pc.close()
+        }
+        const refFps = meta.levelFingerprints || {}
+        const fpDrift = Object.keys(fpCheck).filter(k => refFps[k] && refFps[k] !== fpCheck[k])
+        check('逐关 levelPrint 指纹与解生成时一致', fpDrift.length === 0 && Object.keys(fpCheck).length === LEVELS.length, fpDrift.slice(0, 3).join(',') || `${Object.keys(fpCheck).length} 关一致`)
+        const daily = await p2.evaluate(() => {
+          const li = dailyLevel(dailyDay())
+          const F = FOODS[li]
+          const mechs = levelMechs(buildLevel(li))
+          const box = document.querySelector('#dailyBox')
+          // 数据面契约：每日抽取命中变体关卡、可正常构建；UI 面：菜单含每日卡容器
+          return { ok: li >= 0 && li < FOODS.length && !!F, id: F.id, name: F.name, mechs, uiBox: !!box }
+        })
+        check('每日关运行时契约（抽取命中变体关卡+可构建）', daily.ok && daily.mechs !== undefined, `L${daily.ok ? (Object.keys({}).length + 1) : '?'} id=${daily.id} ${daily.name}`)
+        await b2.close()
+      } finally { try { process.platform === 'win32' ? execSync(`taskkill //F //T //PID ${serve2.pid}`, { stdio: 'ignore' }) : serve2.kill('SIGKILL') } catch { } }
+    }
   }
 }
 

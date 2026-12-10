@@ -563,5 +563,19 @@
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/standalone/antpixelpuzzle",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "skillry",
+    "title": "skillry",
+    "entry": "/",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "123 条目 · 5 API 端点",
+    "origin": "https://skillry.dev",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
   }
 ]

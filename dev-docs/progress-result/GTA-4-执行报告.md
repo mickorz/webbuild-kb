@@ -17,7 +17,7 @@
 
 **问题一：AI 美术能否稳定批量生产？** ✅ 是。20 张像素画按统一原语 DSL（mkGrid/paint/outline/inE/inTri/hash）、每关 pal 键序规范、画布 14-20 格产出，构建期字符集校验全命中、运行时零画洞。成本：每关 10-25 行代码。
 
-**问题二：关卡生成能否规模化？** ✅ 是（带两个必要前提）。20 关全过：解生成 solve 合计 0.2s、真实回放校验 verify 2.5s、总 3.7s。**两个前提**：① 候选解必须过真实引擎回放（fastSim 偏乐观，L17 第一 seed 真实回放 jam 后自动换 seed 通过——重试机制实战生效）；② **同 context 首次 buildLevel 的 tray 与后续不一致**（跨调用全局泄漏，根因未定位）——落地「每关独立 browser context + warm-up 双 loadLevel」规避，20/20 恢复确定。原作不受影响的原因也查清：840 关全部由 tools/tune 固化 `diff.layout`（fromLayout 跳过 deal 随机）。
+**问题二：关卡生成能否规模化？** ✅ 是（带两个必要前提）。20 关全过：解生成 solve 合计 0.362s、真实回放校验 verify 3.985s、总 5.354s（GTA-5 Batch 0 口径更正：以最终 solution.json.statsPerLevel 为准，原 0.2/2.5/3.7 为 L17 seed 修复前的中间构建数字）。**两个前提**：① 候选解必须过真实引擎回放（fastSim 偏乐观，L17 第一 seed 真实回放 jam 后自动换 seed 通过——重试机制实战生效）；② **同 context 首次 buildLevel 的 tray 与后续不一致**（跨调用全局泄漏，根因未定位）——落地「每关独立 browser context + warm-up 双 loadLevel」规避，20/20 恢复确定。原作不受影响的原因也查清：840 关全部由 tools/tune 固化 `diff.layout`（fromLayout 跳过 deal 随机）。
 
 **问题三：生产出的游戏是否具有独立产品价值？** ✅ 基本具备。独立部署副本：品牌 OCEAN PUZZLE/海洋拼画、深蓝主题、章节自适应（1 章 20 关、总星 0/60）、每日池专属（抽取变体关卡）、存档键 oceanpuzzle-* 全隔离、i18n 全海洋化（蚂蚁 66 处零残留）。遗留：蚂蚁行军横幅（parade 精灵像素级）、道具图标、微信 QR——记 GTA-5 像素资源级换装。
 
@@ -44,3 +44,7 @@
 3. 微信入口卡（QR 指向原作小程序——变体应隐藏）
 4. 60-120 关扩展（管线已验证 20 关，成本线性）
 5. i18n 键级精确替换（当前短语级）
+
+## 统计口径更正（GTA-5 Batch 0 复核）
+
+solve/verify 统计来自两次独立管线运行（verify 在最终 seed 版解上重跑），报告引用了中间构建数字。**权威口径 = solution.json.statsPerLevel**；build-meta.json 的 solveStats 仅在本次构建执行 solve 时有值，读取分支为 null。

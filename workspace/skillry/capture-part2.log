@@ -1,0 +1,35 @@
+
+  [1mUIForge archive[0m [2m(ego engine · batch 23 urls)[0m
+[1/23] ok 161.9s/页 剩余约 59 分钟 https://skillry.dev/zh/
+[2/23] ok 90.0s/页 剩余约 32 分钟 https://skillry.dev/zh/api
+[3/23] ok 70.4s/页 剩余约 23 分钟 https://skillry.dev/zh-tw/mcp
+[4/23] ok 59.2s/页 剩余约 19 分钟 https://skillry.dev/ja/skills
+[5/23] ok 55.1s/页 剩余约 17 分钟 https://skillry.dev/ko/
+[6/23] ok 48.0s/页 剩余约 14 分钟 https://skillry.dev/ko/api
+[7/23] ok 43.8s/页 剩余约 12 分钟 https://skillry.dev/es/mcp
+[8/23] ok 43.4s/页 剩余约 11 分钟 https://skillry.dev/pt-br/skills
+[9/23] ok 43.5s/页 剩余约 10 分钟 https://skillry.dev/de/
+[10/23] ok 41.1s/页 剩余约 9 分钟 https://skillry.dev/de/api
+[11/23] ok 38.6s/页 剩余约 8 分钟 https://skillry.dev/fr/mcp
+[12/23] ok 37.6s/页 剩余约 7 分钟 https://skillry.dev/ar/skills
+[13/23] ok 37.4s/页 剩余约 6 分钟 https://skillry.dev/skills
+[14/23] ok 36.6s/页 剩余约 5 分钟 https://skillry.dev/skills/output/slides
+[15/23] ok 36.3s/页 剩余约 5 分钟 https://skillry.dev/grok
+[16/23] ok 35.4s/页 剩余约 4 分钟 https://skillry.dev/learn/reference/skillry-mcp
+[17/23] ok 34.7s/页 剩余约 3 分钟 https://skillry.dev/ai-videos/kimi-k3-1
+[18/23] ok 34.1s/页 剩余约 3 分钟 https://skillry.dev/motion-skill
+[19/23] ok 34.1s/页 剩余约 2 分钟 https://skillry.dev/imagemotion
+[20/23] ok 33.6s/页 剩余约 2 分钟 https://skillry.dev/og-image-generator
+[21/23] ok 32.8s/页 剩余约 1 分钟 https://skillry.dev/affiliate
+[22/23] ok 31.8s/页 剩余约 1 分钟 https://skillry.dev/blog
+[23/23] ok 30.9s/页 剩余约 0 分钟 https://skillry.dev/blog/yc-style-launch-video-claude-code
+BATCH_DONE ok=23 failed=0
+CAPTURE_DONE
+
+    [36mbatch[0m [2mok=23 failed=0[0m
+    [36mrecorded[0m   [32m429[0m responses [2m(scripts, css, 116 data/API payloads, fonts, images)[0m
+    [36mmirror[0m     [32m./archive-skillry-part2/files/[0m  [2mbrowsable + editable (real filenames/exts; edit a text file → replay reflects it)[0m
+    [36mreplay[0m     [32m./archive-skillry-part2/[0m  [2m→ node serve.mjs[0m
+
+    [2mcd ./archive-skillry-part2 && node serve.mjs[0m   [2m(want an editable React copy instead? use Restore: /uiforge:clone --restore)[0m
+

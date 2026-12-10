@@ -398,7 +398,7 @@ async function main() {
     baseSha256: baseShaNow,            // 基础源码指纹（validate 核对只读性）
     levels: LEVELS.length,
     solutionKeys: Object.keys(solutions || {}).length,
-    solveStats: solveStats,
+    solveStats: solveStats, // 口径：仅本次构建执行 solve 时有值；读取分支为 null（权威= solution.json.statsPerLevel）
     levelFingerprints: fingerprints,   // 逐关 levelPrint（解序列与关卡版本的绑定追溯）
     compose: stats,
     outputSha256: afterSha,
@@ -432,6 +432,22 @@ async function main() {
   }
 
   fs.writeFileSync(path.join(outDir, 'build-meta.json'), JSON.stringify(meta, null, 1))
+
+  // 资源包 manifest：产物全部文件清单 + SHA256（validate 校验漂移）
+  {
+    const manifest = {}
+    const walk = (dir, rel) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const fp = path.join(dir, e.name), rp = rel ? rel + '/' + e.name : e.name
+        if (e.isDirectory()) { if (rp !== 'validation') walk(fp, rp); continue }
+        if (rp === 'resources-manifest.json' || rp.startsWith('.reference')) continue
+        manifest['/' + rp.split(path.sep).join('/')] = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex')
+      }
+    }
+    walk(outDir, '')
+    fs.writeFileSync(path.join(outDir, 'resources-manifest.json'), JSON.stringify(manifest, null, 1))
+    stats.manifestFiles = Object.keys(manifest).length
+  }
 
   console.log(`构建完成 → ${path.relative(REPO, outDir)}`)
   console.log(`  关卡 ${LEVELS.length} · 解 ${meta.solutionKeys} · 基础源码 SHA ${baseShaNow.slice(0, 12)} · 产物 SHA ${afterSha.slice(0, 12)} · 资源闭包 ${cssRefs.length} 字体引用完整`)
