@@ -96,6 +96,16 @@ node .claude/skills/check-engine/scripts/check-engine.mjs --dir <游戏目录>
 
 静态结论必须抽样上机验证（ego-browser + probe 副本技术，方法见 analysis-method.md）。**页面文案 / SEO 元数据与代码数据冲突时，以运行时真值为准**（实测案例：页面写 720 关，代码与 UI 数据另有说法）。
 
+### SOLVED 自动化回归（第二轮起可用）
+
+若游戏自带解序列资产（如 antpixelpuzzle 的 window.SOLVED），用回归脚本做四层验证：
+
+```bash
+node scripts/replay-solved.mjs --dir <游戏目录> --mode all   # static + fastSim全量 + 真实引擎全量 + 真实点击抽样
+```
+
+经验（详见该游戏 05 文档）：真实引擎层（镜像 playOutG）才是发布门槛，fastSim 只能预筛（实测 19 关模拟失败真实通过）；确定性基于 TICK，speed 提速不改结局（已实测逐位一致）。
+
 ## 大文件纪律（红线）
 
 单文件内联 JS 常见 1-3MB，**禁止整体读入上下文**。必须走：
