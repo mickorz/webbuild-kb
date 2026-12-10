@@ -79,79 +79,133 @@ function serializeJS(v, indent = '') {
   return '{\n' + lines.join(',\n') + '\n' + indent + '}'
 }
 
-// ---------- 解生成（真实引擎贪心：每步选「先拿它之后 fastSim ideal 仍可赢」的列） ----------
-async function solveLevels() {
-  const { spawn } = await import('node:child_process')
-  const SERVE = path.join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs')
-  const port = 8939
-  const server = spawn(process.execPath, [SERVE, '--dir', BASE_DIR, '--port', String(port), '--no-open'], { stdio: 'ignore' })
-  const kill = () => { try { process.platform === 'win32' ? execSync(`taskkill //F //T //PID ${server.pid}`, { stdio: 'ignore' }) : server.kill('SIGKILL') } catch { } }
-  try {
-    for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break } catch { } await new Promise(r => setTimeout(r, 500)) }
-    const chromium = await loadChromium()
-    const browser = await chromium.launch({ headless: true })
-    const page = await browser.newPage()
-    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
-    await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
-    const solutions = await page.evaluate((LEVELS_SRC) => {
-      // 在页面里重建变体关卡定义（LEVELS_SRC 序列化文本，eval 于原游戏作用域），
-      // 并替换 FOODS 数组内容（const 绑定不可重赋值，但元素可变）——求解环境即变体环境
-      const VL = eval(LEVELS_SRC)
-      FOODS.length = VL.length
-      for (let i = 0; i < VL.length; i++) FOODS[i] = VL[i]
-      // 解生成 = 复刻原作 smartPlay 外层（GTA-2 教训：单步贪心 + ideal 收尾会因
-      // fastSim/真实 wave 吃格顺序分歧而卡死；smartPlay 从初始 cols 全局重跑，
-      // prefix 逐步累积成完整固定解，与 SOLVED 的消费语义一致）
-      const smartPlayExtract = (E, cols0, S, R = 6) => {
-        const prefix = []
-        for (let step = 0; step < 200; step++) {
-          let opts = null; const st = {}
-          const done = fastSim(E, cols0, S, ctx => { opts = ctx.options.slice(); return null }, SOLVE_RND, prefix, st)
-          if (done) return { win: true, prefix }
-          if (!opts || !opts.length) return { win: false, prefix }
-          let best = opts[0], bw = -1
-          for (const o of opts) {
-            let w = 0
-            for (let t = 0; t < R; t++) if (fastSim(E, cols0, S, POLICY.sensible, SOLVE_RND, [...prefix, o])) w++
-            if (w > bw) { bw = w; best = o }
-            if (bw === R) break
-          }
-          prefix.push(best)
-        }
-        return { win: false, prefix }
-      }
-      const out = {}, fps = {}
-      for (let n = 1; n <= VL.length; n++) {
-        const sp = speed, snd = Sound.on
-        quietFx = true; Sound.on = false; replaying = true; speed = 30
-        let seq = null, win = false, err = null, fp = null
-        try {
-          loadLevel(n - 1, true); layout()
-          fp = levelPrint(LV)
-          const r = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
-          win = r.win && r.prefix.length > 0
-          seq = r.prefix
-          if (!win) err = `smartPlay 未能通关（prefix ${r.prefix.length} 步）`
-        } catch (e) { err = String(e) }
-        finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
-        out[String(n)] = win ? seq.join('') : ''
-        fps[String(n)] = fp
-        console.log(`  解 L${n}: ${win ? seq.length + ' 步' : 'FAIL ' + err}（指纹 ${fp}）`)
-        if (!win) throw new Error(`第 ${n} 关解生成失败：${err}`)
-      }
-      return { solutions: out, fingerprints: fps }
-    }, '(' + serializeJS(LEVELS) + ')')
-    await browser.close()
-    return solutions
-  } finally { kill() }
-}
-
+// ---------- 解生成（smartPlay 搜索 + 真实回放校验） ----------
 async function loadChromium() {
   const paths = [process.cwd(), path.join(REPO, 'workspace', 'common'), REPO]
   const req = createRequire(path.join(REPO, 'package.json'))
   const entry = req.resolve('playwright', { paths })
   const mod = await import(pathToFileURL(entry).href)
   return mod.chromium ?? (mod.default && mod.default.chromium)
+}
+
+async function solveLevels() {
+  const SERVE = path.join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs')
+  const port = 8939
+  const server = spawn(process.execPath, [SERVE, '--dir', BASE_DIR, '--port', String(port), '--no-open'], { stdio: 'ignore' })
+  const kill = () => { try { process.platform === 'win32' ? execSync(`taskkill //F //T //PID ${server.pid}`, { stdio: 'ignore' }) : server.kill('SIGKILL') } catch { } }
+  try {
+    for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/index.html`)).ok) break } catch { } await new Promise(r => setTimeout(r, 500)) }
+    const chromium = await loadChromium()
+    const browser = await chromium.launch({ headless: true })
+    const LEVELS_SRC = '(' + serializeJS(LEVELS) + ')'
+
+    // 页面准备：原作页 + 变体 FOODS 注入（求解环境即变体环境）
+    const makePage = async () => {
+      const ctx = await browser.newContext()
+      const page = await ctx.newPage()
+      await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+      await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
+      return { ctx, page }
+    }
+
+    // 已知坑（GTA-4 Batch 2）：同页面连续多关 loadLevel 会污染后续关卡的 tray 生成
+    // （全局词法变量无变化，泄漏点未定位——规避：每关全新 browser context，确定性恢复）
+    // 解生成两段式：① smartPlay 外层复刻（fastSim look-ahead 搜完整固定解）→ ② 真实引擎回放校验
+    // （fastSim 偏乐观，原作 verify 纪律：候选解必须真实回放通过才算 SOLVED；失败换 seed 重搜）
+    const solveOne = async (n) => {
+      const { ctx, page } = await makePage()
+      const r = await page.evaluate(({ n, LEVELS_SRC }) => {
+        const VL = eval(LEVELS_SRC)
+        FOODS.length = VL.length
+        for (let i = 0; i < VL.length; i++) FOODS[i] = VL[i]
+        const sp = speed, snd = Sound.on
+        quietFx = true; Sound.on = false; replaying = true; speed = 30
+        let seq = null, win = false, err = null, fp = null, tries = 0, solveMs = 0, verifyMs = 0
+        const t0 = performance.now()
+        // 真实引擎单关回放（同 TURBO 驱动）
+        const turboReplay = (seqArr) => {
+          const win0 = () => { if (over) return left === 0; return false }
+          let s2 = 0, it2 = 0, stopped2 = 'end', w = false
+          loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
+          loadLevel(n - 1, true); layout()
+          while (it2 < 200000) {
+            it2++
+            if (over) { w = left === 0; break }
+            if (idleNow()) {
+              if (s2 < seqArr.length) {
+                const before = LV.cols.flat().length
+                takeBox(seqArr[s2], 0)
+                if (LV.cols.flat().length === before) { stopped2 = 'refused'; break }
+                s2++
+              } else { stopped2 = 'stalled'; break }
+            }
+            advance(1 / 60)
+          }
+          if (it2 >= 200000) stopped2 = 'itcap'
+          return { win: w, stopped: stopped2, taps: s2 }
+        }
+        // smartPlay 外层复刻：从初始 cols 全局重跑，prefix 逐步累积为完整固定解
+        const smartPlayExtract = (E, cols0, S, R = 6) => {
+          const prefix = []
+          for (let step = 0; step < 200; step++) {
+            let opts = null; const st = {}
+            const done = fastSim(E, cols0, S, ctx => { opts = ctx.options.slice(); return null }, SOLVE_RND, prefix, st)
+            if (done) return { win: true, prefix }
+            if (!opts || !opts.length) return { win: false, prefix }
+            let best = opts[0], bw = -1
+            for (const o of opts) {
+              let w = 0
+              for (let t = 0; t < R; t++) if (fastSim(E, cols0, S, POLICY.sensible, SOLVE_RND, [...prefix, o])) w++
+              if (w > bw) { bw = w; best = o }
+              if (bw === R) break
+            }
+            prefix.push(best)
+          }
+          return { win: false, prefix }
+        }
+        try {
+          const seeds = [null, 777, 1544, 2311, 3088, 3855]
+          for (const sd of seeds) {
+            tries++
+            if (sd != null) FOODS[n - 1].diff.seed = sd
+            loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
+            loadLevel(n - 1, true); layout()
+            fp = levelPrint(LV)
+            const s0 = performance.now()
+            const cand = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
+            solveMs += performance.now() - s0
+            if (!(cand.win && cand.prefix.length > 0)) { err = 'seed=' + sd + ' fastSim 未能通关'; continue }
+            const s1 = performance.now()
+            const rep = turboReplay(cand.prefix)
+            verifyMs += performance.now() - s1
+            if (rep.win) { seq = cand.prefix; win = true; break }
+            err = 'seed=' + sd + ' 真实回放 ' + rep.stopped + '（taps ' + rep.taps + '/' + cand.prefix.length + '）'
+          }
+        } catch (e) { err = String(e) }
+        finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
+        return { seq, win, err, fp, tries, effectiveSeed: FOODS[n - 1].diff.seed, solveMs: Math.round(solveMs), verifyMs: Math.round(verifyMs), totalMs: Math.round(performance.now() - t0) }
+      }, { n, LEVELS_SRC })
+      await ctx.close()
+      return r
+    }
+    const out = {}, fps = {}, statsPerLevel = {}, seedUpdates = []
+    for (let n = 1; n <= LEVELS.length; n++) {
+      const r = await solveOne(n)
+      const win = r.win && r.seq && r.seq.length > 0
+      out[String(n)] = win ? r.seq.join('') : ''
+      fps[String(n)] = r.fp
+      if (r.tries > 1) console.log('  [debug] L' + n + ' effectiveSeed=' + r.effectiveSeed + ' levelsSeed=' + LEVELS[n - 1].diff.seed)
+      if (r.effectiveSeed != null && r.effectiveSeed !== LEVELS[n - 1].diff.seed) {
+        seedUpdates.push({ n, id: LEVELS[n - 1].id, seed: r.effectiveSeed })
+        LEVELS[n - 1].diff.seed = r.effectiveSeed
+      }
+      statsPerLevel[String(n)] = { taps: win ? r.seq.length : 0, tries: r.tries, solveMs: r.solveMs, verifyMs: r.verifyMs, totalMs: r.totalMs }
+      console.log(`  解 L${n}: ${win ? r.seq.length + ' 步' : 'FAIL ' + r.err}（尝试 ${r.tries}，solve ${(r.solveMs / 1000).toFixed(1)}s + verify ${(r.verifyMs / 1000).toFixed(1)}s，指纹 ${r.fp}）`)
+      if (!win) throw new Error(`第 ${n} 关解生成失败：${r.err}`)
+    }
+    await browser.close()
+    return { solutions: out, fingerprints: fps, statsPerLevel, seedUpdates }
+  } finally { kill() }
 }
 
 // ---------- 合成 ----------
@@ -301,17 +355,35 @@ async function solveLevelsThumbs() {
 async function main() {
   const baseShaNow = crypto.createHash('sha256').update(fs.readFileSync(path.join(BASE_DIR, 'index.html'))).digest('hex')
 
+  // seed 写回：solve 的 seed 重试生效后，levels.variant.mjs 必须同步（产物 tray 与解同源）
+  const applySeedUpdates = (updates) => {
+    if (!updates || !updates.length) return
+    const lines = fs.readFileSync(path.join(varDir, 'levels.variant.mjs'), 'utf8').split('\n')
+    for (const u of updates) {
+      let hit = -1
+      for (let i = 0; i < lines.length; i++) if (lines[i].includes("id: '" + u.id + "'")) { hit = i; break }
+      if (hit < 0) throw new Error('写回 seed 失败：找不到 ' + u.id + ' 条目')
+      if (!lines[hit].includes('seed:')) throw new Error('写回 seed 失败：' + u.id + ' 条目行内无 seed 字段')
+      lines[hit] = lines[hit].replace(/seed:\s*\d+/, 'seed: ' + u.seed)
+      console.log(`  seed 写回 L${u.n} ${u.id} -> ${u.seed}`)
+    }
+    fs.writeFileSync(path.join(varDir, 'levels.variant.mjs'), lines.join('\n'))
+    for (const u of updates) LEVELS[u.n - 1].diff.seed = u.seed
+  }
+
   // 解序列：已有 solution.json 用之（含逐关指纹）；否则 --solve 生成
-  let solutions = null, fingerprints = {}
+  let solutions = null, fingerprints = {}, solveStats = null
   const solFile = path.join(varDir, 'solution.json')
   if (fs.existsSync(solFile)) {
     const solData = JSON.parse(fs.readFileSync(solFile, 'utf8'))
     solutions = solData.solutions || solData; fingerprints = solData.fingerprints || {}
+    applySeedUpdates(solData.seedUpdates)
     console.log(`解序列：读取 ${path.basename(solFile)}（${Object.keys(solutions).length} 关，${Object.keys(fingerprints).length} 条指纹）`)
   } else if (solveOnly || !has('--skip-solve')) {
     console.log('解序列：smartPlay 搜索中（真实游戏环境加载关卡 → fastSim look-ahead 搜索 → turbo 全量确认）...')
-    const r = await solveLevels(); solutions = r.solutions; fingerprints = r.fingerprints
-    fs.writeFileSync(solFile, JSON.stringify({ solutions, fingerprints }, null, 1)); console.log(`  已写入 ${path.basename(solFile)}`)
+    const r = await solveLevels(); solutions = r.solutions; fingerprints = r.fingerprints; solveStats = r.statsPerLevel
+    fs.writeFileSync(solFile, JSON.stringify({ solutions, fingerprints, statsPerLevel: solveStats, seedUpdates: r.seedUpdates }, null, 1)); console.log(`  已写入 ${path.basename(solFile)}`)
+    applySeedUpdates(r.seedUpdates)
   }
   else console.log('解序列：--skip-solve，SOLVED 置空（仅用于结构试验，不可游玩验证）')
 
@@ -326,6 +398,7 @@ async function main() {
     baseSha256: baseShaNow,            // 基础源码指纹（validate 核对只读性）
     levels: LEVELS.length,
     solutionKeys: Object.keys(solutions || {}).length,
+    solveStats: solveStats,
     levelFingerprints: fingerprints,   // 逐关 levelPrint（解序列与关卡版本的绑定追溯）
     compose: stats,
     outputSha256: afterSha,

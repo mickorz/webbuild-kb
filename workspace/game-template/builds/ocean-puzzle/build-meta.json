@@ -2,25 +2,41 @@
  "variant": "ocean-puzzle",
  "baseDir": "workspace\\game-clone\\standalone\\antpixelpuzzle",
  "baseSha256": "b3a0a6e10c8a18bfcbe1cd14bdc18cd6565d1f0074d22c15763e3f8e98dc26f7",
- "levels": 5,
- "solutionKeys": 5,
+ "levels": 20,
+ "solutionKeys": 20,
+ "solveStats": null,
  "levelFingerprints": {
   "1": "1yu817o",
   "2": "1ga2cox",
   "3": "jic50k",
   "4": "ruosh6",
-  "5": "1uf1mnn"
+  "5": "1uf1mnn",
+  "6": "196jnk2",
+  "7": "1hyp7aa",
+  "8": "oxgnw7",
+  "9": "163zuf6",
+  "10": "4r4be2",
+  "11": "1ctf05i",
+  "12": "3q5npq",
+  "13": "11ux4mo",
+  "14": "1ksk4zw",
+  "15": "1ouoe2i",
+  "16": "9xpun3",
+  "17": "1fsck9q",
+  "18": "1b85yc8",
+  "19": "dlbiy4",
+  "20": "1y3acvm"
  },
  "compose": {
   "foodsReplaced": {
    "from": 1256411,
-   "to": 4069,
+   "to": 15159,
    "switches": []
   },
   "chaptersReplaced": {
    "count": 1
   },
-  "solvedLen": 139,
+  "solvedLen": 513,
   "pool_DAILY_EASY": 5,
   "pool_DAILY_HARD": 0,
   "keys": {
@@ -141,7 +157,7 @@
   },
   "thumbs": 1
  },
- "outputSha256": "1779220af2ef45cb6972bc5a486a36c5ad40e25f7423f9f2b3c428193127edb3",
- "levelsFingerprintSource": "levels.variant.mjs@f64c185d4f22",
+ "outputSha256": "e5794924a283bc3fc072158991f4ee1d34cea94a801a5b9055414d3738703c38",
+ "levelsFingerprintSource": "levels.variant.mjs@fb53deca3a6c",
  "variantJsonSource": "d6d66313c432"
 }

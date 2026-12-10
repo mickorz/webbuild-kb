@@ -109,6 +109,7 @@ const TURBO_FN = (ns) => ns.map(n => {
   let win = false, s = 0, it = 0, stopped = 'end', refusedAt = -1, err = null;
   let final = null;
   try {
+    loadLevel(n - 1, true); layout()   // warm-up 丢弃（同 context 首次 tray 不稳定）
     loadLevel(n - 1, true); layout();
     while (it < 200000) {
       it++;
@@ -145,12 +146,16 @@ const FAST_FN = (ns) => ns.map(n => {
 const MECHS_FN = () => DAILY_MECHS.map((m, i) => ({ m, i }));
 
 // ---------- 可见层（真实点击） ----------
-async function visibleLayer(page, sample, results) {
+async function visibleLayer(browser, port, sample, results) {
+  const page = await browser.newContext({ viewport: { width: 1524, height: 700 } }).then(c => c.newPage())
+  await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+  await page.waitForFunction(() => typeof FOODS !== 'undefined', null, { timeout: 30000 })
   for (const n of sample) {
     const rec = { n, mode: 'visible', took: 0, seqLen: 0, win: null, durationMs: 0, screenshot: null, err: null }
     const t1 = Date.now()
     let seq = []
     try {
+      await page.evaluate((n) => { loadLevel(n - 1, true) }, n)   // warm-up 丢弃（同 context 首次 tray 不稳定）
       await page.evaluate((n) => { openLevel(n - 1) }, n)
       // 关掉所有机制教学卡（#introOk），直到没有（教学卡会 paused=true 挡操作）
       for (let i = 0; i < 10 && !(await page.evaluate(() => document.querySelector('#introBox').hidden)); i++) {
@@ -239,21 +244,30 @@ async function main() {
       results.fastMechsMap = mechsMap
     }
 
-    // L3 turbo 真实引擎全量
+    // L3 turbo 真实引擎全量（每关 fresh context：变体关卡走 deal 随机 tray，
+    // 跨关全局泄漏会污染 tray（GTA-4 Batch 2 实测）；原作关多为 fromLayout 固定 tray 不受影响）
     if (mode === 'all' || mode === 'turbo') {
-      log(`L3 turbo 真实引擎回放（${levels.length} 关，镜像 playOutG）...`)
+      log(`L3 turbo 真实引擎回放（${levels.length} 关，每关独立 context）...`)
       const t1 = Date.now()
-      for (let i = 0; i < levels.length; i += 10) {
-        const batch = levels.slice(i, i + 10)
-        let rs
-        try { rs = await page.evaluate(TURBO_FN, batch) }
-        catch (e) { rs = batch.map(n => ({ n, win: false, stopped: 'eval-throw', err: String(e).slice(0, 200), taps: 0, seqLen: 0, iterations: 0, refusedAt: -1, final: null })) }
-        for (const r of rs) results.turbo.push(r)
-        if ((i % 100) === 0 || i + 10 >= levels.length) log(`  turbo ${Math.min(i + 10, levels.length)}/${levels.length} (${((Date.now() - t1) / 1000).toFixed(0)}s)`)
-        if (stopOnFail && rs.some(r => !r.win)) { log(`  --stop-on-fail：第 ${rs.find(r => !r.win).n} 关失败，停止`); break }
+      // 每关 fresh context：变体关卡走 deal 随机 tray，跨关全局泄漏会污染 tray（GTA-4 Batch 2 实测）；
+      // 原作关多为 fromLayout 固定 tray 不受影响
+      for (let i = 0; i < levels.length; i++) {
+        const n = levels[i]
+        let r
+        try {
+          const ctx = await browser.newContext({ viewport: { width: 1524, height: 700 } })
+          const p2 = await ctx.newPage()
+          await p2.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+          await p2.waitForFunction(() => typeof FOODS !== 'undefined', null, { timeout: 30000 })
+          r = (await p2.evaluate(TURBO_FN, [n]))[0]
+          await ctx.close()
+        } catch (e) { r = { n, win: false, stopped: 'eval-throw', err: String(e).slice(0, 200), taps: 0, seqLen: 0, iterations: 0, refusedAt: -1, final: null } }
+        results.turbo.push(r)
+        if ((i % 50) === 0 || i + 1 >= levels.length) log(`  turbo ${i + 1}/${levels.length} (${((Date.now() - t1) / 1000).toFixed(0)}s) 通过 ${results.turbo.filter(x => x.win).length}`)
+        if (stopOnFail && !r.win) { log(`  --stop-on-fail：第 ${n} 关失败，停止`); break }
       }
       const fails = results.turbo.filter(r => !r.win)
-      log(`\r  turbo 完成：${results.turbo.length - fails.length}/${results.turbo.length} 通过，耗时 ${((Date.now() - t1) / 1000).toFixed(1)}s`)
+      log(`  turbo 完成：${results.turbo.length - fails.length}/${results.turbo.length} 通过，耗时 ${((Date.now() - t1) / 1000).toFixed(1)}s`)
     }
 
     // L4 visible 真实点击抽样
@@ -273,7 +287,7 @@ async function main() {
       for (const c of combos) if (!sample.includes(c.n)) sample.push(c.n)
       const chosen = sample.slice(0, visibleN)
       log(`L4 visible 真实点击抽样（${chosen.length} 关：${chosen.join(', ')}）...`)
-      await visibleLayer(page, chosen, results.visible)
+      await visibleLayer(browser, port, chosen, results.visible)
     }
 
     results.pageErrors = pageErrors

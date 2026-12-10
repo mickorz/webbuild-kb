@@ -4,13 +4,192 @@
   "2": "000121233",
   "3": "000111122223333",
   "4": "000011111222223333",
-  "5": "0011222333"
+  "5": "0011222333",
+  "6": "00001111122223333",
+  "7": "00001112223333",
+  "8": "00001111222333",
+  "9": "0000111122223333",
+  "10": "0001111222333",
+  "11": "0001122333",
+  "12": "00011122333",
+  "13": "0001112233",
+  "14": "0000111122223333",
+  "15": "0001112222333",
+  "16": "000011112223333",
+  "17": "001213200123",
+  "18": "000111222333",
+  "19": "00001112223333",
+  "20": "00011122333"
  },
  "fingerprints": {
   "1": "1yu817o",
   "2": "1ga2cox",
   "3": "jic50k",
   "4": "ruosh6",
-  "5": "1uf1mnn"
- }
+  "5": "1uf1mnn",
+  "6": "196jnk2",
+  "7": "1hyp7aa",
+  "8": "oxgnw7",
+  "9": "163zuf6",
+  "10": "4r4be2",
+  "11": "1ctf05i",
+  "12": "3q5npq",
+  "13": "11ux4mo",
+  "14": "1ksk4zw",
+  "15": "1ouoe2i",
+  "16": "9xpun3",
+  "17": "1fsck9q",
+  "18": "1b85yc8",
+  "19": "dlbiy4",
+  "20": "1y3acvm"
+ },
+ "statsPerLevel": {
+  "1": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 237,
+   "totalMs": 270
+  },
+  "2": {
+   "taps": 9,
+   "tries": 1,
+   "solveMs": 14,
+   "verifyMs": 151,
+   "totalMs": 180
+  },
+  "3": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 21,
+   "verifyMs": 182,
+   "totalMs": 217
+  },
+  "4": {
+   "taps": 18,
+   "tries": 1,
+   "solveMs": 23,
+   "verifyMs": 176,
+   "totalMs": 216
+  },
+  "5": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 15,
+   "verifyMs": 131,
+   "totalMs": 164
+  },
+  "6": {
+   "taps": 17,
+   "tries": 1,
+   "solveMs": 20,
+   "verifyMs": 141,
+   "totalMs": 175
+  },
+  "7": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 19,
+   "verifyMs": 161,
+   "totalMs": 194
+  },
+  "8": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 18,
+   "verifyMs": 178,
+   "totalMs": 212
+  },
+  "9": {
+   "taps": 16,
+   "tries": 1,
+   "solveMs": 23,
+   "verifyMs": 190,
+   "totalMs": 230
+  },
+  "10": {
+   "taps": 13,
+   "tries": 1,
+   "solveMs": 19,
+   "verifyMs": 194,
+   "totalMs": 228
+  },
+  "11": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 15,
+   "verifyMs": 160,
+   "totalMs": 188
+  },
+  "12": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 16,
+   "verifyMs": 149,
+   "totalMs": 177
+  },
+  "13": {
+   "taps": 10,
+   "tries": 1,
+   "solveMs": 14,
+   "verifyMs": 150,
+   "totalMs": 177
+  },
+  "14": {
+   "taps": 16,
+   "tries": 1,
+   "solveMs": 20,
+   "verifyMs": 121,
+   "totalMs": 156
+  },
+  "15": {
+   "taps": 13,
+   "tries": 1,
+   "solveMs": 17,
+   "verifyMs": 142,
+   "totalMs": 173
+  },
+  "16": {
+   "taps": 15,
+   "tries": 1,
+   "solveMs": 19,
+   "verifyMs": 167,
+   "totalMs": 201
+  },
+  "17": {
+   "taps": 12,
+   "tries": 2,
+   "solveMs": 22,
+   "verifyMs": 907,
+   "totalMs": 1659
+  },
+  "18": {
+   "taps": 12,
+   "tries": 1,
+   "solveMs": 15,
+   "verifyMs": 138,
+   "totalMs": 166
+  },
+  "19": {
+   "taps": 14,
+   "tries": 1,
+   "solveMs": 19,
+   "verifyMs": 174,
+   "totalMs": 207
+  },
+  "20": {
+   "taps": 11,
+   "tries": 1,
+   "solveMs": 15,
+   "verifyMs": 136,
+   "totalMs": 164
+  }
+ },
+ "seedUpdates": [
+  {
+   "n": 17,
+   "id": "mantaray",
+   "seed": 777
+  }
+ ]
 }
