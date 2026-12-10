@@ -45,11 +45,13 @@ flowchart TD
 ```js
 // levels.variant.mjs —— 导出关卡定义数组（build 引用原游戏全局画图原语 mkGrid/paint/outline/inE/inTri/hash 等）
 export const LEVELS = [
-  { id: 'fish', name: '小丑鱼', pal: { b: '#1a4a7a', o: '#ff7f2a', w: '#fff', k: '#0a1a2a' },
-    chunk: [10, 24], tier: 'normal',
+  { id: 'fish', name: '小丑鱼', diff: { tier: 'normal', seed: 101 }, pal: { b: '#1a4a7a', o: '#ff7f2a', w: '#fff', k: '#0a1a2a' },
+    chunk: [10, 24], hidden: 0.1,
     build() { const g = mkGrid(18, 14, 'b'); paint(g, (x, y) => inE(x, y, 8, 7, 6, 4.5) ? 'o' : 0); outline(g, ['b'], 'k'); return g; } },
 ];
 ```
+
+条目形态与原作 FOODS 完全一致（tier 在 diff.tier，TIERS 内置 intro/normal/adv/hard/expert；seed 影响盒序与 tray）。
 
 约束（校验器检查）：build 函数体只能引用**原游戏全局画图原语**（mkGrid/paint/outline/inE/inTri/hash/rings 等）与自身局部变量，不得闭包模块私有符号；pal 字符集必须与 build 输出字符一致；对象字段用原作 FOODS 条目形态（详见 03 文档证据）。
 

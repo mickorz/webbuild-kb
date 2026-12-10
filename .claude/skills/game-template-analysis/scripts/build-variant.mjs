@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+// build-variant.mjs —— Variant Overlay 构建器（GTA-3 Batch 1）
+// 读取只读基础源码 + variants/<id>/{variant.json,levels.variant.mjs}，合成 builds/<id>/index.html
+// 替换点（结构定位，非大范围正则）：
+//   1. const FOODS=[...]        -> 变体 LEVELS（函数源码序列化，注入原游戏作用域）
+//   2. const CHAPTERS=[...]     -> 变体章节表
+//   3. window.SOLVED={...};     -> 变体解序列（缺解时 --solve 先在真实引擎贪心生成）
+//   4. localStorage 键族        -> 变体派生键（存档隔离）
+//   5. CSS :root 主题变量       -> variant.theme.root 指定的键
+//   6. <title>                  -> variant.title
+// 原则：基础源码只读；产物自包含可独立运行；连续构建产物一致（meta 不含时间戳）。
+
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { spawn, execSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { pathToFileURL, fileURLToPath } from 'node:url'
+import vm from 'node:vm'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const REPO = path.resolve(HERE, '..', '..', '..', '..')
+const BASE_DIR = path.join(REPO, 'workspace', 'game-clone', 'standalone', 'antpixelpuzzle')
+const GT_ROOT = path.join(REPO, 'workspace', 'game-template')
+
+function parseArgs(argv) {
+  const val = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined }
+  const has = k => argv.includes(k)
+  return { val, has }
+}
+const { val, has } = parseArgs(process.argv.slice(2))
+const variantId = val('--variant')
+const solveOnly = has('--solve')
+if (!variantId) { console.error('用法: node build-variant.mjs --variant <id> [--solve] [--base <基础源码目录>] [--skip-solve]'); process.exit(1) }
+
+const varDir = path.join(GT_ROOT, 'variants', variantId)
+const outDir = path.join(GT_ROOT, 'builds', variantId)
+const variant = JSON.parse(fs.readFileSync(path.join(varDir, 'variant.json'), 'utf8'))
+const levelsMod = await import(pathToFileURL(path.join(varDir, 'levels.variant.mjs')).href)
+const LEVELS = levelsMod.LEVELS
+if (!Array.isArray(LEVELS) || !LEVELS.length) { console.error('levels.variant.mjs 未导出非空 LEVELS 数组'); process.exit(1) }
+
+// 存档键族派生：主键 + cc-* 附属键，全部加变体前缀（与原作完全隔离）
+const K = variant.saveKey
+const KEYS = { 'crumb-colony-v2': `${K}-v2`, 'cc-imported': `${K}-imported`, 'cc-att': `${K}-att`, 'cc-pid': `${K}-pid`, 'cc-music': `${K}-music`, 'crumb-colony-lang': `${K}-lang` }
+
+// ---------- 结构定位：唯一文本锚（GTA-3 实测：括号平衡状态机会被 840 关海量嵌套中的
+// 正则/除法边界误判，改用「声明头 + 后续唯一 banner 回退最近 ];」的组合锚，稳定且快） ----------
+function locateByAnchor(html, declHead, tailAnchor) {
+  const start = html.indexOf(declHead)
+  if (start < 0) throw new Error(`找不到声明 ${declHead}`)
+  const tail = html.indexOf(tailAnchor, start)
+  if (tail < 0) throw new Error(`找不到尾锚 ${tailAnchor}`)
+  const end = html.lastIndexOf('];', tail)
+  if (end < start) throw new Error(`声明 ${declHead} 结尾异常`)
+  return [start, end + 2] // 含 ];
+}
+
+// ---------- JS 序列化：函数 -> 源码文本（在原游戏作用域执行） ----------
+// 对象方法简写的 toString() 返回 "build() {...}"，作属性值需转函数表达式；async 方法同理
+function fnSrc(fn) {
+  const s = fn.toString()
+  const m = /^(async\s+)?([A-Za-z_$][\w$]*)\s*\(/.exec(s)
+  if (m && m[2] !== 'function') return (m[1] || '') + 'function ' + s.slice((m[1] || '').length)
+  return s
+}
+function serializeJS(v, indent = '') {
+  if (typeof v === 'function') return fnSrc(v)
+  if (typeof v === 'string') return JSON.stringify(v)
+  if (typeof v === 'number' || typeof v === 'boolean' || v === null) return String(v)
+  if (Array.isArray(v)) {
+    if (!v.length) return '[]'
+    const items = v.map(x => indent + '  ' + serializeJS(x, indent + '  '))
+    return '[\n' + items.join(',\n') + '\n' + indent + ']'
+  }
+  const keys = Object.keys(v)
+  if (!keys.length) return '{}'
+  const lines = keys.map(k => indent + '  ' + (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)) + ': ' + serializeJS(v[k], indent + '  '))
+  return '{\n' + lines.join(',\n') + '\n' + indent + '}'
+}
+
+// ---------- 解生成（真实引擎贪心：每步选「先拿它之后 fastSim ideal 仍可赢」的列） ----------
+async function solveLevels() {
+  const { spawn } = await import('node:child_process')
+  const SERVE = path.join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs')
+  const port = 8939
+  const server = spawn(process.execPath, [SERVE, '--dir', BASE_DIR, '--port', String(port), '--no-open'], { stdio: 'ignore' })
+  const kill = () => { try { process.platform === 'win32' ? execSync(`taskkill //F //T //PID ${server.pid}`, { stdio: 'ignore' }) : server.kill('SIGKILL') } catch { } }
+  try {
+    for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/`)).ok) break } catch { } await new Promise(r => setTimeout(r, 500)) }
+    const chromium = await loadChromium()
+    const browser = await chromium.launch({ headless: true })
+    const page = await browser.newPage()
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+    await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
+    const solutions = await page.evaluate((LEVELS_SRC) => {
+      // 在页面里重建变体关卡定义（LEVELS_SRC 序列化文本，eval 于原游戏作用域），
+      // 并替换 FOODS 数组内容（const 绑定不可重赋值，但元素可变）——求解环境即变体环境
+      const VL = eval(LEVELS_SRC)
+      FOODS.length = VL.length
+      for (let i = 0; i < VL.length; i++) FOODS[i] = VL[i]
+      // 解生成 = 复刻原作 smartPlay 外层（GTA-2 教训：单步贪心 + ideal 收尾会因
+      // fastSim/真实 wave 吃格顺序分歧而卡死；smartPlay 从初始 cols 全局重跑，
+      // prefix 逐步累积成完整固定解，与 SOLVED 的消费语义一致）
+      const smartPlayExtract = (E, cols0, S, R = 6) => {
+        const prefix = []
+        for (let step = 0; step < 200; step++) {
+          let opts = null; const st = {}
+          const done = fastSim(E, cols0, S, ctx => { opts = ctx.options.slice(); return null }, SOLVE_RND, prefix, st)
+          if (done) return { win: true, prefix }
+          if (!opts || !opts.length) return { win: false, prefix }
+          let best = opts[0], bw = -1
+          for (const o of opts) {
+            let w = 0
+            for (let t = 0; t < R; t++) if (fastSim(E, cols0, S, POLICY.sensible, SOLVE_RND, [...prefix, o])) w++
+            if (w > bw) { bw = w; best = o }
+            if (bw === R) break
+          }
+          prefix.push(best)
+        }
+        return { win: false, prefix }
+      }
+      const out = {}
+      for (let n = 1; n <= VL.length; n++) {
+        const sp = speed, snd = Sound.on
+        quietFx = true; Sound.on = false; replaying = true; speed = 30
+        let seq = null, win = false, err = null
+        try {
+          loadLevel(n - 1, true); layout()
+          const r = smartPlayExtract(LV.E, LV.cols, LV.baseSlots, 6)
+          win = r.win && r.prefix.length > 0
+          seq = r.prefix
+          if (!win) err = `smartPlay 未能通关（prefix ${r.prefix.length} 步）`
+        } catch (e) { err = String(e) }
+        finally { clearTimeout(winTimer); quietFx = false; Sound.on = snd; replaying = false; speed = sp }
+        out[String(n)] = win ? seq.join('') : ''
+        console.log(`  解 L${n}: ${win ? seq.length + ' 步' : 'FAIL ' + err}`)
+        if (!win) throw new Error(`第 ${n} 关解生成失败：${err}`)
+      }
+      return out
+    }, '(' + serializeJS(LEVELS) + ')')
+    await browser.close()
+    return solutions
+  } finally { kill() }
+}
+
+async function loadChromium() {
+  const paths = [process.cwd(), path.join(REPO, 'workspace', 'common'), REPO]
+  const req = createRequire(path.join(REPO, 'package.json'))
+  const entry = req.resolve('playwright', { paths })
+  const mod = await import(pathToFileURL(entry).href)
+  return mod.chromium ?? (mod.default && mod.default.chromium)
+}
+
+// ---------- 合成 ----------
+function compose(solutions) {
+  const html = fs.readFileSync(path.join(BASE_DIR, 'index.html'), 'utf8')
+  const beforeSha = crypto.createHash('sha256').update(html).digest('hex')
+  let out = html
+  const stats = {}
+
+  // 1. FOODS 替换（尾锚：LEVEL GENERATION banner，全文件唯一）
+  const [fs_, fe_] = locateByAnchor(out, 'const FOODS=', '/* ================= LEVEL GENERATION')
+  const foodsSrc = 'const FOODS=' + serializeJS(LEVELS) + ';'
+  out = out.slice(0, fs_) + foodsSrc + out.slice(fe_)
+  stats.foodsReplaced = { from: fe_ - fs_, to: foodsSrc.length }
+
+  // 2. CHAPTERS 替换（尾锚：Level thumbnails 注释；一章 20 关，末章收尾）
+  const n = LEVELS.length
+  const chapters = []
+  for (let c = 0; c < Math.ceil(n / 20); c++) chapters.push({ key: `chapter.${c + 1}`, from: c * 20, to: Math.min(n, (c + 1) * 20) - 1 })
+  const [cs_, ce_] = locateByAnchor(out, 'const CHAPTERS=', '// Level thumbnails are drawn')
+  const chapSrc = 'const CHAPTERS=' + serializeJS(chapters) + ';'
+  out = out.slice(0, cs_) + chapSrc + out.slice(ce_)
+  stats.chaptersReplaced = { count: chapters.length }
+
+  // 3. SOLVED 替换（inline-3 单行脚本，窄正则已在 GTA-2 验证唯一性）
+  if (!/window\.SOLVED=\{[\s\S]*?\};/.test(out)) throw new Error('找不到 window.SOLVED 注入点')
+  const solSrc = 'window.SOLVED=' + serializeJS(solutions || {}) + ';'
+  out = out.replace(/window\.SOLVED=\{[\s\S]*?\};/, solSrc)
+  stats.solvedLen = solSrc.length
+
+  // 3.5 每日池替换：原作池是原作 slug，变体不换则 renderMenu→dailyCard 查空池炸 boot（GTA-3 实测）
+  if (variant.dailyPools) {
+    for (const [k, pool] of Object.entries(variant.dailyPools)) {
+      const name = k === 'easy' ? 'DAILY_EASY' : 'DAILY_HARD'
+      const re = new RegExp('const ' + name + '=\\[[^\\]]*\\];')
+      if (!re.test(out)) throw new Error(`找不到 ${name} 池注入点`)
+      out = out.replace(re, `const ${name}=` + serializeJS(pool) + ';')
+      stats['pool_' + name] = pool.length
+    }
+  }
+
+  // 4. 存档键族替换（全量字面量）
+  stats.keys = {}
+  for (const [orig, nk] of Object.entries(KEYS)) {
+    const re = new RegExp(orig.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g')
+    let c = 0; out = out.replace(re, () => { c++; return nk })
+    stats.keys[orig] = { to: nk, count: c }
+  }
+
+  // 5. CSS :root 主题变量（:root 块内为纯变量声明无嵌套，首个 } 即块尾）
+  if (variant.theme && variant.theme.root) {
+    const rs = out.indexOf(':root')
+    const re_ = out.indexOf('}', rs)
+    if (rs < 0 || re_ < 0) throw new Error('找不到 :root 块')
+    let root = out.slice(rs, re_)
+    for (const [k, v] of Object.entries(variant.theme.root)) {
+      const line = new RegExp(`(--${k}):[^;]+;`)
+      if (line.test(root)) { root = root.replace(line, `$1:${v};`); stats.theme = (stats.theme || 0) + 1 }
+      else throw new Error(`:root 中找不到变量 --${k}`)
+    }
+    out = out.slice(0, rs) + root + out.slice(re_)
+  }
+
+  // 6. 标题
+  if (variant.title) out = out.replace(/<title>[^<]*<\/title>/, `<title>${variant.title}</title>`)
+
+  // 语法自校验：主脚本能通过 vm 解析（不执行）
+  const sm = out.match(/<script>([\s\S]*?)<\/script>/g) || []
+  let mainScript = null
+  for (const blk of sm) { const body = blk.slice(8, -9); if (body.length > 500000) { mainScript = body; break } }
+  if (!mainScript) throw new Error('产物中找不到主脚本')
+  try { new vm.Script(mainScript, { filename: 'variant-main.js' }) } catch (e) { throw new Error('合成产物主脚本语法错误: ' + e.message) }
+
+  const afterSha = crypto.createHash('sha256').update(out).digest('hex')
+  return { out, beforeSha, afterSha, stats }
+}
+
+// ---------- 主流程 ----------
+async function main() {
+  const baseShaNow = crypto.createHash('sha256').update(fs.readFileSync(path.join(BASE_DIR, 'index.html'))).digest('hex')
+
+  // 解序列：已有 solution.json 用之；否则 --solve 生成（--skip-solve 跳过用于纯文本试验）
+  let solutions = null
+  const solFile = path.join(varDir, 'solution.json')
+  if (fs.existsSync(solFile)) { solutions = JSON.parse(fs.readFileSync(solFile, 'utf8')); console.log(`解序列：读取 ${path.basename(solFile)}（${Object.keys(solutions).length} 关）`) }
+  else if (solveOnly || !has('--skip-solve')) { console.log('解序列：真实引擎贪心生成中...'); solutions = await solveLevels(); fs.writeFileSync(solFile, JSON.stringify(solutions, null, 1)); console.log(`  已写入 ${path.basename(solFile)}`) }
+  else console.log('解序列：--skip-solve，SOLVED 置空（仅用于结构试验，不可游玩验证）')
+
+  const { out, beforeSha, afterSha, stats } = compose(solutions)
+  fs.mkdirSync(outDir, { recursive: true })
+  fs.writeFileSync(path.join(outDir, 'index.html'), out)
+  // 启动壳（与 game-clone 产物约定一致，产物自包含可独立运行）
+  fs.writeFileSync(path.join(outDir, '_local.html'),
+    `<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>${variant.title || variant.id}（本地离线版）</title>\n<style>html,body{margin:0;height:100%;background:${variant.theme?.root?.soil || '#211811'};overflow:hidden}iframe{border:0;width:100%;height:100%}</style></head>\n<body><iframe src="./index.html" allow="autoplay; fullscreen; gamepad"></iframe></body></html>\n`)
+  const meta = {
+    variant: variant.id, baseDir: path.relative(REPO, BASE_DIR),
+    baseSha256: baseShaNow,            // 基础源码指纹（validate 核对只读性）
+    levels: LEVELS.length,
+    solutionKeys: Object.keys(solutions || {}).length,
+    compose: stats,
+    outputSha256: afterSha,
+    levelsFingerprintSource: 'levels.variant.mjs@' + crypto.createHash('sha256').update(fs.readFileSync(path.join(varDir, 'levels.variant.mjs'))).digest('hex').slice(0, 12),
+    variantJsonSource: crypto.createHash('sha256').update(fs.readFileSync(path.join(varDir, 'variant.json'))).digest('hex').slice(0, 12),
+  }
+  fs.writeFileSync(path.join(outDir, 'build-meta.json'), JSON.stringify(meta, null, 1))
+  console.log(`构建完成 → ${path.relative(REPO, outDir)}`)
+  console.log(`  关卡 ${LEVELS.length} · 解 ${meta.solutionKeys} · 基础源码 SHA ${baseShaNow.slice(0, 12)} · 产物 SHA ${afterSha.slice(0, 12)}`)
+  process.exit(0)
+}
+
+main().catch(e => { console.error(e.message || e); process.exit(1) })

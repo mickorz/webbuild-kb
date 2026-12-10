@@ -1,0 +1,21 @@
+{
+  "id": "ocean-puzzle",
+  "title": "海洋拼图 · 免费在线像素解谜小游戏",
+  "saveKey": "oceanpuzzle",
+  "theme": {
+    "root": {
+      "soil": "#0c1c2a",
+      "panel": "#12283c",
+      "panel-2": "#1a3550",
+      "line": "#2c4f70",
+      "text": "#e3f2ff",
+      "muted": "#7fa8c9",
+      "amber": "#57c7ff",
+      "danger": "#ff6b6b",
+      "ink": "#04101c"
+    }
+  },
+  "mechSwitches": {},
+  "dailyPools": { "easy": ["clownfish", "starfish", "jellyfish", "crab", "tangfish"], "hard": [] },
+  "notes": "GTA-3 演示变体：5 关海洋主题像素画，保留全部原作玩法与机制；存档键前缀 oceanpuzzle 与原作完全隔离"
+}

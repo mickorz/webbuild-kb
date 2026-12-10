@@ -1,0 +1,3 @@
+# 变体构建的运行产物（回归输出/截图/比对记录），可由 validate 重跑再生
+builds/*/validation/
+builds/*/.reference-sha

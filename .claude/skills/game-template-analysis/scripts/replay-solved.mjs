@@ -49,7 +49,8 @@ function staticLayer() {
   const m = html.match(/window\.SOLVED=(\{[\s\S]*?\});/)
   if (!m) throw new Error('index.html 中找不到 window.SOLVED')
   const SOLVED = JSON.parse(m[1])
-  const chunkCount = (html.match(/build\(\)\{/g) || []).length          // FOODS 条目数（build() 函数口径，实测精确）
+  // FOODS 条目数：方法简写 build(){ 与序列化形态 build: function [name]( 都兼容
+  const chunkCount = (html.match(/build\(\)\{|build:\s*function[^({]*\(/g) || []).length
   const keys = Object.keys(SOLVED).map(Number).sort((a, b) => a - b)
   const problems = []
   const max = keys[keys.length - 1] || 0
@@ -90,7 +91,7 @@ function startServer() {
 }
 async function waitServer() {
   for (let i = 0; i < 60; i++) {
-    try { const r = await fetch(`http://127.0.0.1:${port}/`); if (r.ok) return true } catch { }
+    try { const r = await fetch(`http://127.0.0.1:${port}/index.html`); if (r.ok) return true } catch { }
     await new Promise(r => setTimeout(r, 500))
   }
   throw new Error('本地服务 60s 未就绪')

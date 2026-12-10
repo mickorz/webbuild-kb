@@ -1,0 +1,49 @@
+{
+ "variant": "ocean-puzzle",
+ "baseDir": "workspace\\game-clone\\standalone\\antpixelpuzzle",
+ "baseSha256": "b3a0a6e10c8a18bfcbe1cd14bdc18cd6565d1f0074d22c15763e3f8e98dc26f7",
+ "levels": 5,
+ "solutionKeys": 5,
+ "compose": {
+  "foodsReplaced": {
+   "from": 1256411,
+   "to": 4069
+  },
+  "chaptersReplaced": {
+   "count": 1
+  },
+  "solvedLen": 139,
+  "pool_DAILY_EASY": 5,
+  "pool_DAILY_HARD": 0,
+  "keys": {
+   "crumb-colony-v2": {
+    "to": "oceanpuzzle-v2",
+    "count": 5
+   },
+   "cc-imported": {
+    "to": "oceanpuzzle-imported",
+    "count": 2
+   },
+   "cc-att": {
+    "to": "oceanpuzzle-att",
+    "count": 5
+   },
+   "cc-pid": {
+    "to": "oceanpuzzle-pid",
+    "count": 3
+   },
+   "cc-music": {
+    "to": "oceanpuzzle-music",
+    "count": 3
+   },
+   "crumb-colony-lang": {
+    "to": "oceanpuzzle-lang",
+    "count": 3
+   }
+  },
+  "theme": 9
+ },
+ "outputSha256": "d2b3be1b9c33667afcc08f1b849cf25a7330266ed6ed9d88e5d0e496cc55a539",
+ "levelsFingerprintSource": "levels.variant.mjs@f64c185d4f22",
+ "variantJsonSource": "35f9e4351efd"
+}
