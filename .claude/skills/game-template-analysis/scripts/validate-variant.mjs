@@ -81,7 +81,9 @@ if (!skipBrowser) {
 // 6. 回归门槛：replay-solved 四层（L1 硬断言 + turbo 全量 + visible）
 if (!skipBrowser) {
   console.log('\n回归门槛（真实引擎全量 + 真实点击抽样）...')
-  const r = spawnSync(process.execPath, [REPLAY, '--dir', outDir, '--mode', 'all', '--visible', '1', '--out', path.join(outDir, 'validation')], { encoding: 'utf8', timeout: 3600000 })
+  const args = [REPLAY, '--dir', outDir, '--mode', 'all', '--out', path.join(outDir, 'validation')]
+  if (process.argv.includes('--visible')) args.push('--visible', process.argv[process.argv.indexOf('--visible') + 1])
+  const r = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 3600000 })
   console.log(r.stdout?.split('\n').filter(l => /L[1-4]|通过|PASS|FAIL|完成/.test(l)).slice(-12).join('\n'))
   if (r.status !== 0) check('replay-solved 回归门槛', false, `退出码 ${r.status}${r.stderr ? ' ' + r.stderr.slice(0, 200) : ''}`)
   else {

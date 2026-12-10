@@ -1,0 +1,831 @@
+{
+ "static": {
+  "solvedCount": 20,
+  "maxKey": 20,
+  "foodsCountStatic": 20,
+  "contiguous": true,
+  "problems": [],
+  "foodsCountRuntime": 20
+ },
+ "fast": [
+  {
+   "n": 1,
+   "win": true,
+   "seqLen": 15,
+   "mechs": [],
+   "W": 18,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 2,
+   "win": true,
+   "seqLen": 9,
+   "mechs": [],
+   "W": 16,
+   "H": 16,
+   "slots": 5
+  },
+  {
+   "n": 3,
+   "win": true,
+   "seqLen": 15,
+   "mechs": [],
+   "W": 16,
+   "H": 18,
+   "slots": 5
+  },
+  {
+   "n": 4,
+   "win": true,
+   "seqLen": 18,
+   "mechs": [],
+   "W": 18,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 5,
+   "win": true,
+   "seqLen": 10,
+   "mechs": [],
+   "W": 20,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 6,
+   "win": true,
+   "seqLen": 17,
+   "mechs": [],
+   "W": 16,
+   "H": 16,
+   "slots": 5
+  },
+  {
+   "n": 7,
+   "win": true,
+   "seqLen": 14,
+   "mechs": [],
+   "W": 14,
+   "H": 18,
+   "slots": 5
+  },
+  {
+   "n": 8,
+   "win": true,
+   "seqLen": 14,
+   "mechs": [],
+   "W": 16,
+   "H": 16,
+   "slots": 5
+  },
+  {
+   "n": 9,
+   "win": true,
+   "seqLen": 16,
+   "mechs": [],
+   "W": 18,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 10,
+   "win": true,
+   "seqLen": 13,
+   "mechs": [],
+   "W": 16,
+   "H": 18,
+   "slots": 5
+  },
+  {
+   "n": 11,
+   "win": true,
+   "seqLen": 10,
+   "mechs": [],
+   "W": 20,
+   "H": 12,
+   "slots": 5
+  },
+  {
+   "n": 12,
+   "win": true,
+   "seqLen": 11,
+   "mechs": [],
+   "W": 16,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 13,
+   "win": true,
+   "seqLen": 10,
+   "mechs": [],
+   "W": 20,
+   "H": 12,
+   "slots": 5
+  },
+  {
+   "n": 14,
+   "win": true,
+   "seqLen": 16,
+   "mechs": [],
+   "W": 16,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 15,
+   "win": true,
+   "seqLen": 13,
+   "mechs": [],
+   "W": 14,
+   "H": 18,
+   "slots": 5
+  },
+  {
+   "n": 16,
+   "win": true,
+   "seqLen": 15,
+   "mechs": [],
+   "W": 20,
+   "H": 12,
+   "slots": 5
+  },
+  {
+   "n": 17,
+   "win": false,
+   "seqLen": 12,
+   "mechs": [
+    "link"
+   ],
+   "W": 20,
+   "H": 14,
+   "slots": 5
+  },
+  {
+   "n": 18,
+   "win": true,
+   "seqLen": 12,
+   "mechs": [],
+   "W": 14,
+   "H": 16,
+   "slots": 5
+  },
+  {
+   "n": 19,
+   "win": false,
+   "seqLen": 14,
+   "mechs": [],
+   "W": 16,
+   "H": 16,
+   "slots": 5
+  },
+  {
+   "n": 20,
+   "win": false,
+   "seqLen": 11,
+   "mechs": [],
+   "W": 16,
+   "H": 14,
+   "slots": 5
+  }
+ ],
+ "turbo": [
+  {
+   "n": 1,
+   "win": true,
+   "taps": 15,
+   "seqLen": 15,
+   "iterations": 409,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 252,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 15
+   }
+  },
+  {
+   "n": 2,
+   "win": true,
+   "taps": 9,
+   "seqLen": 9,
+   "iterations": 245,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 256,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 9
+   }
+  },
+  {
+   "n": 3,
+   "win": true,
+   "taps": 15,
+   "seqLen": 15,
+   "iterations": 295,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 288,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 15
+   }
+  },
+  {
+   "n": 4,
+   "win": true,
+   "taps": 18,
+   "seqLen": 18,
+   "iterations": 374,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 252,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 18
+   }
+  },
+  {
+   "n": 5,
+   "win": true,
+   "taps": 10,
+   "seqLen": 10,
+   "iterations": 247,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 280,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 10
+   }
+  },
+  {
+   "n": 6,
+   "win": true,
+   "taps": 17,
+   "seqLen": 17,
+   "iterations": 416,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 256,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 17
+   }
+  },
+  {
+   "n": 7,
+   "win": true,
+   "taps": 14,
+   "seqLen": 14,
+   "iterations": 344,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 252,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 14
+   }
+  },
+  {
+   "n": 8,
+   "win": true,
+   "taps": 14,
+   "seqLen": 14,
+   "iterations": 302,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 256,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 14
+   }
+  },
+  {
+   "n": 9,
+   "win": true,
+   "taps": 16,
+   "seqLen": 16,
+   "iterations": 321,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 252,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 16
+   }
+  },
+  {
+   "n": 10,
+   "win": true,
+   "taps": 13,
+   "seqLen": 13,
+   "iterations": 332,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 288,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 13
+   }
+  },
+  {
+   "n": 11,
+   "win": true,
+   "taps": 10,
+   "seqLen": 10,
+   "iterations": 228,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 240,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 10
+   }
+  },
+  {
+   "n": 12,
+   "win": true,
+   "taps": 11,
+   "seqLen": 11,
+   "iterations": 263,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 224,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 11
+   }
+  },
+  {
+   "n": 13,
+   "win": true,
+   "taps": 10,
+   "seqLen": 10,
+   "iterations": 266,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 240,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 10
+   }
+  },
+  {
+   "n": 14,
+   "win": true,
+   "taps": 16,
+   "seqLen": 16,
+   "iterations": 302,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 224,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 16
+   }
+  },
+  {
+   "n": 15,
+   "win": true,
+   "taps": 13,
+   "seqLen": 13,
+   "iterations": 300,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 252,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 13
+   }
+  },
+  {
+   "n": 16,
+   "win": true,
+   "taps": 15,
+   "seqLen": 15,
+   "iterations": 308,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 240,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 15
+   }
+  },
+  {
+   "n": 17,
+   "win": true,
+   "taps": 12,
+   "seqLen": 12,
+   "iterations": 283,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 280,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 12
+   }
+  },
+  {
+   "n": 18,
+   "win": true,
+   "taps": 12,
+   "seqLen": 12,
+   "iterations": 270,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 224,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 12
+   }
+  },
+  {
+   "n": 19,
+   "win": true,
+   "taps": 14,
+   "seqLen": 14,
+   "iterations": 293,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 256,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 14
+   }
+  },
+  {
+   "n": 20,
+   "win": true,
+   "taps": 11,
+   "seqLen": 11,
+   "iterations": 277,
+   "stopped": "end",
+   "refusedAt": -1,
+   "err": null,
+   "final": {
+    "left": 0,
+    "colored": 224,
+    "slots": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cols": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "total0": 0,
+    "seqLen": 11
+   }
+  }
+ ],
+ "visible": [
+  {
+   "n": 17,
+   "mode": "visible",
+   "took": 12,
+   "seqLen": 12,
+   "win": true,
+   "durationMs": 41853,
+   "screenshot": "screenshots\\visible-017-win.png",
+   "err": null,
+   "stars": 3,
+   "state": {
+    "over": true,
+    "left": 0,
+    "winShown": true,
+    "loseShown": false,
+    "stars": "★★★"
+   }
+  },
+  {
+   "n": 5,
+   "mode": "visible",
+   "took": 10,
+   "seqLen": 10,
+   "win": true,
+   "durationMs": 40300,
+   "screenshot": "screenshots\\visible-005-win.png",
+   "err": null,
+   "stars": 3,
+   "state": {
+    "over": true,
+    "left": 0,
+    "winShown": true,
+    "loseShown": false,
+    "stars": "★★★"
+   }
+  }
+ ],
+ "compare": {
+  "passBoth": 17,
+  "simOnly": [],
+  "realOnly": [
+   17,
+   19,
+   20
+  ],
+  "failBoth": []
+ },
+ "fastMechsMap": {
+  "link": [
+   17
+  ]
+ },
+ "pageErrors": [],
+ "durationMs": 116700
+}

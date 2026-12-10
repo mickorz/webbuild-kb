@@ -102,6 +102,14 @@
    "Ate Clean": {
     "to": "All Gone",
     "count": 0
+   },
+   "小吃街": {
+    "to": "浅滩码头",
+    "count": 6
+   },
+   "花鸟市场": {
+    "to": "深海集市",
+    "count": 10
    }
   },
   "ground": {
@@ -150,14 +158,14 @@
     "count": 1
    }
   },
-  "isolationRemovedBytes": 3132,
+  "isolationRemovedBytes": 3133,
   "resourcesClosed": {
    "fonts": 197,
    "cssRefs": 197
   },
   "thumbs": 1
  },
- "outputSha256": "e5794924a283bc3fc072158991f4ee1d34cea94a801a5b9055414d3738703c38",
+ "outputSha256": "1f3cc83490aafa8c1f5cc9d153aecac913ded8b404d49693a0f4ecea0e1dc9df",
  "levelsFingerprintSource": "levels.variant.mjs@fb53deca3a6c",
- "variantJsonSource": "d6d66313c432"
+ "variantJsonSource": "73b2ef271c72"
 }

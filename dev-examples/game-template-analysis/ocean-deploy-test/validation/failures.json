@@ -1,0 +1,17 @@
+[
+ {
+  "layer": "fast",
+  "n": 17,
+  "seqLen": 12
+ },
+ {
+  "layer": "fast",
+  "n": 19,
+  "seqLen": 14
+ },
+ {
+  "layer": "fast",
+  "n": 20,
+  "seqLen": 11
+ }
+]

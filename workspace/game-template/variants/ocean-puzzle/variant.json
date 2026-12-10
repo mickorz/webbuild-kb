@@ -38,10 +38,21 @@
       "把画啃光": "把画游光",
       "蚁群": "鱼群",
       "蚂蚁": "小鱼",
-      "Ate Clean": "All Gone"
+      "Ate Clean": "All Gone",
+      "小吃街": "浅滩码头",
+      "花鸟市场": "深海集市"
     }
   },
   "mechSwitches": {},
-  "dailyPools": { "easy": ["clownfish", "starfish", "jellyfish", "crab", "tangfish"], "hard": [] },
+  "dailyPools": {
+    "easy": [
+      "clownfish",
+      "starfish",
+      "jellyfish",
+      "crab",
+      "tangfish"
+    ],
+    "hard": []
+  },
   "notes": "GTA-4 演示变体：海洋主题完整化（主题色/地面色/i18n/缩略图），保留全部原作玩法与机制"
 }
