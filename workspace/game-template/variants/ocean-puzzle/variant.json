@@ -1,6 +1,6 @@
 {
   "id": "ocean-puzzle",
-  "title": "海洋拼图 · 免费在线像素解谜小游戏",
+  "title": "海洋拼画 · 免费在线像素解谜小游戏",
   "saveKey": "oceanpuzzle",
   "theme": {
     "root": {
@@ -13,9 +13,35 @@
       "amber": "#57c7ff",
       "danger": "#ff6b6b",
       "ink": "#04101c"
+    },
+    "ground": {
+      "#8a6440": "#2a4a6e",
+      "#946c46": "#315678",
+      "#84603c": "#29507a",
+      "#a57c52": "#3a6288",
+      "#6d4d30": "#254a6e",
+      "#b8966a": "#3e6a90",
+      "#e8d1a3": "#d8e8f4",
+      "#b88b52": "#8ab4d8",
+      "#6b4a2e": "#16405e",
+      "#3a2414": "#0e2c46",
+      "#160c06": "#081a2e"
+    }
+  },
+  "i18n": {
+    "text": {
+      "蚂蚁搬画": "海洋拼画",
+      "ANT PIXEL PUZZLE": "OCEAN PUZZLE",
+      "蚁穴": "珊瑚巢",
+      "吃光了": "游回了深海",
+      "同色蚁群": "同色鱼群",
+      "把画啃光": "把画游光",
+      "蚁群": "鱼群",
+      "蚂蚁": "小鱼",
+      "Ate Clean": "All Gone"
     }
   },
   "mechSwitches": {},
   "dailyPools": { "easy": ["clownfish", "starfish", "jellyfish", "crab", "tangfish"], "hard": [] },
-  "notes": "GTA-3 演示变体：5 关海洋主题像素画，保留全部原作玩法与机制；存档键前缀 oceanpuzzle 与原作完全隔离"
+  "notes": "GTA-4 演示变体：海洋主题完整化（主题色/地面色/i18n/缩略图），保留全部原作玩法与机制"
 }

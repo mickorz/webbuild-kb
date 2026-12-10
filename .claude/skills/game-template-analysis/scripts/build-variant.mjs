@@ -220,7 +220,29 @@ function compose(solutions) {
     out = out.slice(0, rs) + root + out.slice(re_)
   }
 
-  // 6. 标题 + 原作身份/外联隔离（GTA-4 Batch 0：SEO meta、结构化数据、统计与广告全清）
+  // 6. i18n 短语替换（zh-CN 文案表 + HTML 静态文案全域生效；demo 变体用短语级，精确键级留给完整变体）
+  if (variant.i18n && variant.i18n.text) {
+    stats.i18n = {}
+    for (const [oldS, newS] of Object.entries(variant.i18n.text)) {
+      const re = new RegExp(oldS.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g')
+      let c = 0; out = out.replace(re, () => { c++; return newS })
+      stats.i18n[oldS] = { to: newS, count: c }
+    }
+  }
+
+  // 6.5 groundCache 地面主题色（buildGround 硬编码 hex，唯一性检查后替换）
+  if (variant.theme && variant.theme.ground) {
+    stats.ground = {}
+    for (const [oldH, newH] of Object.entries(variant.theme.ground)) {
+      const re = new RegExp(oldH.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g')
+      const c = (out.match(re) || []).length
+      if (!c) throw new Error(`主题色 ${oldH} 在基础源码中未出现（基础源码变更需重校准）`)
+      out = out.replace(re, () => newH)
+      stats.ground[oldH] = { to: newH, count: c }
+    }
+  }
+
+  // 7. 标题 + 原作身份/外联隔离（GTA-4 Batch 0：SEO meta、结构化数据、统计与广告全清）
   if (variant.title) {
     out = out.replace(/<title>[^<]*<\/title>/, `<title>${variant.title}</title>`)
     out = out.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${variant.title}">`)
@@ -244,6 +266,35 @@ function compose(solutions) {
 
   const afterSha = crypto.createHash('sha256').update(out).digest('hex')
   return { out, beforeSha, afterSha, stats }
+}
+
+// ---------- SEO 章节缩略图（每章首关 drawArt 截图） ----------
+async function solveLevelsThumbs() {
+  const SERVE = path.join(REPO, '.claude', 'skills', 'game-clone', 'scripts', 'common', 'serve-game.mjs')
+  const port = 8943
+  const server = spawn(process.execPath, [SERVE, '--dir', outDir, '--port', String(port), '--no-open'], { stdio: 'ignore' })
+  const kill = () => { try { process.platform === 'win32' ? execSync(`taskkill //F //T //PID ${server.pid}`, { stdio: 'ignore' }) : server.kill('SIGKILL') } catch { } }
+  try {
+    for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/index.html`)).ok) break } catch { } await new Promise(r => setTimeout(r, 500)) }
+    const chromium = await loadChromium()
+    const browser = await chromium.launch({ headless: true })
+    const page = await browser.newPage()
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' })
+    await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
+    const thumbs = await page.evaluate((nLevels) => {
+      const out = {}
+      for (let ch = 0; ch < Math.ceil(nLevels / 20); ch++) {
+        const li = ch * 20
+        if (li >= FOODS.length) break
+        const cv = document.createElement('canvas')
+        drawArt(cv, FOODS[li], 8)
+        out[String(li + 1) + '.png'] = cv.toDataURL('image/png')
+      }
+      return out
+    }, LEVELS.length)
+    await browser.close()
+    return thumbs
+  } finally { kill() }
 }
 
 // ---------- 主流程 ----------
@@ -296,6 +347,17 @@ async function main() {
   if (out.includes('/img/minigame-qr.png') && !fs.existsSync(path.join(outDir, 'img', 'minigame-qr.png'))) missing.push('/img/minigame-qr.png')
   if (missing.length) throw new Error('产物资源闭包不完整，缺失：' + missing.join(', '))
   stats.resourcesClosed = { fonts: fs.readdirSync(path.join(outDir, 'fonts')).length, cssRefs: cssRefs.length }
+
+  // SEO 章节缩略图：img/levels/<20k+1>.png（每章首关 drawArt 截图，原作同规格）
+  if (!has('--no-thumbs')) {
+    fs.mkdirSync(path.join(outDir, 'img', 'levels'), { recursive: true })
+    const thumbs = await solveLevelsThumbs()
+    for (const [name, dataUrl] of Object.entries(thumbs)) {
+      fs.writeFileSync(path.join(outDir, 'img', 'levels', name), Buffer.from(dataUrl.split(',')[1], 'base64'))
+    }
+    stats.thumbs = Object.keys(thumbs).length
+  }
+
   fs.writeFileSync(path.join(outDir, 'build-meta.json'), JSON.stringify(meta, null, 1))
 
   console.log(`构建完成 → ${path.relative(REPO, outDir)}`)

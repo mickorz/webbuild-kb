@@ -50,13 +50,98 @@
    }
   },
   "theme": 9,
+  "i18n": {
+   "蚂蚁搬画": {
+    "to": "海洋拼画",
+    "count": 21
+   },
+   "ANT PIXEL PUZZLE": {
+    "to": "OCEAN PUZZLE",
+    "count": 1
+   },
+   "蚁穴": {
+    "to": "珊瑚巢",
+    "count": 8
+   },
+   "吃光了": {
+    "to": "游回了深海",
+    "count": 1
+   },
+   "同色蚁群": {
+    "to": "同色鱼群",
+    "count": 4
+   },
+   "把画啃光": {
+    "to": "把画游光",
+    "count": 3
+   },
+   "蚁群": {
+    "to": "鱼群",
+    "count": 3
+   },
+   "蚂蚁": {
+    "to": "小鱼",
+    "count": 66
+   },
+   "Ate Clean": {
+    "to": "All Gone",
+    "count": 0
+   }
+  },
+  "ground": {
+   "#8a6440": {
+    "to": "#2a4a6e",
+    "count": 3
+   },
+   "#946c46": {
+    "to": "#315678",
+    "count": 2
+   },
+   "#84603c": {
+    "to": "#29507a",
+    "count": 1
+   },
+   "#a57c52": {
+    "to": "#3a6288",
+    "count": 1
+   },
+   "#6d4d30": {
+    "to": "#254a6e",
+    "count": 1
+   },
+   "#b8966a": {
+    "to": "#3e6a90",
+    "count": 1
+   },
+   "#e8d1a3": {
+    "to": "#d8e8f4",
+    "count": 14
+   },
+   "#b88b52": {
+    "to": "#8ab4d8",
+    "count": 2
+   },
+   "#6b4a2e": {
+    "to": "#16405e",
+    "count": 1
+   },
+   "#3a2414": {
+    "to": "#0e2c46",
+    "count": 1
+   },
+   "#160c06": {
+    "to": "#081a2e",
+    "count": 1
+   }
+  },
   "isolationRemovedBytes": 3132,
   "resourcesClosed": {
    "fonts": 197,
    "cssRefs": 197
-  }
+  },
+  "thumbs": 1
  },
- "outputSha256": "0e095b907fe3e73a940dd450cbf37a94d04c85da0511842bfc4ff841b4ae2ffc",
+ "outputSha256": "1779220af2ef45cb6972bc5a486a36c5ad40e25f7423f9f2b3c428193127edb3",
  "levelsFingerprintSource": "levels.variant.mjs@f64c185d4f22",
- "variantJsonSource": "35f9e4351efd"
+ "variantJsonSource": "d6d66313c432"
 }
