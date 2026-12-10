@@ -25,6 +25,8 @@ flowchart TD
 
 关键实现：turbo 层镜像游戏自带的回放原语 `playOutG`（源码 12307 行：`loadLevel(lv,true)` + `idleNow()` 节奏门 + `takeBox(col,0)` + `advance(1/60)`），带插桩（拒绝取、停滞、每关状态快照）。
 
+**口径约定（GTA-2 验收时明确）**：L3 turbo 是**真实游戏引擎函数执行**（调用游戏自己的 loadLevel/takeBox/advance，原始逻辑完成全部运行），不是 840 关真实鼠标点击；L4 visible 才通过 DOM 点击验证输入链路。两层不可混为一谈。
+
 ## 2. 确定性实证：speed 不改结局（本轮回归的方法论基石）
 
 对 7 个样本关（5/7/8/10/11/13/20）分别以 speed=3（playOutG 的「careful pace」）与 speed=30 回放同一 SOLVED：
@@ -69,7 +71,9 @@ flowchart TD
 
 19 个 realOnly 即「模拟器与真实运行的分歧集」，覆盖 web/link/belt/pop/crack/bell/bogo 等机制的组合边界。与源码注释自述一致（"fastSim is not the live game"）——作者用**真机验证**（tools/verify.mjs → SOLVED）做发布门槛，fastSim 只做难度评估与搜索，本回归把这个事实定量化了。
 
-**对 GTA-3/4 的直接结论**：变体关卡验证门槛必须用 turbo 层（真实引擎回放），fastSim 只能当快速预筛（9 倍快但偏乐观/偏悲观双向都有）。
+**分歧方向（GTA-2 验收后修正口径）**：本轮实测分歧为单向——19 关全部是「模拟失败、真实通过」（模拟偏保守），0 关反向。但这只是本作 840 关样本上的方向性，不构成普遍规律；变体引入新机制/新时序后需重新抽样确认方向，不能据此假设 fastSim 永远偏保守。
+
+**对 GTA-3/4 的直接结论**：变体关卡验证门槛必须用 turbo 层（真实引擎回放），fastSim 只能当快速预筛（本作样本上模拟偏保守：19 realOnly / 0 simOnly；方向性不外推，新机制需重新抽样）。
 
 ## 7. L4 visible 真实点击抽样：8/8 全胜（三星）
 

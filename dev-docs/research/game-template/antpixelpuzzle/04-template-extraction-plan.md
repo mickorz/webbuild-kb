@@ -22,9 +22,9 @@ flowchart TD
 
 工作副本目录（第三轮落地时）：`workspace/game-template/variants/<变体名>/`，源码来自 antpixelpuzzle 目录整拷（原始目录永不改动，git 可回溯）。
 
-## 2. Variant 配置模型（变体清单规范）
+## 2. Variant 配置模型（变体清单规范，GTA-2 后修订）
 
-`variant.json`（构建输入，与源码分离）：
+`variant.json`（构建输入，与源码分离）——只存可 JSON 化的配置：
 
 ```json
 {
@@ -34,17 +34,28 @@ flowchart TD
   "theme": { "root": { "soil": "#0e1a26", "amber": "#7fd4ff" } },
   "bgm": { "mode": "calm", "scaleShift": -2 },
   "fonts": { "zh": "替换中文字体名" },
-  "chapters": [ { "key": "chapter.1", "name": "第一章名" } ],
-  "levels": "levels.variant.json",
-  "dailyPools": { "easy": ["slug..."], "hard": ["slug..."] },
+  "chapters": [ { "key": "chapter.1", "name": "第一章名", "to": 4 } ],
   "i18nOverrides": { "game.title": "..." },
   "mechSwitches": { "bogoOff": true, "refundOff": false }
 }
 ```
 
-- `levels.variant.json`：**完整替换 FOODS 数组的变体版**——每条含 id/name/pal/chunk/diff/机制标志/build（见下）
-- `mechSwitches` 直接复用作者留的 `FOODS.xxxOff` 逃生口做减法变体
-- 存档键强制更换（防与原作互染）
+`levels.variant.mjs`（ESM 模块，GTA-2 验收后由 json 修订为 mjs）：JSON 无法存 `build()` 函数体，关卡定义改为模块导出，构建器序列化函数源码注入原游戏 classic script 作用域：
+
+```js
+// levels.variant.mjs —— 导出关卡定义数组（build 引用原游戏全局画图原语 mkGrid/paint/outline/inE/inTri/hash 等）
+export const LEVELS = [
+  { id: 'fish', name: '小丑鱼', pal: { b: '#1a4a7a', o: '#ff7f2a', w: '#fff', k: '#0a1a2a' },
+    chunk: [10, 24], tier: 'normal',
+    build() { const g = mkGrid(18, 14, 'b'); paint(g, (x, y) => inE(x, y, 8, 7, 6, 4.5) ? 'o' : 0); outline(g, ['b'], 'k'); return g; } },
+];
+```
+
+约束（校验器检查）：build 函数体只能引用**原游戏全局画图原语**（mkGrid/paint/outline/inE/inTri/hash/rings 等）与自身局部变量，不得闭包模块私有符号；pal 字符集必须与 build 输出字符一致；对象字段用原作 FOODS 条目形态（详见 03 文档证据）。
+
+**关卡数据不需要 layout 和盒子数字（GTA-3 重要简化）**：实测 tryBuild（源码 9662-9687）内建 peel 计划器——从画作按 `chunk` 范围自动成盒（`boxes.push({c,n})`，种子确定性），tray 由 `deal()` 自动生成并用 `fastSim(E, cols, baseSlots-1, POLICY.ideal)` 自验可解（留一槽余量，80 次尝试）；`fromLayout` 仅在提供离线调优布局时使用且校验盒数匹配。变体关卡只需 id/name/pal/build/chunk/tier（+机制标志）。
+
+解序列生成：变体不含预置 SOLVED，由构建流水线在真实引擎环境逐步贪心生成（每步选「先拿它之后 fastSim ideal 仍可赢」的列，takeBox 记录），再经 turbo 层全量回放验证。
 
 ## 3. 资源替换规范
 
@@ -73,15 +84,17 @@ flowchart TD
 - 数值扩展接口（如需新难度档）：tierOf 表 + ARCS 曲线表都是数据，加档低风险
 - 规则扩展（新机制）：必须接受「动 takeBox/step 钩子串 + 4 处插入块 + levelPrint 标记」的完整成本，第二阶段再议
 
-## 6. 回归测试方案（复用三件套）
+## 6. 回归测试方案（复用三件套；GTA-2 后修订验证门槛）
 
-| 层 | 用例 | 来源 |
+| 层 | 用例 | 定位 |
 |----|------|------|
-| 离线确定性 | `levelPrint(buildLevel(i))` 全量快照比对（840 指纹基线） | 本次已验证可重复（A） |
-| 求解回归 | fastSim 重放 SOLVED 每关必胜 | 原作验证纪律 |
-| 行为冒烟 | `_capture.json` 基线：进关/教学/拿盒/入槽/蚁出/胜负/存档/菜单星数 | 已验证基线 |
-| 动态抽样 | ego-browser 脚本化：开任意关→按 SOLVED 序列点击→断言 win | 可脚本化（本 skill 第二轮交付物） |
-| 渲染 | 404 监控（serve 日志）+ 关键屏截图对比 | 现有方法 |
+| 离线确定性 | `levelPrint(buildLevel(i))` 全量快照比对 | 快筛 |
+| 求解回归 | fastSim 重放 SOLVED 每关必胜 | **仅预筛**（GTA-2 实测：19 关 fastSim 失败但真实引擎全过，模拟器与真实运行有分歧；且分歧为单向 realOnly，无 simOnly） |
+| **真实引擎全量（turbo）** | 镜像 playOutG 回放 SOLVED | **发布门槛**（840/840 实测通过，565s） |
+| 行为冒烟 | `_capture.json` 基线 | 采集即有 |
+| 真实点击抽样（visible） | winShown + 三星 ★★★ + 点击全接受 + 截图 | 链路验证（≥1 关/变体） |
+
+验证数据口径约定（防混滑）：L3 turbo 是真实游戏引擎函数执行，不是真实鼠标点击；L4 才验证输入链路。
 
 ## 7. 分阶段实施（对应用户的四轮计划）
 
@@ -99,6 +112,8 @@ flowchart TD
 - **BGM 构建拷贝约束**：变体若改 Music 需同步维护「源文件→内联」拷贝纪律，否则下次构建被作者工具拒绝（本仓库无作者工具，风险实际不存在，改码即可）
 - **页面 SEO 文案**：变体落地页需重写（原 720/36 章文案本身已过期，见 00 文档）
 
-## 9. 结论
+## 9. 结论（GTA-2 后更新）
 
 antpixelpuzzle **满足「不重写游戏生产变体」的全部前置条件**：数据驱动的关卡定义、CSS 变量主题、机制开关逃生口、确定性求解器、指纹验证纪律、可复用的验证基线。最小改造路径（R2 为主 + build() 新画集）可达第一款变体；唯一系统性工项是像素画集的生产，且可被 AI 辅助流水线消化。
+
+GTA-2 后新增两个降成本事实：① tryBuild 内建 tray 自动生成与可解性自验，变体关卡无需 layout/盒子数字；② 840 关 SOLVED 全量真实引擎验证通过，重放原语（playOutG 镜像）可直接复用到变体验证。

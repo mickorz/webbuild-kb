@@ -58,6 +58,9 @@ function staticLayer() {
     const s = SOLVED[k]
     if (typeof s !== 'string' || !/^[0-3]+$/.test(s) || !s.length) problems.push(`第${k}关序列非法: ${JSON.stringify(String(s).slice(0, 20))}`)
   }
+  // 硬断言（GTA-2 验收后补）：数量一致性不再是展示项，不一致直接报错拒验
+  if (chunkCount !== keys.length) throw new Error(`L1 硬断言失败：SOLVED ${keys.length} 条 ≠ FOODS ${chunkCount} 条（关卡增删后解序列未同步）`)
+  if (problems.length) throw new Error(`L1 硬断言失败：${problems.slice(0, 5).join('; ')}`)
   return {
     solvedCount: keys.length, maxKey: max, foodsCountStatic: chunkCount,
     contiguous: problems.length === 0, problems,
@@ -210,7 +213,8 @@ async function main() {
     await page.waitForFunction(() => typeof FOODS !== 'undefined' && typeof boot === 'function', null, { timeout: 30000 })
     const foodsLen = await page.evaluate(() => FOODS.length)
     results.static.foodsCountRuntime = foodsLen
-    log(`页面就绪：FOODS.length=${foodsLen}`)
+    if (foodsLen !== st.solvedCount) throw new Error(`L1 硬断言失败：运行时 FOODS.length ${foodsLen} ≠ SOLVED ${st.solvedCount}（验证器不能对不完整的资产报通过）`)
+    log(`页面就绪：FOODS.length=${foodsLen}（与 SOLVED 一致，硬断言通过）`)
     const levels = []
     for (let n = from; n <= Math.min(N, st.maxKey); n++) levels.push(n)
 
