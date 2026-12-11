@@ -21,6 +21,8 @@
 可变性：卡片文案/章节结构配置化（表驱动）；缩略图程序化生成不依赖图片。
 
 ### MOD-02 关卡进入与流程（REQ-BASE-006，B，12919/10435）
+- **REQ-BASE-086（B）** 关卡攻略页静态内容（WALKTHROUGH：每关附 SOLVED 验证解可视化，13223）。
+- **REQ-BASE-087（B）** 难度弧 HUD（ARCS 五型曲线 + 当前进度点，drawArcHud）。
 功能：openLevel(i) → screen='game' → loadLevel(i) 构建关卡并初始化 HUD/教学卡/难度弧；每日一关走 openDaily（同流程 + daily 上下文）。
 输入：关卡索引、URL 深链（#level-N、?daily）。输出：game 屏可玩状态。
 可变性：入口路由保留；教学卡内容表驱动。

@@ -44,3 +44,22 @@
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-070.1** STAT 域名门禁（非原作域全静默）（追溯：REQ-BASE-070）
+- **REQ-BASE-070.2** sendBeacon /api/ev 事件上报（追溯：REQ-BASE-070）
+- **REQ-BASE-070.3** /api/run 步骤日志（t/x/g/u/s/r/h 编码可回放）（追溯：REQ-BASE-070）
+- **REQ-BASE-070.4** GA4 level_start/level_complete（追溯：REQ-BASE-070）
+- **REQ-BASE-070.5** 漏斗 trackFunnel（一次性 seen 标记）（追溯：REQ-BASE-070）
+- **REQ-BASE-071.1** 双路适配（PORTAL SDK/WEBADS）（追溯：REQ-BASE-071）
+- **REQ-BASE-071.2** 胜利插播 winBreakThen（追溯：REQ-BASE-071）
+- **REQ-BASE-071.3** 道具补给 rewarded（adBox 确认+120s 守卫）（追溯：REQ-BASE-071）
+- **REQ-BASE-071.4** GAME_AD_HOOKS 暂停钩子（追溯：REQ-BASE-071）
+- **REQ-BASE-071.5** 无广告环境完整降级（追溯：REQ-BASE-071）
+- **REQ-BASE-072.1** 三组件动态插入（wxside/wx-chip/wxnudge）（追溯：REQ-BASE-072）
+- **REQ-BASE-072.2** WX_NAME/WX_IMG 常量（追溯：REQ-BASE-072）
+

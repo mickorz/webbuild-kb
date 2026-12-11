@@ -54,3 +54,17 @@ maybeIntro 13116、introOk 绑定 13211、coachStart 10212、coachBlocks 10244�
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-009.1** 新机制教学卡（introNext：每日首个未见/普通关 F.intro；paused 冻结）（追溯：REQ-BASE-009）
+- **REQ-BASE-009.2** 道具卡（NEW BOOSTER，同一 introBox，introOk 走 coachRun）（追溯：REQ-BASE-009）
+- **REQ-BASE-009.3** 新手 coach（li===0 且未见 coach：COACH1 步骤表，coachBlocks 只放行目标列）（追溯：REQ-BASE-009）
+- **REQ-BASE-009.4** 卡住提示 stuckNote（li≤3 或未见教程时提示 ideal 方向）（追溯：REQ-BASE-009）
+- **REQ-BASE-011.1** 关卡攻略页（WALKTHROUGH：每关附 SOLVED 验证解序列可视化）（追溯：REQ-BASE-011）
+- **REQ-BASE-011.2** 局内提示（tapHint：HINTS_PER_LEVEL=2，高亮 ideal 下一步，不改规则）（追溯：REQ-BASE-011）
+- **REQ-BASE-011.3** 时间回溯（RESCUE：快照链+fastSim 粗筛+playOutG 真实校验的着陆点搜索）（追溯：REQ-BASE-011）
+

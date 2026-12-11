@@ -53,3 +53,25 @@ advance 10920、step 10925-11080、bite 11081-11129、findTarget 10876-10919、P
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-021.1** 固定步长推进（TICK=1/120，RUSH=8 只改节奏）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.2** 出蚁节奏（exitGap=1.35 体长/ANT_SPEED）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.3** reserved 占位（防多蚂蚁同格）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.4** BFS/Dijkstra 寻路（lane+已吃区 dist0；翻越代价 14 climb；帽子 warp；磁铁修正）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.5** 到态咬食（bite 三分支：大块/覆盖层 peel/普通 eatCell）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.6** 搬回与计数（left--；清零触发胜利检查）（追溯：REQ-BASE-021）
+- **REQ-BASE-021.7** 负缓存 tgtNone（ver/tgtVer 失效策略）（追溯：REQ-BASE-021）
+- **REQ-BASE-022.1** 胜利：left===0 且 ants/keys/特效全静（500ms 延迟结算）（追溯：REQ-BASE-022）
+- **REQ-BASE-022.2** 失败：idle 且无可取且无道具救援（canBite/canTake/pairsOnly/handHelps）（追溯：REQ-BASE-022）
+- **REQ-BASE-022.3** RUSH：托盘空后 8 倍速收尾（不改结局）（追溯：REQ-BASE-022）
+- **REQ-BASE-023.1** 蚂蚁计时按棋盘格数（u 累加），与像素/帧时/随机无关（追溯：REQ-BASE-023）
+- **REQ-BASE-033.1** fastSim rules-only 快进模拟（预筛）（追溯：REQ-BASE-033）
+- **REQ-BASE-033.2** smartPlay/fogPlay look-ahead 玩家（追溯：REQ-BASE-033）
+- **REQ-BASE-033.3** playOutG 真实引擎回放校验（原作 verify 纪律）（追溯：REQ-BASE-033）
+- **REQ-BASE-033.4** RESCUE 局内时间回溯（fastSim 粗筛+真实校验着陆）（追溯：REQ-BASE-033）
+

@@ -51,3 +51,20 @@ STATE 10348-10390（KEY/importMoved/persist）、showWin 12733-12746、showLose 
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-007.1** HUD 实时更新（剩余格数/关名 tier 色/难度弧/道具计数/速度显示）（追溯：REQ-BASE-007）
+- **REQ-BASE-007.2** 胜利结算（星数=3-usedBoost clamp 1-3、方块数、用时、完美标记）（追溯：REQ-BASE-007）
+- **REQ-BASE-007.3** 失败结算（原因文案+救援按钮：加槽/随手拿/时间回溯）（追溯：REQ-BASE-007）
+- **REQ-BASE-007.4** 广告插播位（winBreakThen：WEBADS 存在时先 brk）（追溯：REQ-BASE-007）
+- **REQ-BASE-008.1** 主存档键 crumb-colony-v2（stars/inv/seen/daily/invCut）（追溯：REQ-BASE-008）
+- **REQ-BASE-008.2** 附属键族（cc-att/cc-pid/cc-music/crumb-colony-lang）（追溯：REQ-BASE-008）
+- **REQ-BASE-008.3** persist 全程 try/catch（隐私模式静默）（追溯：REQ-BASE-008）
+- **REQ-BASE-008.4** 旧域迁移 #import=<base64url> 一次性合并（stars/inv 取大、seen/daily 并集）（追溯：REQ-BASE-008）
+- **REQ-BASE-008.5** 变体契约：键族整体可配置隔离（GTA-5 实测 21 处替换）（追溯：REQ-BASE-008）
+- **REQ-BASE-073.1** #import=<base64url> 一次性合并（stars/inv 取大、seen/daily 并集、lang/music/pid 补缺）（追溯：REQ-BASE-073）
+

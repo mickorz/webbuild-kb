@@ -48,3 +48,19 @@ layout 10475-10489、buildGround 10521 段、buildPic 10521、drawCell 10529、r
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-034.1** groundCache 静态底图（layout 触发重建）（追溯：REQ-BASE-034）
+- **REQ-BASE-034.2** picCache 画作离屏（bite 逐格增量重绘）（追溯：REQ-BASE-034）
+- **REQ-BASE-034.3** 机制层按需叠加（keys/bigs/web/gates/mold/mirror/tide/snow/cracker）（追溯：REQ-BASE-034）
+- **REQ-BASE-034.4** imageSmoothingEnabled=false 像素锐利与 dpr 缩放（追溯：REQ-BASE-034）
+- **REQ-BASE-051.1** Silkscreen/ZCOOL/Noto Sans SC 本地化（fonts.css+193 woff2）（追溯：REQ-BASE-051）
+- **REQ-BASE-052.1** 蚂蚁 drawAnt 程序化绘制（追溯：REQ-BASE-052）
+- **REQ-BASE-052.2** KEY_PX/LOCK_PX 像素行表（可替换）（追溯：REQ-BASE-052）
+- **REQ-BASE-052.3** 道具图标 drawBoostArt/svgOf（追溯：REQ-BASE-052）
+- **REQ-BASE-053.1** 地面噪声 6 色 + 石子 1 色 + 画框 2 色 + 洞口 3 色（追溯：REQ-BASE-053）
+

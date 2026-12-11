@@ -54,3 +54,25 @@ renderMenu 12851、CHAPTERS 12852、lazyArt/paintArt 12864-12879、hereLevel 128
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-005.1** 品牌区展示（英文像素字+中文标题+描述）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.2** 章节分组标题渲染（CHAPTERS 表驱动）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.3** 关卡卡片网格（缩略图/NO.XX/星数或 LOCKED/关名/难度 tag）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.4** 缩略图懒加载（IntersectionObserver 900px）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.5** 解锁判定（前置关 stars≥1；深链无视解锁）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.6** 总星数显示（FOODS.length×3）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.7** 每日一关卡（期数/关名/状态/开始按钮）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.8** 音乐开关（持久化 cc-music）（追溯：REQ-BASE-005）
+- **REQ-BASE-005.9** 深链 #level-N 直达（追溯：REQ-BASE-005）
+- **REQ-BASE-006.1** openLevel 校验索引范围并切 screen=game（追溯：REQ-BASE-006）
+- **REQ-BASE-006.2** loadLevel 构建运行时 LV（棋盘 TypedArray/槽位/机制状态）（追溯：REQ-BASE-006）
+- **REQ-BASE-006.3** layout 几何计算与 groundCache/picCache 重建（追溯：REQ-BASE-006）
+- **REQ-BASE-006.4** 教学卡触发（maybeIntro→introBox，paused 冻结）（追溯：REQ-BASE-006）
+- **REQ-BASE-006.5** HUD 初始化（剩余/关名/道具栏/难度弧）（追溯：REQ-BASE-006）
+- **REQ-BASE-006.6** URL 深链 #level-N 与 ?daily 分流（boot）（追溯：REQ-BASE-006）
+

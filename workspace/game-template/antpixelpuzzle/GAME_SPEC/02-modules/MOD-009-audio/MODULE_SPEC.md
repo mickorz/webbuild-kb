@@ -46,3 +46,13 @@ Music 模块 10393-10620、Sound.blip 10620 起、idle 10700。
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-036.1** Sound.blip 程序化音效（频率/波形/延迟参数表）（追溯：REQ-BASE-036）
+- **REQ-BASE-036.2** 取盒/啃食/胜负/解锁等事件音效映射（追溯：REQ-BASE-036）
+- **REQ-BASE-036.3** BGM probe 状态驱动（menu/level/win/lose+章节+tension）（追溯：REQ-BASE-036）
+

@@ -57,3 +57,26 @@
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-024.1** 每机制一条原子需求（MECH-001~040，见 05-game-rules 特殊机制表）（追溯：REQ-BASE-024）
+- **REQ-BASE-024.2** 机制启用判定 levelMechs(LV) 按结构特征（追溯：REQ-BASE-024）
+- **REQ-BASE-030.1** id/name/diff.tier/diff.seed/pal/chunk/hidden/build 六要素（追溯：REQ-BASE-030）
+- **REQ-BASE-030.2** 机制标志可选集（keys/ice/web/bigs/hats/...）（追溯：REQ-BASE-030）
+- **REQ-BASE-030.3** pal 字符集必须 ⊆ build 输出字符（REQ-BASE-084 落地点）（追溯：REQ-BASE-030）
+- **REQ-BASE-031.1** 种子确定性 rng(9173+(F.sl??li)*7919+attempt*104729+T.seed*7)（追溯：REQ-BASE-031）
+- **REQ-BASE-031.2** peel 计划器（外向内成盒，同色合并，chunk 加权随机）（追溯：REQ-BASE-031）
+- **REQ-BASE-031.3** deal 布局（4 行分配+chaos 漂移+hidden/locked/link 铺设）（追溯：REQ-BASE-031）
+- **REQ-BASE-031.4** 可解性自验（fastSim ideal 留一槽，80 次；tuned tier sensible 胜率 200×16）（追溯：REQ-BASE-031）
+- **REQ-BASE-031.5** fromLayout 离线布局支持（盒数校验）（追溯：REQ-BASE-031）
+- **REQ-BASE-031.6** attempt 0-30 重试与 normal 兜底（追溯：REQ-BASE-031）
+- **REQ-BASE-032.1** levelPrint 全量指纹（djb2，含画作/托盘/机制标记）（追溯：REQ-BASE-032）
+- **REQ-BASE-032.2** 无验证解不上线纪律（SOLVED 与指纹绑定）（追溯：REQ-BASE-032）
+- **REQ-BASE-050.1** build() 原语组合生成（mkGrid/paint/outline/inE/inTri/hash）（追溯：REQ-BASE-050）
+- **REQ-BASE-050.2** pal 字符集约束（追溯：REQ-BASE-050）
+- **REQ-BASE-050.3** 菜单缩略图运行时绘制（drawArt）（追溯：REQ-BASE-050）
+

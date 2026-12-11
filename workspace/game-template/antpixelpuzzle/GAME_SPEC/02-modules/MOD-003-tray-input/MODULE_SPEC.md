@@ -58,3 +58,22 @@ takeBox 11291-11360、renderTray 10580-10688（前排可点绑定）、ticket �
 - 全局流程：01-core-flows/GAME_CORE_FLOW.md
 - 全局 SDD：03-system-design/SDD_OVERVIEW.md
 - 追踪：10-traceability/REQUIREMENT_TRACEABILITY.md（REQ-BASE 分布矩阵）
+
+
+## §4A 原子需求清单（GTA-6 Batch 2 原子性审计产出）
+
+> 来源：REQ-BASE 母需求拆分；每条 = 一个可独立验收的行为。完整审计见 10-traceability/REQUIREMENT_ATOMICITY_AUDIT.md。
+
+- **REQ-BASE-020.1** 仅前排可点（k=0；handMode 除外）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.2** 锁定盒拒绝（toast+音效+日志 .L）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.3** 排号未到拒绝（queueWaits，.Q）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.4** 天平不平衡拒绝（scaleBuzz）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.5** 连体盒：两盒同前排+两空槽才可取，一起进槽一起离场（追溯：REQ-BASE-020）
+- **REQ-BASE-020.6** 槽满/点单不符拒绝（ticketSlot，.F）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.7** 随手拿道具启用后排（handMode 消耗 inv.hand）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.8** 隐藏盒可正常取（? 显示不阻断）（追溯：REQ-BASE-020）
+- **REQ-BASE-020.9** 取盒步骤日志（t/x 编码，供回放与统计）（追溯：REQ-BASE-020）
+- **REQ-BASE-035.1** HUD/道具/按钮 DOM onclick 直绑（追溯：REQ-BASE-035）
+- **REQ-BASE-035.2** 托盘 .box.front 点击 → tapBox → takeBox（追溯：REQ-BASE-035）
+- **REQ-BASE-035.3** 首次 pointerdown/keydown 唤醒 AudioContext（追溯：REQ-BASE-035）
+
