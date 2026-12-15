@@ -40,6 +40,9 @@ node -e "console.log(require('playwright').chromium.executablePath())"   # 当�
 workspace/*/auth.json
 workspace/*/credentials.json
 workspace/*/inject-ls.json
+workspace/*/ls-dump.json
+workspace/*/.ego-login.json
+workspace/*/login-state.json
 workspace/*/archive-*/
 workspace/*/serve.log
 ```
@@ -57,76 +60,53 @@ cd workspace && mkdir -p <站点名> && cd <站点名>
 - `curl -s <URL> | grep -i "login\|登录"` —— 页面源码直出登录表单说明该 URL 是登录页
 - 匿名快速抓取一次（不带 storage-state），回放看渲染结果
 
-**硬性策略：检测到登录墙必须立即停下，向用户询问该站的账号密码，等用户提供后才能继续。**
+**硬性策略（已犯过多次，必须照做）：检测到登录墙必须立即停下，用 `ego-login.mjs` 在 ego 浏览器里打开登录页，让用户自己在 ego 窗口完成登录。**
 
-- 不要自行猜测、拼接或尝试凭据
-- agent memory 或文档中存有同站旧凭据时，也必须先向用户确认是否沿用，确认后才能写入
-- 用户提供凭据后，写入本站点目录的 `credentials.json`（gitignored）：
+- 本项目所有浏览器任务一律走 **ego-browser**（见仓库 CLAUDE.md）。登录站**禁止用 Playwright 有头浏览器**：`login-capture.mjs` / `manual-login.mjs` 已硬拦截（运行即退出，除非显式设 `UIFORGE_ALLOW_PLAYWRIGHT_LOGIN=1` 并在进度文档说明）；也不得自写 Playwright persistent context 或换其它浏览器工具绕过
+- 不需要用户把账号密码发给 agent（凭据不落盘）；agent memory 或文档中存有同站旧凭据时，也必须先向用户确认是否沿用，且仍走 ego 手动登录
+- 如用户主动提供了凭据并要求留档，才写入本站点目录的 `credentials.json`（gitignored）；**禁止**把凭据写进脚本源码、文档或任何 git 跟踪的文件
 
-```json
-{ "email": "user@example.com", "password": "..." }
-```
+公开站（无登录墙）跳过第 2 步，直接进第 3 步（同样用 `--ego`）。
 
-**禁止**把凭据写进脚本源码、文档或任何 git 跟踪的文件。
+## 第 2 步：登录（固定走 ego-browser：`ego-login.mjs`）
 
-公开站（无登录墙）跳过本步，直接进第 3 步（命令去掉 `--storage-state`）。
+登录站**唯一**的登录方式：用 ego 空间把登录页交到用户手里，用户自己登（密码/验证码/扫码/滑块都行），登录态留在 ego lite profile 里，后续抓取加 `--ego` 直接复用。
 
-## 第 2 步：登录捕获（生成 auth.json）
-
-### A. 自动登录（默认先试）
-
-```bash
-node ../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登录后入口页URL>
-```
-
-> 技能目录相对仓库根固定；从 `workspace/<站点名>/` 运行时路径为 `../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs`，下同以仓库内实际相对路径为准。
-
-脚本行为（v1.4 起，适配常驻轮询的 SPA 与蜜罐/隐藏按钮形态）：goto 用 domcontentloaded + 等密码框选择器（不用 networkidle，SPA 常驻轮询永不满足）→ 只填**可见**的邮箱/密码框 → 优先点密码框所属 form 里的 submit 按钮（回退可见的同名文本按钮，绝不裸点 `getByRole(name).first()`——会点中壳内隐藏视图里的同名按钮）→ 登录生效判据**任一**：会话 cookie（名字含 session/token/auth）出现、URL 离开登录路径、密码框全部消失。很多 SPA 壳 DOM 常驻隐藏密码表单，「密码框消失」单判据会误报失败。
-
-- 退出码 2 → 凭据错误或表单结构特殊（蜜罐字段、多表单、验证码等）：**回到用户处核对凭据**，必要时人工打开页面确认表单结构，写站点本地变体脚本（参照 workspace/yuzou-workbench/login-capture-local.mjs；经验见 dev-docs/experience/better-auth-spa-login-automation.md）
-- 成功标志：输出「登录生效判据: ...」并列出命中的判据，`auth.json` 已保存
-
-### B. 人工登录（自动走不通时）
-
-命中以下任一情形就**别再跟用户来回试凭据**，直接转人工登录：
-
-- 登录页只有短信验证码 / 微信扫码 / 滑块，没有密码表单
-- 前端对账号格式写死（如只接受手机号/邮箱），用户给的用户名连请求都发不出去
-- 用户表示"手机号在哪里填，我自己来"
-
-先花一分钟用 curl 探后端，确认账号是压根不存在还是只是前端拦了（佐糖实例：`POST /base/passport/v2/login/telephone|email` + `GET /base/passport/v2/validates?telephone=`）：
-
-```json
-{"status":11000,"message":"User not exist"}      // 账号不存在，试别的凭据没意义
-{"status":200,"data":{"state":0}}                // 未注册
-```
-
-然后：
+### 1. 开 ego 空间并交给用户
 
 ```bash
 cd workspace/<站点名>
-nohup node ../../.claude/skills/uiforge-site-clone/scripts/manual-login.mjs \
-  --url https://site/login [--out auth.json] [--profile ./chrome-profile] > manual-login.log 2>&1 &
-
-# 提示用户在弹出的窗口里自己完成注册/登录（验证码、扫码都由用户处理）
-# 用户说「登录成功了」后：
-echo ok > save-state.txt      # 触发保存，脚本打印 SAVED / COOKIES / PAGES / LOCALSTORAGE_KEYS
+node ../../.claude/skills/uiforge-site-clone/scripts/ego-login.mjs --url https://site/
+# 输出：ego 登录空间已就绪：space #<id> "<host>-login" · <title> · <url>
 ```
 
-- 脚本用 persistent context（`./chrome-profile`，已在 gitignore），窗口关闭也会自动尝试保存
-- 同时导出 `ls-dump.json`（localStorage 全量），第 6 步注入登录态种子可直接用
-- 保存后立刻 grep 一下 `ls-dump.json` 里的用户信息（如 `passport_user_info` 含 api_token / user_id），既能确认登录成功，也能确认登录态到底在 localStorage 还是 cookie
+脚本动作：新建/复用名为 `<host>-login` 的 ego TaskSpace → 打开 URL → `handOff()` 把控制权交给用户，把空间信息写到 `.ego-login.json`。
 
-## 第 3 步：带登录态抓取 Archive
+然后告诉用户在 ego 浏览器窗口里完成登录（需要的话自己点登录/注册入口、跳到子域或子路径都行），等用户回「登录好了」。
+
+### 2. 接管、校验并导出
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/ego-login.mjs --finish
+# 已有交接中的 ego space 时（比如手开的/中途换过）：--finish --space-id <编号>
+```
+
+脚本动作：`takeOverTaskSpace` → 读当前 URL/标题/页面内 `localStorage`/`sessionStorage`/非 HttpOnly cookie → 写 `ls-dump.json`（扁平 localStorage，第 7 步注入种子直接能用）与 `login-state.json`（含键名与 cookie 名）→ 关闭空间（`--keep-space` 可保留）。页面上仍有可见密码框时会以退出码 2 警告（多半没登成功，让用户重登）。
+
+- `--finish` 后立刻 grep 一下 `ls-dump.json` / `login-state.json` 的用户信息（如 api_token / user_id），确认登录态到底在 localStorage 还是 cookie
+- 登录态过期 / 会话 TTL 短（掉回登录页）→ 重新 `ego-login.mjs --url ...` → 用户重登 → `--finish`，再继续抓取
+
+## 第 3 步：带登录态抓取 Archive（固定 `--ego`）
 
 ```bash
 NODE_PATH="$(cygpath -w "$(pwd)/../common")" \
-node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --storage-state ./auth.json
+node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --ego
 ```
 
+- 登录态在 ego profile 里，**不需要 `--storage-state ./auth.json`**（ego 模式下传了也会被忽略）
 - `NODE_PATH` 必须设为 `common` 的绝对路径（git-bash 下用 `cygpath -w` 转换）：UIForge 工具从 cwd 与 NODE_PATH 解析 playwright，站点目录内没有 node_modules
 - `--explore` 必须加：抓取过程中自动滚动、点击页内控件，把这些交互触发的 API 数据也录进归档——探索越多，离线回放可用的交互越多
-- 结束后关注输出的响应数（scripts/css/data-API/fonts/images 分类计数），登录后抓取的 data/API 载荷应明显多于匿名抓取；明显偏少说明 token 失效，重跑第 2 步
+- 结束后关注输出的响应数（scripts/css/data-API/fonts/images 分类计数），登录后抓取的 data/API 载荷应明显多于匿名抓取；明显偏少说明登录态失效，重跑第 2 步
 
 ## 第 3.2 步：首页一抓完就起回放，让用户实时看（必做，不要等）
 
@@ -150,6 +130,12 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 
 ## 第 3.4 步：大站先搭骨架并验收（>500 页必做）
 
+**先拷骨架，同类子页面只克隆一份（用户 2026-12-15 明确要求，强制）**：
+
+- 第一次抓取只抓**骨架**：首页 + 全部导航/一级栏目页 + **每类子页面只取 1 个代表样本**（如 `/apps/<id>/<slug>` 挑 1 个验证模板渲染，不逐条全抓）
+- 同一种类的子页面（同一套模板、只是数据不同）默认最多 1~3 个样本；用户明确要求全量/更多时再扩
+- 骨架抓完立刻 reload-replay 给用户看，不要闷头抓几百个卡片页
+
 先算规模，别赌自己能一次抓完：
 
 ```bash
@@ -167,6 +153,21 @@ node ../../.claude/skills/uiforge-site-clone/scripts/plan-capture-tiers.mjs \
 
 骨架阶段产出的回放就是**验收点**，汇报三件事：骨架覆盖了哪些栏目、总页数、详情层待定多少页。用户回复后再继续。
 
+### 门 2（强制）：详情层先数后问
+
+动详情层之前**必须**先统计每个栏目的子卡片页数，再把数字写进问答选项让用户选；禁止自己拍一个数量就开抓（skillry.dev 实战：941 张 skill 卡片页被默认全抓，用户当场叫停）：
+
+```bash
+node <skill>/scripts/plan-detail-scope.mjs --archive ./archive-<站点> [--top 8]
+# 输出：栏目表（页数 / 预估耗时）+ tiers/urls-detail-<组>.txt + 现成问答选项文案
+```
+
+然后 `ask_user_question`：① 只到框架层（详情全部跳过，推荐）② 某栏目前 N 页（写清该栏目总页数与耗时）③ 全量（写清总耗时）。选定后：
+
+```bash
+node <skill>/scripts/capture-shards.mjs --urls tiers/urls-detail-<组>.txt --out-dir ./archive-<站点> --ego [--max-count N]
+```
+
 > 实战（sgames.org）：43,083 页 → 先问范围 → 只抓主题层 627 页（约 4 小时）；若不问直接全量，需 40+ 小时且会在 Cloudflare 限流处中断。
 
 ## 第 3.5 步：路由完整性闭环（必做，别等用户反馈）
@@ -180,8 +181,10 @@ node ../../.claude/skills/uiforge-site-clone/scripts/plan-capture-tiers.mjs \
 ```bash
 cd workspace/<站点名>
 node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
-  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 --sitemap --max-rounds 6
+  --archive ./archive-<站点名> --ego --concurrency 3 --sitemap --max-rounds 6
 ```
+
+> 登录站固定加 `--ego`（补抓走 ego 浏览器、复用 profile 里的登录态）；不加就是 Playwright 匿名抓，补回来的全是登录页
 
 它一轮做五件事：审计归档里**所有 HTML 的站内 href**（+ 可选 sitemap 全集）→ 缺口分片并行抓取 → 合并（自动剔除 301 撞车条目）→ 对全部 HTML 重注入登录态种子 → 再审计。**看到「缺失路由 0」才算完**；每轮都会诞生新链接，让它自己跑 2-6 轮。
 
@@ -242,12 +245,12 @@ bishuxiezuo 归档有速启脚本：仓库根 `open.bat`（检查 8787 未占用
 
 **根因**：站点 JS 启动时校验 localStorage 里的 token，失败则跳登录页。`--storage-state` 只在抓取时的 Playwright 上下文生效；回放用的是用户自己的浏览器，其 origin（localhost:8787）没有这些 localStorage 键 → 校验失败 → 跳 `login.html` → 镜像里没有该文件 → 404 → 白屏。详见 `dev-docs/experience/uiforge-replay-login-localstorage-whitepage.md`。
 
-**修复**：把 `auth.json` 里 localStorage 键值做成种子脚本注入镜像入口 HTML（从站点目录运行）：
+**修复**：把登录态里的 localStorage 键值做成种子脚本注入镜像入口 HTML（从站点目录运行；登录态用 `ego-login.mjs --finish` 导出的 `ls-dump.json`，格式兼容）：
 
 ```bash
 cd ..   # 回到 workspace/<站点名>/
 node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs \
-  --auth ./auth.json --files ./archive-<站点名>/files --entry <入口页相对路径>
+  --auth ./ls-dump.json --files ./archive-<站点名>/files --entry <入口页相对路径>
 ```
 
 `--entry` 是入口 HTML 在 `files/<域名>/` 下的相对路径（如 `console/console.html`）。脚本幂等：已注入自动跳过。刷新回放页面即可看到登录后界面。
@@ -256,13 +259,9 @@ node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs \
 
 better-auth 一类站点的会话绝对有效期可能只有 15~25 分钟。批量抓几十个 URL 时，会话一过期 SPA 就静默跳 `/login`，归档里会塞满登录页壳、API 全覆盖不到（症状：每轮补采只新增个位数条目、`/login` 条目反复出现、回放页面只剩导航）。
 
-判断方法：登录后立刻访问业务路由看正文长度，过 10~20 分钟再用**同一个** `auth.json` 访问同一路由，掉成登录壳的短文本即 TTL 短。
+判断方法：登录后立刻访问业务路由看正文长度，过 10~20 分钟再访问同一路由，掉成登录壳的短文本即 TTL 短。
 
-```bash
-# 站点本地模板：workspace/yuzou-workbench/recapture-all.mjs（每个 URL 前 login-capture-local.mjs）
-# 或者用 fill-routes 的分批 + 每轮重登
-node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> --state ./auth.json   --relogin "node login-capture-local.mjs" --batch 8 --concurrency 2 --sitemap --max-rounds 12
-```
+处理方式（固定走 ego-browser）：重新 `node <skill>/scripts/ego-login.mjs --url <入口页>` → 用户在 ego 窗口重登 → `ego-login.mjs --finish`，再继续未完成的抓取（`.ego-done` 断点续抓会跳过已完成页）。需要分轮重登时用 `fill-routes.mjs --ego --batch 8 --relogin "node <skill>/scripts/ego-login.mjs --finish --space-id <id>"`（先由人工完成重登）。
 
 ## 第 8 步：交互验证与收尾
 

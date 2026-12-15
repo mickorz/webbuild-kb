@@ -19,6 +19,12 @@ workspace/*/auth.json
 workspace/*/credentials.json
 workspace/*/inject-ls.json
 workspace/*/ls-dump.json
+# ego-login.mjs 产出的登录空间记录与登录态摘要（含 localStorage 内容）
+workspace/*/.ego-login.json
+workspace/*/login-state.json
+# 从 ego profile 读到的 JS 可见登录 cookie（含会话令牌）
+workspace/*/prorcookies.json
+workspace/*/replay-cookies.json
 workspace/*/save-state.txt
 workspace/*/archive-*/
 workspace/*/serve.log
@@ -27,6 +33,10 @@ workspace/*/recapture.log
 workspace/*/capture-routes.log
 workspace/*/capture.log
 workspace/*/portless-serve.log
+# 抓取中间产物：分级清单、分片归档目录（capture-shards.mjs 生成，合并后即可删）
+workspace/*/tiers/
+workspace/*/*-part*/
+workspace/*/*-u[0-9]*/
 
 # 说明：dev-docs/、dev-examples/、thirdparties/ 均随仓库入库，不要 ignore。
 # thirdparties/ 下如需排除某个本地只读目录，在此单独追加该目录条目。

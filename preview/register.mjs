@@ -9,7 +9,7 @@
 //
 // 用法:
 //   node preview/register.mjs --site <名> [--title <标题>] [--entry </path>] [--category <分类>] [--start]
-//   分类用于预览页分组（工作台 / 工具站 / 小游戏 / 资料库 / 演示站），未指定时保留原值
+//   分类用于预览页分组（工作台 / 游戏工作台 / 美术工作台 / 美术资源站 / skillhub / AI 网关 / 工具站 / 游戏站 / 游戏资讯 / 小游戏 / 演示站），未指定时保留原值
 //   node preview/register.mjs --scan [--start]      # 扫 workspace/* 把所有站点补齐/刷新
 //   node preview/register.mjs --games [--start]    # 扫 workspace/game-clone/<平台>/<游戏>/ 登记离线小游戏
 //                                                  #   （目录约定见 game-clone skill；用 serve-game.mjs 提供服务）

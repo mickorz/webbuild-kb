@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// serve-upgrade-version: 2.7
+// serve-upgrade-version: 2.9
 // UIForge replay server v2.6 — Batch 8 Replay Fidelity:
 //   1 SSE 游标：按 after_id 过滤（id > after_id），无新事件时返回空流（原站会保持长连接，差异已记录）
 //   2 JSON 事件游标：policy.cursor 声明的端点按指定字段过滤响应数组
@@ -20,12 +20,25 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const idx = JSON.parse(readFileSync(path.join(HERE, 'index.json'), 'utf8'))
 // 归一化: 丢易变参数 + query 参数按名排序（顺序不同视为同一 URL）
-const norm = u => { try { const x = new URL(u); for (const p of ['_rsc','__nextDataReq','_','cb','ts','timestamp']) x.searchParams.delete(p); const sp = [...x.searchParams.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); x.search = ''; for (const [k, v] of sp) x.searchParams.append(k, v); return x.origin + x.pathname + (x.search || '') } catch { return u } }
-const byNorm = new Map(), byPath = new Map(), byBody = new Map()
+const norm = u => { try { const x = new URL(u); const rsc = x.searchParams.has('_rsc') ? '|rsc' : ''; for (const p of ['_rsc','__nextDataReq','_','cb','ts','timestamp','seed']) x.searchParams.delete(p); const sp = [...x.searchParams.entries()].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); x.search = ''; for (const [k, v] of sp) x.searchParams.append(k, v);
+  // Cloudflare 图片缩放：/cdn-cgi/image/<opts>/<内嵌绝对URL>，localize-origin 会把内嵌域名改成回放域名，按去域名的形式归一匹配
+  const pathNorm = x.pathname.replace(/\/cdn-cgi\/image\/([^/]+)\/https?:\/\/[^/]+/, '/cdn-cgi/image/$1');
+  return x.origin + pathNorm + (x.search || '') + rsc } catch { return u } }
+const byNorm = new Map(), byPath = new Map(), byBody = new Map(), byPathRsc = new Map(), byNormNoHost = new Map()
+// 去域名归一化：同源代理接口（页面请求 www.x/api/...，归档里录的是 api.x/api/...）只能靠 path+query 匹配
+const normNoHost = u => norm(u).replace(/^https?:\/\/[^/]+/, '')
+// 尾斜杠等价：/x 与 /x/ 视为同一路由（Next.js 站经常给出带尾斜杠的链接，不归一化就 204 空白）
+const np = p => (p.length > 1 ? p.replace(/\/+$/, '') : p)
 const add = (map, sig, e) => { const a = map.get(sig); if (a) a.push(e); else map.set(sig, [e]) }
 for (const e of idx.entries) {
   add(byNorm, e.method + ' ' + norm(e.url), e)
-  try { add(byPath, e.method + ' ' + new URL(e.url).pathname, e) } catch {}
+  add(byNormNoHost, e.method + ' ' + normNoHost(e.url), e)
+  try {
+    const pn = np(new URL(e.url).pathname)
+    add(byPath, e.method + ' ' + pn, e)
+    // Next.js App Router 的 RSC 流：_rsc 值每次导航都不同，只能按 pathname 兜底
+    if (/text\/x-component/.test(e.ct || '') || new URL(e.url).searchParams.has('_rsc')) add(byPathRsc, e.method + ' ' + pn, e)
+  } catch {}
   const hi = e.key.indexOf('#')
   if (hi > 0) add(byBody, e.method + ' ' + norm(e.url) + e.key.slice(hi), e)   // 请求体指纹变体
 }
@@ -79,7 +92,7 @@ const streamFor = (method, pathname) => {
 // JSON 游标端点的基础数据：同样取事件条数最多的一份（同一原因）
 const fullestCache = new Map()
 const fullestFor = (method, pathname) => {
-  const key = method + ' ' + pathname
+  const key = method + ' ' + np(pathname)
   if (fullestCache.has(key)) return fullestCache.get(key)
   const cands = byPath.get(key) || []
   let best = null, bestLen = -1
@@ -151,9 +164,16 @@ http.createServer(async (req, res) => {
     console.error('  [replay] stream ' + req.method + ' ' + req.url + ' → frames=' + st.frames + (afterId !== null ? ' after_id=' + afterId : ''))
     return replayStream(res, st, afterId)
   }
-  let sigP = null; try { sigP = req.method + ' ' + new URL(full).pathname } catch {}
+  let sigP = null; try { sigP = req.method + ' ' + np(new URL(full).pathname) } catch {}
   let e = null, loose = null
   const policy = policyFor(req.method, pathnameOf(full))   // Endpoint Replay Policy
+  // Next.js App Router 的 RSC 数据请求（?_rsc=xxx / Accept: text/x-component）：
+  // 必须返回 text/x-component；回落到 HTML 会让客户端解析失败（React error #412 → This page couldn't load）
+  const wantRsc = new URL(full).searchParams.has('_rsc') || /text\/x-component/.test(String(req.headers.accept || ''))
+  if (wantRsc && sigP) {
+    const cands = byPathRsc.get(sigP)
+    if (cands && cands.length) { e = cands[cands.length - 1]; loose = 'rsc-pathname-fallback' }
+  }
   if (bh) e = pick(byBody, req.method + ' ' + norm(full) + bh, policy)   // 指纹精确命中（按 policy 选版本）
   if (!e) {
     const cands = byNorm.get(req.method + ' ' + norm(full))
@@ -165,11 +185,28 @@ http.createServer(async (req, res) => {
       } else e = pick(byNorm, req.method + ' ' + norm(full), policy)   // 无 body 请求（如 GET）: 按 policy 选版本
     }
   }
+  if (!e) {
+    const cands = byNormNoHost.get(req.method + ' ' + normNoHost(full))
+    if (cands) {
+      if (new Set(cands.map(x => x.key)).size > 1) {
+        // 多域名/多变体：只允许无 body 的 GET 按 policy 选，带 body 拒绝猜测
+        if (!(bh || (rb && rb.truncated))) e = pick(byNormNoHost, req.method + ' ' + normNoHost(full), policy)
+      } else { e = cands[0]; loose = 'cross-host-fallback' }
+    }
+  }
   if (!e && sigP) {
     const cands = byPath.get(sigP)
     if (cands) {
+      // 文档导航（Accept 带 text/html）优先返回同 pathname 最新的一份 HTML：
+      // /studio?tab=earnings 这类查询串只是前端 tab 状态，页面本体同一份，
+      // 不返回 HTML 而是 599 会让用户看到一屏 JSON（且 tab 页面算「打开失败」）。
+      const isDoc = /text\/html/.test(String(req.headers.accept || ''))
+      const htmlCands = isDoc ? cands.filter(c => (c.ct || '').includes('html')) : []
       // 只剩 pathname 匹配（query 对不上）: 显式声明 ignoreQuery 的端点取最新；否则唯一候选才回退，多候选拒绝猜测
-      if (policy.ignoreQuery) {
+      if (htmlCands.length) {
+        e = htmlCands[htmlCands.length - 1]
+        loose = 'doc-html-fallback'
+      } else if (policy.ignoreQuery) {
         e = cands[cands.length - 1]
         loose = 'policy-query-ignore'
       } else if (new Set(cands.map(x => x.key)).size > 1) return rejectAmbiguous(res, 'ambiguous-query-variant', missBase)

@@ -4,11 +4,12 @@
 // （用户视角就是「这些链接没复刻」）。这里把审计-补抓-合并-重注入做成一个反复执行的循环。
 //
 // 用法（在 workspace/<站点>/ 下执行，archive 需已存在且有 index.json）:
-//   node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> [--state ./auth.json] \
+//   node <skill>/scripts/fill-routes.mjs --archive ./archive-<站点> [--ego] [--state ./auth.json] \
 //     [--concurrency 4] [--max-rounds 4] [--sitemap] [--host picwish.cn]
 //
+//   --ego           补抓走 ego-browser（登录站在 ego-login.mjs 登录后必须加这个；登录态在 ego profile，无需 --state）
 //   --sitemap       额外把 /sitemap.xml 的 <loc> 列表当作目标全集（内容站/博客站推荐，一次抓到 0 缺口）
-//   --concurrency   并行浏览器数（默认 4，每 URL 约 1 分钟）
+//   --concurrency   并行浏览器数（默认 min(config.maxConcurrentEgoPages, 4)，每 URL 约 1 分钟）
 //   --max-rounds    最多补几轮（默认 4；每轮都会诞生新链接，内容站可能多轮）
 //
 // 退出码: 0 缺口为 0 / 2 仍有缺口（超出轮次或抓取失败）/ 1 参数或环境问题
@@ -16,6 +17,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync, cpSync, rmSync, m
 import { execFile, spawnSync } from 'node:child_process'
 import { join, relative, dirname, resolve, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { maxEgoPages, cleanupEnabled } from './lib/ego-config.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const argv = process.argv.slice(2)
@@ -24,12 +26,13 @@ const has = n => argv.includes(n)
 
 const archive = resolve(val('--archive') || './archive')
 const state = val('--state')
-const concurrency = Math.max(1, Number(val('--concurrency') || 4))
+const concurrency = Math.max(1, Number(val('--concurrency') || Math.min(maxEgoPages(), 4)))
 const maxRounds = Math.max(1, Number(val('--max-rounds') || 4))
 const useSitemap = has('--sitemap')
 const reloginCmd = val('--relogin')
 const batchSize = Math.max(0, Number(val('--batch') || 0))
 const headed = has('--headed')   // 站点的反爬/行为上报在 headless 下会缺数据时用   // 每轮最多抓几条（配合 --relogin 应对会话短的站）
+const ego = has('--ego')         // 登录站固定用 ego-browser（项目规则：浏览器任务一律走 ego-lite）
 
 if (!existsSync(join(archive, 'index.json'))) { console.error(`归档不存在或缺 index.json: ${archive}`); process.exit(1) }
 
@@ -141,8 +144,11 @@ function runCapture(urls, round) {
     const runOne = (i = 0) => {
       if (i >= g.length) return res()
       const args = [TOOL, g[i], '--out-dir', outs[i], '--explore']
-      if (state && existsSync(state)) args.push('--storage-state', state)
-      if (headed) args.push('--headed')   // 登录站必须带，否则全部被重定向到 /login
+      if (ego) args.push('--ego')   // 登录态在 ego profile；用 Playwright 抓会全部被重定向到 /login
+      else {
+        if (state && existsSync(state)) args.push('--storage-state', state)
+        if (headed) args.push('--headed')
+      }
       execFile(process.execPath, args, { env: CHILD_ENV, maxBuffer: 1 << 26 }, (err, stdout) => {
         // 单 URL 失败不中断本组；空子分片在 merge 时因无 index.json 自动跳过
         runOne(i + 1)
@@ -217,7 +223,7 @@ function injectSeeds() {
   return n
 }
 
-console.log(`fill-routes: ${host} → ${archive}（并发 ${concurrency}，最多 ${maxRounds} 轮${useSitemap ? '，含 sitemap 全集' : ''}）`)
+console.log(`fill-routes: ${host} → ${archive}（并发 ${concurrency}，最多 ${maxRounds} 轮${ego ? '，ego 引擎' : ''}${useSitemap ? '，含 sitemap 全集' : ''}）`)
 let a = audit()
 console.log(`初始: ${a.html} 个 HTML 页，缺失路由 ${a.missing.length}`)
 let target = a.missing
@@ -252,6 +258,15 @@ for (let round = 1; round <= maxRounds && target.length; round++) {
 }
 
 const final = audit()
+if (cleanupEnabled()) {
+  // 收尾关掉残留 ego space（中断的批量抓取会把 space 留在后台继续吃 CPU）
+  const cl = join(HERE, 'ego-cleanup.mjs')
+  if (existsSync(cl)) {
+    const r = spawnSync(process.execPath, [cl], { encoding: 'utf8' })
+    const last = (r.stdout || '').trim().split(/\r?\n/).slice(-1)[0]
+    if (last) console.log(`  ${last}`)
+  }
+}
 if (final.missing.length === 0) {
   console.log(`\n完成：${final.html} 个 HTML 页，缺失路由 0。别忘了重启回放服务器（index.json 启动时一次性载入内存）。`)
   process.exit(0)

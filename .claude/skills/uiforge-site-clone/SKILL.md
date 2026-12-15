@@ -30,7 +30,9 @@ description_en: >-
 
 ## 触发条件（硬性）
 
-**用户说「复刻 / 克隆 / 镜像 / 抓取」某个网站时，必须走本 skill，不得手搓其它方案**（2026-11-29 用户明确要求）。本 skill 在项目 `.claude/skills/` 下，skill_search 可能索引不到——搜不到时直接读本目录 SKILL.md 与 references/clone-flow.md 按流程执行，并检查用户意图里是否隐含登录需求（要凭据先问）。
+**用户说「复刻 / 克隆 / 镜像 / 抓取」某个网站时，必须走本 skill，不得手搓其它方案**（2026-11-29 用户明确要求）。本 skill 在项目 `.claude/skills/` 下，skill_search 可能索引不到——搜不到时直接读本目录 SKILL.md 与 references/clone-flow.md 按流程执行，并检查用户意图里是否隐含登录需求（见下条）。
+
+**登录站硬性规则（已犯过多次，必须照做）**：需要登录的目标站，**一律走 ego-browser 手动登录**：`scripts/ego-login.mjs` 开 ego 空间 → 用户在 ego 窗口里自己登录 → `--finish` 接管校验并导出 `ls-dump.json`；登录态留在 ego profile 里，后续抓取一律加 `--ego`。**禁止用 Playwright 有头浏览器登录**（`login-capture.mjs` / `manual-login.mjs` 已硬拦截，运行即报错退出，除非显式设 `UIFORGE_ALLOW_PLAYWRIGHT_LOGIN=1` 且文档说明原因）。不得用其它浏览器工具或自写 Playwright persistent context 绕过。
 
 ## When to Use
 
@@ -41,8 +43,8 @@ description_en: >-
 
 - 只做 **Archive 捕获 + 回放验证**。不做 Restore（可编辑 React 还原）、不做 Freeze（像素冻结）——用户需要时提示单独执行对应 UIForge 工具链
 - `thirdparties/UIForge` 是**本项目自有 fork（mickorz/UIForge），允许修改并 push 回该 fork**（规则见项目 CLAUDE.md「第三方参考项目」规则 2 例外）；改完同步 `thirdparties/REFERENCES.md` 的固定 commit。其余 `thirdparties/` 子模块（browser-bridge / portless / Agent-Reach / ego-lite / PrprprWarp）仍严格只读
-- **登录墙必须停**：目标站需要登录时，立即停下向用户询问账号密码，等用户提供后才能继续；不得猜测凭据，memory/文档中的旧凭据也必须先向用户确认沿用
-- 凭据（`credentials.json` / `auth.json`）与抓取产物（`archive-*/`）一律 gitignore，不入库、不写进文档、不内嵌进脚本源码
+- **登录墙必须停**：目标站需要登录时，立即停下告知用户，用 `scripts/ego-login.mjs` 在 ego 浏览器里打开登录页，由用户自己完成登录（凭据不落盘、不需要用户把密码发给 agent）；不得猜测凭据，memory/文档中的旧凭据也必须先向用户确认沿用。严禁改用 Playwright 有头浏览器登录
+- 凭据（`credentials.json` / `auth.json`）与抓取产物（`archive-*/`、`.ego-login.json`、`login-state.json`、`ls-dump.json`）一律 gitignore，不入库、不写进文档、不内嵌进脚本源码
 - 不执行「杀全部 node 进程」类命令；回放服务器占用端口/目录时按 PID 单独处理
 
 ## Workspace 布局
@@ -60,13 +62,28 @@ workspace/
 
 自有脚本从 `cwd/../common` 解析 playwright；UIForge 工具需 `NODE_PATH` 指向 `common`（见速查命令）。
 
+## 并发配置：`config.json`
+
+```json
+{ "maxConcurrentEgoPages": 5, "cleanupEgoSpacesAfterCapture": true }
+```
+
+- `maxConcurrentEgoPages`：本机 ego-lite 能同时承载的页面/space 上限（默认 5；超过 CPU 吃不消）。`capture-shards.mjs` 的分片数、`fill-routes.mjs` 的默认并发都以它封顶；env `UIFORGE_MAX_EGO_PAGES` 可临时覆盖。
+  - **实测 ego 稳定并发只有 3**（5 路会 2~3s 快速失败）——5 是「绝不允许超过」的硬天花板，不是推荐值，跑 ego 批量用 `--shards 3`。
+  - `capture-shards.mjs` 开工前先 `listTaskSpaces()` 清场，之后每 10 页校一次页面总数，超上限就关最旧的残留 space；进程级锁防止两个脚本同时跑把页面数翻倍。经验见 dev-docs/experience/2026-12-10-ego-concurrency-limit-and-batch-hang.md。
+- `cleanupEgoSpacesAfterCapture`：抓取结束后自动 `ego-cleanup.mjs` 关掉残留的 `uiforge-*` space（批量抓取被 Ctrl-C / timeout 掐断时 UIForge 的 `finish()` 跑不到，space 会留在后台吃 CPU）。
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/ego-cleanup.mjs [--dry-run] [--all-agent]   # 手动清残留
+```
+
 ## Inputs
 
 | 输入 | 必填 | 说明 |
 |---|---|---|
 | 目标 URL | 是 | 登录站填登录后入口页地址；公开站填页面地址 |
 | 站点目录名 | 是 | `workspace/<站点名>/`，kebab-case |
-| 凭据 | 登录站必填 | 检测到登录墙时**停下向用户索要**，写入 `workspace/<站点名>/credentials.json`（gitignored） |
+| 凭据 | 否 | 登录站**不向用户索要密码**：用 `ego-login.mjs` 让用户在 ego 窗口里自己登录。确需留档时写 `workspace/<站点名>/credentials.json`（gitignored） |
 | 归档目录 | 否 | 默认 `workspace/<站点名>/archive-<站点名>/` |
 
 ## Main Workflow
@@ -74,17 +91,23 @@ workspace/
 完整分步流程（环境准备 → 探测 → 登录捕获 → 抓取 → 回放 → 白屏修复 → 交互验证）见 [references/clone-flow.md](references/clone-flow.md)。速查（均在 `workspace/<站点名>/` 下执行，`<common-abs>` 为 common 目录的绝对路径）：
 
 ```bash
-# 登录站：先停下向用户索要账号密码，写入 ./credentials.json 后再执行
-node ../../.claude/skills/uiforge-site-clone/scripts/login-capture.mjs --url <登录后入口页URL>
+# 登录站（固定走 ego-browser，禁止 Playwright 有头浏览器）：
+# 1) 开 ego 空间打开页面，控制权交给用户 → 用户自己在 ego 窗口里登录 → 回「登录好了」
+node ../../.claude/skills/uiforge-site-clone/scripts/ego-login.mjs --url <登录后入口页URL>
+# 2) 接管空间校验登录态（有可见密码框会警告）、导出 ls-dump.json、关闭空间
+node ../../.claude/skills/uiforge-site-clone/scripts/ego-login.mjs --finish
+#   已有交接中的 ego space 时：--finish --space-id <编号>
+#   旧脚本 login-capture.mjs / manual-login.mjs 已硬拦截（Playwright 登录），不要用
 
-# 自动登录走不通时（短信验证码 / 扫码 / 滑块 / 用户名被前端格式校验拦住）：让用户自己登
-# nohup 后台跑；用户说「登录成功了」后 echo ok > save-state.txt，脚本即保存 auth.json
-nohup node ../../.claude/skills/uiforge-site-clone/scripts/manual-login.mjs --url <登录页URL> > manual-login.log 2>&1 &
-# ...用户手动登录完...
-echo ok > save-state.txt   # 触发保存；也可以让用户直接关窗口（关闭时自动保存）
+# 大批量抓取（首页已抓完、清单已生成）：按 config 并发上限分片跑，完了自动合并 + 关 space
+# ego 引擎务必加 --per-url --shards 3：UIForge 的 --ego 批量模式在部分站点第二个 URL 就卡死（exit 143），
+# 且 ego 实测稳定并发只有 3（5 路会 2~3s 快速失败）。单 URL 模式有 ~8s 启动开销，实测 ~13s/页。
+node ../../.claude/skills/uiforge-site-clone/scripts/capture-shards.mjs \
+  --urls ./urls.txt --out-dir ./archive-<站点名> --ego --per-url --shards 3
 
-# 带登录态 + 交互预热抓取（NODE_PATH 让 UIForge 工具找到 common 里的 playwright）
-NODE_PATH="<common-abs>" node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --storage-state ./auth.json
+# 登录后抓取：登录态在 ego profile，固定用 --ego（不需要 --storage-state/auth.json）
+# NODE_PATH 让 UIForge 工具找到 common 里的 playwright
+NODE_PATH="<common-abs>" node ../../thirdparties/UIForge/tools/uiforge-archive.mjs <URL> --out-dir ./archive-<站点名> --explore --ego
 # 默认自动拦截广告/分析域（实测单页 18.3s → 7.6s，业务响应零损失）
 #   --no-block           关闭拦截（某站业务依赖第三方域时）
 #   --block '<pattern>'  自定义拦截名单（可多次）
@@ -103,7 +126,8 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 # 【必做】路由完整性闭环：审计缺口 → 并行补抓 → 合并（剔 301 撞车）→ 全量重注入种子 → 再审计
 # 不跑这步就等于「只抓了入口页」，其它路由回放全是 204 空白（用户视角 = 没复刻）
 node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
-  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 [--sitemap] [--max-rounds 6]
+  --archive ./archive-<站点名> --ego --concurrency 3 [--sitemap] [--max-rounds 6]
+#   --ego：登录站必须加（补抓走 ego 浏览器、复用 profile 里的登录态；不加就是 Playwright 匿名抓，全是登录页）
 #   --sitemap：把 /sitemap.xml 的 <loc> 当目标全集（内容/博客/工具站必加，一轮打到 0 缺口）
 #   跑完看最后一行：缺失 0 才算完；>0 时第二轮会继续（新页面会诞生新链接）
 
@@ -115,10 +139,18 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 cmd //c start "" http://localhost:8787/console/console.html
 
 # 仅当回放白屏且 network 出现 GET /login.html 失败时：注入 localStorage 登录态种子
-cd .. && node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs --auth ./auth.json --files ./archive-<站点名>/files --entry <入口页相对路径，如 console/console.html>
+cd .. && node ../../.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs --auth ./ls-dump.json --files ./archive-<站点名>/files --entry <入口页相对路径，如 console/console.html>
+#   ls-dump.json 由 ego-login.mjs --finish 导出（旧站点若只有 auth.json 也可传）
 
 # cookie / sessionStorage 站点（如 saucedemo）用通用种子注入
 node ../../.claude/skills/uiforge-site-clone/scripts/inject-session-seed.mjs --files ./archive-<站点名>/files --entry <入口页> --cookie "session-username=demo"
+
+# 【收尾必做】回放体检：全部已归档 HTML 路由逐条在真实浏览器里打开，自动抓 FAIL/WARN
+node ../../.claude/skills/uiforge-site-clone/scripts/verify-replay.mjs \
+  --archive ./archive-<站点名> [--base https://<站点名>.localhost] [--filter 子串] [--wait 3500]
+#   判据：http-miss(599/204) / miss-json(整页 JSON) / error-ui(Something went wrong、couldn't load、Page not found)
+#         / thin(正文<200字，空壳) / redirected(落点不对) / warn(子请求 599，多为遥测或预览媒体)
+#   产出 ./replay-report.md；退出码 2 = 有 FAIL。补抓修完后重跑，FAIL 0 才算验收通过。
 
 # 收尾必做：登记到预览页 + 拿到稳定的 portless 域名（幂等，可反复执行）
 node ../../preview/register.mjs --site <站点名> --start
@@ -168,9 +200,37 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 
 > **持续可见原则**：任何批量抓取都应该「跑一段 → reload-replay → 用户能看到进展」循环，不要闷头抓完再展示。批量模式自带 `.ego-done` 续抓，中途 Ctrl-C 不会丢进度。
 
-**验收点必须停下来问用户**，不要自作主张继续抓详情层：
+**验收点必须停下来问用户**，不要自作主张继续抓详情层。两个门都要停：
 
-> 用 `ask_user_question` 给出选项：① 只到主题层就够 ② 抓某个前缀下前 N 页 ③ 全量（说明预计耗时）
+> **同类子页面只克隆一份（默认策略，强制）**：详情/列表类子页面（`/apps/<id>/<slug>`、`/skills/...`、`/posts/...` 这种同一套模板、只是数据不同的页面）数量大时，**等种类只抓 1~3 个代表样本**（骨架阶段抓 1 个即可，用来验证回放渲染与交互），不要逐条全抓。用户明确要求更多/全量时再扩。流程：先抓骨架（首页 + 全部导航/一级栏目页 + 每类子页面 1 个样本）→ reload-replay 给用户看 → 再问要不要扩
+
+**门 1（骨架验收）**：骨架抓完 → `reload-replay.mjs --open` → 汇报「骨架 N 页覆盖哪些栏目 / 站点总页数 / 待定多少」。
+
+**门 2（详情规模统计 → 问答定范围，强制）**：动详情层之前**必须先数清楚每类子卡片有多少页**，再用问答让用户选，禁止自己拍一个数量就开抓：
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/plan-detail-scope.mjs \
+  --archive ./archive-<站点> [--urls ./tiers/sitemap.txt] [--per-page 11] [--top 10] \
+  --report ./detail-scope-report.md
+# 输出：栏目表（页数 + 预计耗时）+ tiers/urls-detail-<组>.txt 清单 + 现成问答选项文案
+#      + **detail-scope-report.md 报告（必存，随仓库入库）**
+#   --urls：用 sitemap 等外部清单当全集（默认只数「已归档页面里引用的链接」，会偏小）
+#   --per-page：当前并发下的「每页实际耗时」（实测：ego 3 片约 11s/页、5 片约 5.2s/页）
+#   注：同类子页面默认只挑代表样本（见上方强制策略），不要把整份 urls-detail-<组>.txt 当默认目标
+```
+
+**表格与报告必须同时落盘**（`detail-scope-report.md` 随仓库入库；用户选定范围后回填报告里的「用户选择」一节），然后**立刻**用 `ask_user_question` 给选项（页数与耗时写进选项描述里，默认第一项是「只抓框架层」）：
+
+> ① 只抓骨架/框架层就够（详情 X 页全部跳过）② 抓某栏目前 N 页（说明该栏目共几页、耗时）③ 全量（说明总耗时、是否要分多轮）
+
+用户选定后再抓对应清单：
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/capture-shards.mjs \
+  --urls tiers/urls-detail-<组>.txt --out-dir ./archive-<站点> --ego [--max-count N]
+```
+
+> 实战（skillry.dev）：sitemap 9521 页 / 10 语言，详情层 `skills/…` 993 页、`learn/…` 108 页、`ai-videos/…` 135 页 —— **不数就问，用户只会得到“怎么又在扒卡片页”**；数完再问，用户一句话就能定范围。
 
 成本估算（决定要不要问）：**页数 × 每页耗时 ÷ 并发**。实测参考：
 
@@ -178,6 +238,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 |---|---|---|
 | **ego-lite + 默认禁广告（当前默认）** | **7~8s** | 实测 sgames 单页 7.6s |
 | ego-lite + `--no-block` | 18~50s | 广告/分析域阻塞网络空闲 |
+| **ego-lite 内容卡片页（图多）** | **20~30s** | skillry 实测 24~38s/页 |
 | Playwright 无头 | 10~15s | 公开站 |
 | Playwright 有头 | 20~50s | Cloudflare 站 |
 | 627 页 × 3 片（默认配置） | 约 30 分钟 | |
@@ -212,15 +273,23 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 
 ## Error Policy
 
-- **登录墙**：停下向用户索要账号密码（含 memory 中已有旧凭据的情况，需用户确认沿用），拿到后写入站点目录的 `credentials.json` 再继续；禁止自行尝试凭据
+- **登录墙**：停下，用 `scripts/ego-login.mjs --url <登录页>` 在 ego 浏览器里打开，让用户自己登录，登录后 `--finish` 校验；禁止用 Playwright 有头浏览器或 `login-capture.mjs`/`manual-login.mjs`（已硬拦截）。不得猜测凭据；memory 中旧凭据需用户确认沿用
 - 回放白屏 + network 有 `GET /login.html` 失败 → 登录态在 localStorage、回放 origin 没有，按 clone-flow.md 第 7 步注入种子
 - `Playwright not found` → 确认 playwright 装在 `workspace/common/`；自有脚本自动解析 `cwd/../common`，UIForge 工具需 `NODE_PATH` 指向 common 绝对路径（git-bash 用 `cygpath -w`）
 - **chromium build 不存在 / install 下载超时** → 不要硬下载：先 `ls ~/Library/Caches/ms-playwright/` 看已有 build，按 clone-flow.md 第 0 步的版本映射把 playwright 锁到命中缓存的版本（映射实测见 dev-docs/experience/playwright-version-chromium-cache-mismatch.md）
-- **login-capture 在 SPA 上失败**（networkidle 超时 / 点了隐藏按钮 / 密码框判定误报）→ v1.4 脚本已修；仍失败时写站点本地变体（domcontentloaded + 等选择器 + 点表单 submit + cookie 判据），参照 workspace/yuzou-workbench/login-capture-local.mjs（经验见 dev-docs/experience/better-auth-spa-login-automation.md）
-- **会话 TTL 很短的登录站**（better-auth 等，约 15~25 分钟）→ 批量抓一半会静默跳登录页（归档里反复出现 `/login` 条目）：每个 URL 前重新登录，模板见 `workspace/yuzou-workbench/recapture-all.mjs`；或 `fill-routes.mjs --batch 8 --relogin "node login-capture-local.mjs"`。经验见 dev-docs/experience/short-lived-session-relogin-and-iframe-text.md
+- **需要让用户本人登录（验证码/扫码/滑块/两阶段验证/前端账号格式校验）** → 一律 `scripts/ego-login.mjs --url <URL>` 开 ego 空间并 handOff，让用户在 ego 窗口里自己登；用户说好了后 `ego-login.mjs --finish` 接管校验并导 `ls-dump.json`。登录态在 ego profile，后续抓取（含 `fill-routes.mjs`）一律加 `--ego`。**不要改走 Playwright 有头浏览器**（`manual-login.mjs`/`login-capture.mjs` 已硬拦截）
+- **会话 TTL 很短的登录站**（better-auth 等，约 15~25 分钟）→ 批量抓一半会静默跳登录页（归档里反复出现 `/login` 条目）：重新跑 `ego-login.mjs --url <URL>` → 用户重登 → `--finish`，再继续未完成的抓取（`.ego-done` 断点续抓）。经验见 dev-docs/experience/short-lived-session-relogin-and-iframe-text.md
 - **iframe 视图判空白**：`/ops-tools` 这类父页只有导航，内容在 `*-frame?embed=1`；验收要把 `page.frames()` 的正文合计后再跟真站比，只看父页 innerText 会误判
 - **用户反馈「某些链接没复刻 / 页面空白」** → 不是渲染问题，是这些路由没进归档（回放服务器对清单外 URL 返 204）：跑 `scripts/audit-route-coverage.mjs` 列出缺口 → 补抓 → 重注入种子 + 重启 serve。实战（picwish）：5 页 → 59 → sitemap 全集 294，7 轮后 367 页 HTML / 8600 条响应、审计缺失 0；同时注意「登录态下 `/` 会跳工作台，营销首页的链接要单独解析 HTML 才看得到」
-- **凭据被前端格式校验挡住 / 站点只收短信验证码或扫码** → 不要在用户名 vs 手机号之间反复试：先用 `curl` 探后端登录接口（如 `POST /base/passport/v2/login/{telephone,email}` + `GET .../validates?...`）确认账号是否存在，再改走 `scripts/manual-login.mjs` 人工登录（open browser → 用户自己填 → `echo ok > save-state.txt` 保存）。佐糖实战：用户名登录不存在，见 dev-docs/experience/uiforge-username-login-not-supported-manual-login.md
+- **登录站回放全部跳 `/auth/login`** → 先看归档里 `get-session`（或同类鉴权接口）的 body 是不是 `null`（那是匿名抓的），再**用 CDP 看回放页实际请求的域名**：归档 JS 常把 API 基址写死成真站域名，请求根本不打回放服务器。修法：① 登录态重抓后用 `fast-merge.mjs --prefer-new` 覆盖旧条目/文件；② 批量改写 `files/` 里 `https://<真站域名>` → `https://<站点>.localhost`（html/js/json/css）。见 dev-docs/experience/2026-12-10-login-site-replay-requires-origin-rewrite.md
+- **tab 类 query 变体（?tab=earnings / ?view=calls）打开后报 “couldn't load”** → 页面本体同 HTML、数据接口不同，必须把每个真实 tab URL 都当独立页面抓一遍；serve v2.8 起未采集的变体至少返回 HTML（不再整页一屏 JSON）。
+- **回放页报 "Something went wrong" 但业务请求全 200** → 先怀疑静态资源被当成页面抓坏了：归档里出现「URL 以 .js/.css 结尾、`ct` 却是 `text/html`」的伪条目（导航到资源 URL 录下的是 HTML 文档），回放时报 `Failed to fetch dynamically imported module`。修法：剔掉这些条目 → 重抓**引用它们的页面**（不是资源 URL）→ `--prefer-new` 合并 → `localize-origin.mjs` → 重启。`capture-shards.mjs` 已硬拦截 .js/.css/.woff 清单。见 dev-docs/experience/2026-12-10-asset-url-captured-as-html-breaks-chunks.md
+- **补抓后回放又跳真站/跳登录页** → 新抓的文件带真站绝对域名，必须重跑 `scripts/localize-origin.mjs --archive ./archive-<站点> --to https://<站点>.localhost`（`capture-shards.mjs` 合并后已自动跑，手工 fast-merge 时要自己补）
+- **登录站回放显示未登录（Sign in）但接口都是登录态数据** → 先看登录态载体：`localStorage` → `inject-auth-seed.mjs`；**非 HttpOnly cookie**（Supabase 的 `sb-<ref>-auth-token.0/.1` 就是这种）→ `page.evaluate(() => document.cookie)` 读出来再 `inject-session-seed.mjs --cookie` 注入；HttpOnly → ego 读不到，只能「录登录态 API 响应 + localize-origin」或重走登录流程。见 dev-docs/experience/2026-12-11-login-state-in-js-visible-cookies.md
+- **跨域数据域（Supabase/自建 API）没改写** → 客户端请求打到 vendor 域名，回放拿不到数据：`localize-origin.mjs` 已自动把 `files/` 下出现过的宿主全纳入改写（也可 `--from` 重复指定），改完重启 serve
+- **回放出现 599 /cdn-cgi/image/.../https://<回放域名>/... 或同接口换域名/随机 seed 后 599** → serve v2 已内置：`seed` 视为易变参数、去域名归一兜底（同源代理接口）、`/cdn-cgi/image/<opts>/<内嵌绝对URL>` 去域名归一（Cloudflare 图片缩放）。改动同步在 skill 的 `replay-serve-v2.mjs`，升级旧归档：`upgrade-replay-serve.mjs` 或直接拷 serve.mjs + 重启
+- **ego 读不到 cookie**（`Network.getCookies` → `Reading cookies is not allowed`）→ 登录站别指望导 `auth.json` 给 Playwright，一律 `--ego`（会话在 profile）+ 录登录态 API 响应；需要给回放注入种子时用 `ego-login.mjs --finish` 导出的 `ls-dump.json`（页面内 `localStorage` / 非 HttpOnly cookie）。另：用户手动登录交接的 space 名不匹配 `uiforge-*`/`ego-capture*`，`capture-shards.mjs` 清场不会关它，别改回「关掉所有 agent space」
+- **凭据被前端格式校验挡住 / 站点只收短信验证码或扫码** → 不要在用户名 vs 手机号之间反复试，直接用 `scripts/ego-login.mjs --url <URL>` 让用户在 ego 窗口里自己登（登录完成后 `--finish`）。佐糖实战：用户名登录不存在，见 dev-docs/experience/uiforge-username-login-not-supported-manual-login.md
 - **审计异常状态（>=400）逐条用「登录态浏览器 fetch」与真站比对**（旧 curl cookie 会话可能已轮换，不能当基准）；确属采集污染的条目：登录态取真实 body → 覆写 files/ 文件 + 改 index.json entry status → **重启 serve.mjs**（index.json 启动时载入内存，不重启不生效），见 dev-docs/experience/uiforge-capture-time-api-auth-anomaly.md
 - `Cannot find module .../UIForge/tools/...` → UIForge submodule 未初始化：`git submodule update --init --recursive thirdparties/UIForge`
 - **Cloudflare 拦截**（`403 Attention Required` / `Sorry, you have been blocked`）→ `curl` 与**无头** Playwright 都会挂；改用 **ego-lite**（`uiforge-archive.mjs ... --ego`，本项目规则默认）或有头模式（`--headed`）。连 `sitemap.xml` 也会被限流（返回 0 条或超时）—— sitemap 也在浏览器内 `fetch` 拿，再导出清单交给 `--urls`
@@ -234,7 +303,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
   
   归档侧要查的只有两件：`archive-*/serve.mjs` 是否存在、`index.json` 里有没有目标路径的条目（`node -e "const j=require('./index.json');console.log(j.entries.filter(e=>e.url==='https://site/').length)"`）
 
-- 完成标准：`fill-routes.mjs` 跑出**缺失路由 0**（否则等于没复刻全站）；已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
+- 完成标准：`fill-routes.mjs` 跑出**缺失路由 0** + `verify-replay.mjs` 跑出 **FAIL 0**（前者查「路由没归档」，后者查「归档了但页面是坏的」），否则等于没复刻全站；已用 `preview/register.mjs --site <站点名> --start` 登记并在 `https://<站点名>.localhost<入口>` 验证可打开；起回放后用默认浏览器打开页面给用户看；真实浏览器验证渲染正常 + 至少一个页内交互可用（参照 `docs/testing.md` 冒烟清单），并汇报响应数、交互验证结果与局限。bishuxiezuo 归档可直接运行仓库根 `open.bat` 快速启动并打开
 
 ## 多 URL 合并抓取（SPA 多路由站推荐）
 
@@ -242,7 +311,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 
 ```bash
 node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
-  --archive ./archive-<站点名> --state ./auth.json --concurrency 4 --sitemap
+  --archive ./archive-<站点名> --ego --concurrency 3 --sitemap
 ```
 
 - 原理：解析归档里**所有** HTML 的站内 `href`（含登录后 `/` 会跳走、所以从没被浏览过的营销首页）+ 可选 sitemap 全集，把缺的路由分片并行抓回来

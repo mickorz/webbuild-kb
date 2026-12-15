@@ -69,7 +69,7 @@ button{font:inherit;color:inherit}
 .brand .h1t{display:block;margin-top:8px;font-family:var(--zh);font-size:clamp(18px,3.4vw,24px);letter-spacing:2px;line-height:1.3;color:var(--text)}
 .brand p{margin:8px 0 0;font-family:var(--zh);font-size:clamp(18px,3.4vw,24px);letter-spacing:2px}
 .brand .sub{font-family:var(--body);font-size:14px;color:var(--muted);letter-spacing:0;max-width:62ch;line-height:1.7}
-#parade{width:100%;height:84px;display:block;border:2px solid var(--ink);border-radius:6px;background:#a98158}
+#parade{width:100%;height:84px;display:block;border:2px solid var(--ink);border-radius:6px;background:#12304a}
 .sect{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sect h2{margin:0;font-family:var(--zh);font-weight:400;font-size:22px;letter-spacing:2px}
 .sect span{color:var(--muted);font-family:var(--px);font-size:12px;letter-spacing:1px}
@@ -6598,7 +6598,7 @@ function initParade(){ const pal=FOODS.flatMap(F=>Object.values(F.pal)); pAnts=[
   for(let k=0;k<16;k++){ const c=pal[(k*7)%pal.length]; pAnts.push({x:k/16,lane:Math.random(),c,carry:k%3?c:null,ph:Math.random()*6,v:0.04+Math.random()*0.008}); } }
 function renderParade(dt,T){ const w=parade.clientWidth,h=parade.clientHeight; if(!w) return;
   if(parade.width!==Math.round(w*dpr)){ parade.width=Math.round(w*dpr); parade.height=Math.round(h*dpr); }
-  pg.setTransform(dpr,0,0,dpr,0,0); pg.fillStyle='#a98158'; pg.fillRect(0,0,w,h);
+  pg.setTransform(dpr,0,0,dpr,0,0); pg.fillStyle='#12304a'; pg.fillRect(0,0,w,h);
   const r=rng(9); for(let k=0;k<260;k++){ pg.fillStyle=r()<0.7?'#9a734c':'#bf9a6c'; pg.fillRect(Math.floor(r()*w/4)*4,Math.floor(r()*h/4)*4,4,4); }
   for(const a of pAnts){ a.x+=a.v*dt; if(a.x>1.06) a.x-=1.12; a.ph+=dt*16; const X=a.x*w, Y=h*0.5+Math.sin(X/70)*h*0.14+(a.lane-0.5)*12, ang=Math.atan(Math.cos(X/70)*h*0.14/70);
     drawAnt(pg,X,Y,ang,26,a.c,a.ph,1,a.carry); } }

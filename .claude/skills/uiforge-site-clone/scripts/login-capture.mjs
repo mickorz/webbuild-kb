@@ -17,6 +17,17 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+// 固定规则（项目 CLAUDE.md）：浏览器登录一律走 ego-browser，禁止 Playwright 有头浏览器。
+// 想跑这个历史脚本必须显式设 UIFORGE_ALLOW_PLAYWRIGHT_LOGIN=1，否则直接拦下。
+if (process.env.UIFORGE_ALLOW_PLAYWRIGHT_LOGIN !== '1') {
+  console.error('已禁用 Playwright 登录（login-capture.mjs）。登录站请改用 ego-browser：')
+  console.error('  1) node <skill>/scripts/ego-login.mjs --url <登录页/入口页URL>   # 开 ego 空间交给用户手动登录')
+  console.error('  2) node <skill>/scripts/ego-login.mjs --finish                   # 校验登录态并导出 ls-dump.json')
+  console.error('  3) 抓取一律加 --ego（登录态在 ego profile，不需要 auth.json）')
+  console.error('历史原因确需跑旧脚本：UIFORGE_ALLOW_PLAYWRIGHT_LOGIN=1 node ... 并在进度文档说明。')
+  process.exit(1)
+}
+
 // playwright 解析顺序：cwd → cwd/common → cwd/../common
 // 工作区布局：workspace/common/（共享依赖）+ workspace/<站点>/（每站独立，在本目录运行）
 async function loadChromium() {

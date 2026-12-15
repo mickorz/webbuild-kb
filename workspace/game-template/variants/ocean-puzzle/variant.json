@@ -25,7 +25,8 @@
       "#b88b52": "#8ab4d8",
       "#6b4a2e": "#16405e",
       "#3a2414": "#0e2c46",
-      "#160c06": "#081a2e"
+      "#160c06": "#081a2e",
+      "#a98158": "#12304a"
     },
     "injectCss": "#parade{background:#0e2c46} .wxside,.wx-chip,.wxnudge{display:none!important}"
   },

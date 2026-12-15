@@ -60,6 +60,21 @@ function findPids() {
     const r = sh(`pgrep -f "${site} node serve.mjs" || true`)
     for (const line of (r.stdout || '').split('\n')) { const n = Number(line.trim()); if (Number.isInteger(n) && n > 0) pids.add(n) }
   }
+  // 兜底：portless 拉起的 serve 子进程命令行是裸 `node serve.mjs`（不带站点名），
+  // 上面的模式匹配不到 → 旧实例会一直服务旧 index.json（症状：新抓的页面一直 204 空白）。
+  // 用 portless 记录的端口反查监听 PID。
+  try {
+    const list = sh('portless list')
+    const line = (list.stdout || '').split('\n').find(l => l.includes(`${site}.localhost`))
+    const port = line && (line.match(/localhost:(\d+)/) || [])[1]
+    if (port) {
+      const ns = spawnSync(isWin ? 'netstat' : 'sh', isWin ? ['-ano'] : ['-c', 'netstat -ano'], { encoding: 'utf8' })
+      for (const l of (ns.stdout || '').split('\n')) {
+        const m = l.match(new RegExp(`127\\.0\\.0\\.1:${port}\\s.*LISTENING\\s+(\\d+)`))
+        if (m) pids.add(Number(m[1]))
+      }
+    }
+  } catch {}
   return [...pids]
 }
 

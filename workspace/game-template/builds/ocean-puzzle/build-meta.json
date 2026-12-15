@@ -196,6 +196,10 @@
    "#160c06": {
     "to": "#081a2e",
     "count": 1
+   },
+   "#a98158": {
+    "to": "#12304a",
+    "count": 2
    }
   },
   "injectCss": 77,
@@ -206,7 +210,7 @@
   },
   "thumbs": 3
  },
- "outputSha256": "a98dc09955d8676bd785ce78943defce41fefc09984b9c4167ce586671dce0a8",
+ "outputSha256": "6020cd30ce019a3ac778799552cf4300aea258119eed5c667c8aed27d394c944",
  "levelsFingerprintSource": "levels.variant.mjs@6c6c6d586974",
- "variantJsonSource": "2d3473ea6e73"
+ "variantJsonSource": "86d9327dab56"
 }

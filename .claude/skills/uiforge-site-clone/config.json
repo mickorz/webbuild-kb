@@ -1,0 +1,5 @@
+{
+  "maxConcurrentEgoPages": 5,
+  "cleanupEgoSpacesAfterCapture": true,
+  "_note": "maxConcurrentEgoPages: 本机 ego-lite 能同时承载的浏览器页面/space 上限（当前机器实测 5，超过 CPU 吃不消）。抓取脚本的并发数与分片数都按它封顶；env UIFORGE_MAX_EGO_PAGES 可临时覆盖。cleanupEgoSpacesAfterCapture: 抓取结束后自动 finish 掉残留的 uiforge-* space。"
+}
