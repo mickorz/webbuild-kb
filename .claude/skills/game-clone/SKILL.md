@@ -31,22 +31,35 @@ description_en: >-
 
 ```
 scripts/
-├── common/                      # 与平台无关
-│   ├── capture-core.mjs         # 编排：探测 → 判定引擎 → 分派 → 本地化 SDK → 写清单
+├── README.md                     # 游戏来源分类表 + 选型规则（先看这个）
+├── common/                      # 与来源无关的公共层
+│   ├── capture-core.mjs         # 模式 A（录制门户 iframe）：探测 → 判定引擎 → 分派 → 本地化 SDK → 写清单
+│   ├── standalone.mjs           # 模式 B（静态源码下载）：入口 HTML → 解析引用 → 递归落盘 → 本地化外部引用 → 改写 → 剥顶层跳转
 │   ├── detect.mjs               # 引擎识别（运行时探测 + 抓完复核两套判据）
 │   ├── serve-game.mjs           # 零依赖静态服务（正确 content-type + 404 打印）
-│   └── engines/                 # 引擎专用采集策略
+│   └── engines/                 # 录制模式的引擎专用采集策略
 │       ├── godot.mjs            # Godot：读 GODOT_CONFIG 精确取件，不等懒加载
 │       ├── unity.mjs            # Unity：读运行时 config + 生成注入式启动壳
 │       └── generic.mjs          # 兜底：监听响应 + 点开始 + 模拟操作 + 侧车补齐
-└── crazygames/                  # 平台差异，一个平台一个目录
-    └── capture-game.mjs         # 只填平台参数，调用 common 的引擎
+├── crazygames/                  # 来源：门户 iframe 游戏（模式 A）
+│   ├── README.md                #   处理方法与坑
+│   └── capture-game.mjs         #   只填平台参数，调用 common/capture-core.mjs
+├── bilibili-toy/                # 来源：bilibili Toy（模式 B + 登录墙）
+│   ├── README.md                #   必做处理链与坑（b 站类型游戏照这个做）
+│   ├── capture-game.mjs         #   入口编排：登录检查 → 候选域 → captureStatic()
+│   ├── login-check.mjs          #   ego 登录态检测 / 开登录空间 handOff / 清理旧空间
+│   └── origin-resolve.mjs       #   游戏本体候选域探测（bebox → bilibilitoy）
+└── standalone/                  # 来源：直链单页游戏（模式 B）
+    ├── README.md
+    └── capture-game.mjs         #   直接传 --url，调用 common/standalone.mjs
 ```
+
+> **不同游戏来源 = 独立子目录（脚本 + 处理方法 README + 该来源特有 helper）**：分类表见 `scripts/README.md`，每个子目录自己的 `README.md` 写明识别特征、必做处理链、坑。
 
 | 层 | 放什么 | 判断标准 |
 |----|--------|----------|
-| `common/` | 录制引擎、静态服务、参数解析、路径归一化算法 | 换平台无需改动 |
-| `<平台>/` | CDN 域关键字、路径前缀规则、开始按钮文案、平台 SDK 地址、平台特有前置步骤 | 换平台必须改 |
+| `common/` | 录制引擎/静态下载器、静态服务、参数解析、路径归一化算法 | 换平台无需改动 |
+| `<平台>/` | CDN 域关键字、候选域/登录检查/路径前缀/开始文案/平台 SDK 地址 | 换平台必须改 |
 
 依赖：`playwright`（含 chromium）。脚本会自动在当前目录及上级目录中查找它，找不到时会提示安装命令：
 `npm i -D playwright && npx playwright install chromium`。
@@ -58,6 +71,35 @@ scripts/
 - 已有离线副本出现 iframe 白屏、资源 404、`file://` 打不开
 
 ## 执行流程
+
+### 0. 先判定策略：模式 A 录制 vs 模式 B 静态源码下载
+
+| 情况 | 策略 | 入口 |
+|---|---|---|
+| 门户页 + 游戏在独立 CDN 域 iframe，资源按需懒加载（crazygames 的 Godot/Unity/Three 游戏） | **A 网络录制** | `scripts/crazygames/capture-game.mjs`（`capture-core.mjs` + engines） |
+| 直链单页游戏页（静态构建 SPA，如 `xxx.pages.dev`） | **B 静态源码下载** | `scripts/standalone/capture-game.mjs`（`common/standalone.mjs`） |
+| bilibili Toy（`www.bilibili.com/toy/<slug>/index.html`） | **B 静态源码下载**（门户页是登录壳/iframe 壳，**只下游戏本体源码，不抓门户网页**） | `scripts/bilibili-toy/capture-game.mjs` |
+
+模式 B 做的事：拉入口 HTML → 解析标签/ CSS `url()` / JS 里的资源路径 → 递归下载同域静态资源 → 把外链 SDK 下载到 `vendor/<host>/…` 并改写引用（解决「抓完还引用原站」）→ 写 `_local.html / _manifest.json / _capture.json`（`strategy: "static-download"`）。纯 Node fetch，不需要浏览器。
+
+**bilibili Toy 类型必做处理（缺一不可，详见 `scripts/bilibili-toy/README.md`）**：
+
+1. **先判登录**：用 ego 浏览器检查 b 站登录态；未登录 → 开 ego 空间 handOff，**提示用户去 ego 浏览器完成登录**，退出码 3（登录完重跑同命令）
+2. **候选域探测**：`www.bebox.net/toy/<slug>/index.html` 优先，`www.bilibilitoy.com` 备用（主域连接可能被重置）
+3. **只下本体源码**（不下门户页），外部 SDK（`s1.hdslb.com/.../toy-sdk.js`）本地化到 `vendor/<host>/...` 并改写引用
+4. **剥顶层防嵌跳转**：入口 HTML 带 `window.self===window.top → location.replace("https://www.bilibili.com/...")`，必须剥掉，否则直接开 `index.html` 会跳回 b 站（`_capture.json.strippedRedirects`）
+5. 验证直接开 `/index.html` 不跳转、走 http、无 404、画面可交互
+
+```bash
+# bilibili Toy（首次未登录会提示去 ego 浏览器登录，登完重跑本命令）
+node scripts/bilibili-toy/capture-game.mjs \
+  --url https://www.bilibili.com/toy/<slug>/index.html \
+  --out ../../workspace/game-clone/standalone/<slug>
+
+# 通用直链单页游戏（pages.dev 类，无需登录）
+node scripts/standalone/capture-game.mjs --url https://game.example/ \
+  --out ../../workspace/game-clone/standalone/<slug>
+```
 
 ### 1. 找到游戏真实托管地址
 
@@ -180,7 +222,13 @@ Unity 启动壳（`engines/unity.mjs` 生成）核心逻辑：
 - **SDK 是可选的**：crazygames SDK 拉不到时游戏走超时分支继续跑，不必阻塞
 - **content-type 必须对**：`.mjs` → `text/javascript`（否则被当文件下载）、`.wasm` → `application/wasm`（否则 WebAssembly 实例化失败）。`scripts/common/serve-game.mjs` 已内置映射
 - **file:// 打不开**：不要尝试直接用浏览器打开本地 html
-- **换平台**：新建 `scripts/<平台>/capture-game.mjs`，照抄 crazygames 那个文件改平台参数（`cdnHost` / `stripVersion` / `startTexts` / `extraAssets`），不要动 `common/` 里的引擎
+- **换平台**：先判断模式——门户 iframe 录制 → 新建 `scripts/<平台>/capture-game.mjs` 照抄 crazygames 改平台参数（`cdnHost` / `stripVersion` / `startTexts` / `extraAssets`）；直链静态页 → 照抄 `scripts/standalone/capture-game.mjs` 或 `scripts/bilibili-toy/capture-game.mjs`，调 `common/standalone.mjs` 的 `captureStatic()`
+- **登录墙先检测**：带登录要求的平台（bilibili Toy）在适配器里先判断登录态；未登录就开 ego 空间 handOff 给用户并提示「去 ego 浏览器完成登录」，退出码 3，用户登录后重跑（登录态在 ego profile，不要用 Playwright 登录）
+- **游戏本体域可能有备用域**：主域不可达（连接被重置）时按平台候选域依次探测（bilibili Toy: `www.bebox.net` → `www.bilibilitoy.com`）
+- **静态下载的 SPA 兜底坑**：服务器常把缺失路径也返回 200 + 入口 HTML；下载器会按 content-type+扩展名过滤（`text/html` 不当 js/css/图片存），否则会把入口页当资源存成垃圾文件
+- **静态页顶层重定向**：有些游戏（bilibili Toy）在入口 HTML 里放 `if(window.self===window.top){window.location.replace("https://原站/...")}`，直接开 index.html 会跳回原站；`standalone.mjs` 下载时会自动剥掉这类框 bust 重定向（记 `_capture.json.strippedRedirects`），剥掉后 `_local.html` 和直接开 `index.html` 都可用（依然要进 http 服务，`file://` 下 ES module 会被浏览器拦）
+- **引擎误判**：bilibili Toy 入口 HTML 内置了「各引擎全局变量探针」（同时提到 unity/godot/pixi/three），静态检测时优先只看非 `vendor/`、非 `index.html` 的游戏脚本正文；`standalone.mjs` 已处理
+- **资源路径扫描别贪**：压缩 JS 里的 `a.b.js` 这种标识符会被误当文件路径；只认带 `/` 目录的路径 / `./` 开头 / 根路径，并给扩展名加边界
 - **大二进制（wasm）可能读不到**：`response.body()` 对 Godot 的 `index.wasm`（20+ MB）常抛错；引擎会回退到「用游戏 iframe 内的 fetch 再取一次」。注意回退**必须在 iframe 内执行**——在门户页顶层 fetch 是跨域，会被 CORS 拦
 - **引擎侧车文件按需加载**：Godot 的 `index.audio.worklet.js` / `index.audio.position.worklet.js` 要等音频初始化才请求，采不到就会在离线运行时 404。引擎会从已落盘的 html/js 里发现这类名字、并按引擎文件基名（`index.wasm` → `index.*`）补采
 - **只收 2xx**：4xx/5xx 的响应体存下来就是一张错误页，会让离线副本"有文件但是坏的"
@@ -192,7 +240,9 @@ Unity 启动壳（`engines/unity.mjs` 生成）核心逻辑：
 
 ## 新增一个平台
 
-只需加一个目录、一个文件，`common/capture-core.mjs` 不动：
+两种模式选一种，`common/` 不动：
+
+**模式 A（门户 iframe 录制）**——`scripts/<平台>/capture-game.mjs` 调 `captureGame()`：
 
 ```js
 // scripts/<平台>/capture-game.mjs
@@ -210,7 +260,22 @@ await captureGame({
 })
 ```
 
-平台差异的判定方法：抓一次门户页，看 iframe 的 `src` 落在哪个域、路径前两段是不是「游戏名 + 版本号」。
+**模式 B（静态源码下载）**——`scripts/<平台>/capture-game.mjs` 调 `captureStatic()`（bilibili-toy 就是这么写的）：
+
+```js
+// scripts/<平台>/capture-game.mjs
+import { captureStatic } from '../common/standalone.mjs'
+await captureStatic({
+  entryUrl,            // 实际可访问的游戏入口 index.html
+  out,                 // 输出目录
+  platform: '<平台>',
+  source: portalUrl,   // 门户页地址（写进 _capture.json.source；不下门户网页）
+  extraAssets: [],     // 需要一起下载并本地化的外部 SDK（精确 URL 或前缀）
+  extraHosts: [],      // 需要一起下载并本地化的外部域
+})
+```
+
+平台差异的判定方法：抓一次门户页，看游戏本体落在哪个域、是不是 iframe；再看本体是否为静态 HTML（Vite 构建 / 直链单页）——是就选模式 B。
 
 ## 5. 接入预览页
 

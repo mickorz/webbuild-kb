@@ -540,7 +540,7 @@
     "tech": [
       "（未登记）"
     ],
-    "clone": "718 条目 · 2 API 端点",
+    "clone": "741 条目 · 2 API 端点",
     "origin": "https://playmyai.com",
     "replay": "serve.mjs 就绪",
     "note": "",
@@ -640,5 +640,41 @@
     "replay": "serve.mjs 就绪",
     "note": "",
     "ready": true
+  },
+  {
+    "name": "game-xiangnningm",
+    "title": "xiangnningm（standalone · Three.js（内联 three.js + 自定义 WebGL 渲染器/Worker） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "Three.js（内联 three.js + 自定义 WebGL 渲染器/Worker）"
+    ],
+    "category": "小游戏",
+    "clone": "10 文件 · 3.3 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/xiangnningm · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/xiangnningm",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-crispy-squishy-3d",
+    "title": "crispy-squishy-3d（standalone · Three.js（Vite 构建，全程序化资源） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "Three.js（Vite 构建，全程序化资源）"
+    ],
+    "category": "小游戏",
+    "clone": "9 文件 · 0.9 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/crispy-squishy-3d · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/crispy-squishy-3d",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]
