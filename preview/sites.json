@@ -512,7 +512,7 @@
     "tech": [
       "（未登记）"
     ],
-    "clone": "11491 条目 · 0 API 端点",
+    "clone": "11511 条目 · 0 API 端点",
     "origin": "https://sgames.org",
     "replay": "serve.mjs 就绪",
     "note": "",
@@ -735,7 +735,7 @@
     "name": "remix-gg",
     "title": "remix-gg",
     "entry": "/",
-    "category": "未分类",
+    "category": "游戏站",
     "tech": [
       "（未登记）"
     ],
@@ -749,7 +749,7 @@
     "name": "coolmathgames",
     "title": "coolmathgames",
     "entry": "/",
-    "category": "未分类",
+    "category": "游戏站",
     "tech": [
       "（未登记）"
     ],
@@ -763,7 +763,7 @@
     "name": "y8",
     "title": "y8",
     "entry": "/",
-    "category": "未分类",
+    "category": "游戏站",
     "tech": [
       "（未登记）"
     ],
@@ -777,7 +777,7 @@
     "name": "poki",
     "title": "poki",
     "entry": "/zh",
-    "category": "未分类",
+    "category": "游戏站",
     "tech": [
       "（未登记）"
     ],
@@ -785,6 +785,20 @@
     "origin": "https://poki.com",
     "replay": "serve.mjs 就绪",
     "note": "",
+    "ready": true
+  },
+  {
+    "name": "xworkmind",
+    "title": "xworkmind",
+    "entry": "/zh-CN",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "4004 条目 · 82 API 端点",
+    "origin": "https://xworkmind.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
     "ready": true
   }
 ]

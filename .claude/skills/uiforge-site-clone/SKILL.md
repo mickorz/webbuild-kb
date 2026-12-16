@@ -172,7 +172,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/batch-clone.mjs --urls ./si
 # 选项：--skip-login-check  --no-replay
 ```
 
-`sites.txt` 每行一个站点：`https://example.com/` 或 `site-name https://example.com/`（目录名默认取域名第一段）。游戏站传 `--root workspace-game`。完成后每个站点目录已含入口页归档，后续按常规流程逐站 `fill-routes` / `verify-replay` / 抓详情策略。
+`sites.txt` 每行一个站点：`https://example.com/` 或 `site-name https://example.com/`（目录名默认取域名第一段）。游戏站传 `--root workspace-game`（自动归「游戏站」分类）。完成后每个站点目录已含入口页归档，后续按常规流程逐站 `fill-routes` / `verify-replay` / 抓详情策略。
 
 ## 大站先搭骨架，验收后再补细节（>500 页必走）
 
@@ -225,7 +225,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 
 判断是游戏站：页面里有大量「游戏详情页」链接（形如 `/<slug>/`、`/<数字id>/`、`/game/<slug>`、`/play/<slug>`、`/g/<slug>` 等，详情页里用 iframe/脚本加载游戏本体）。
 
-**目录约定（强制）**：游戏站的站点目录一律建在 `workspace-game/<站点名>/`（不是 `workspace/`）；已有的旧游戏站也已迁到 `workspace-game/`（sgames、playmyai、pogglo、tapegame、tile-tide、sorceress、aigame-news、gamestats、gameuidatabase）。
+**目录约定（强制）**：游戏站的站点目录一律建在 `workspace-game/<站点名>/`（不是 `workspace/`）；已有的旧游戏站也已迁到 `workspace-game/`（sgames、playmyai、pogglo、tapegame、tile-tide、sorceress、aigame-news、gamestats、gameuidatabase、remix-gg、coolmathgames、y8、poki）。`preview/register.mjs` 会自动把 `workspace-game/` 下的站点归到预览页的「游戏站」分类（除非显式传 `--category`）。
 
 遇到游戏站只做一件事：**把游戏详情页的 URL 全部枚举并保存成清单**。
 
@@ -332,6 +332,7 @@ node ../../.claude/skills/uiforge-site-clone/scripts/upgrade-replay-serve.mjs --
 - **用户反馈「某些链接没复刻 / 页面空白」** → 不是渲染问题，是这些路由没进归档（回放服务器对清单外 URL 返 204）：跑 `scripts/audit-route-coverage.mjs` 列出缺口 → 补抓 → 重注入种子 + 重启 serve。实战（picwish）：5 页 → 59 → sitemap 全集 294，7 轮后 367 页 HTML / 8600 条响应、审计缺失 0；同时注意「登录态下 `/` 会跳工作台，营销首页的链接要单独解析 HTML 才看得到」
 - **登录站回放全部跳 `/auth/login`** → 先看归档里 `get-session`（或同类鉴权接口）的 body 是不是 `null`（那是匿名抓的），再**用 CDP 看回放页实际请求的域名**：归档 JS 常把 API 基址写死成真站域名，请求根本不打回放服务器。修法：① 登录态重抓后用 `fast-merge.mjs --prefer-new` 覆盖旧条目/文件；② 批量改写 `files/` 里 `https://<真站域名>` → `https://<站点>.localhost`（html/js/json/css）。见 dev-docs/experience/2026-12-10-login-site-replay-requires-origin-rewrite.md
 - **tab 类 query 变体（?tab=earnings / ?view=calls）打开后报 “couldn't load”** → 页面本体同 HTML、数据接口不同，必须把每个真实 tab URL 都当独立页面抓一遍；serve v2.8 起未采集的变体至少返回 HTML（不再整页一屏 JSON）。
+- **回放页报 "Something went wrong" 且控制台是 `Minified React error #412`（Next.js App Router）** → 是 HTML 内联 RSC flight 数据的 `id:T<十六进制长度>,<文本>` 行长度前缀被域名改写改坏了（`https://site` → `https://site.localhost` 改变了字符串长度，React 解析到中途“连接关闭”）。修法：`localize-origin.mjs` 已内置修复（按行解析 flight 流、域名改写后重算长度并修旧数据）；旧归档直接重跑 `localize-origin.mjs --archive <archive> --to https://<site>.localhost` + 重启 serve
 - **回放页报 "Something went wrong" 但业务请求全 200** → 先怀疑静态资源被当成页面抓坏了：归档里出现「URL 以 .js/.css 结尾、`ct` 却是 `text/html`」的伪条目（导航到资源 URL 录下的是 HTML 文档），回放时报 `Failed to fetch dynamically imported module`。修法：剔掉这些条目 → 重抓**引用它们的页面**（不是资源 URL）→ `--prefer-new` 合并 → `localize-origin.mjs` → 重启。`capture-shards.mjs` 已硬拦截 .js/.css/.woff 清单。见 dev-docs/experience/2026-12-10-asset-url-captured-as-html-breaks-chunks.md
 - **补抓后回放又跳真站/跳登录页** → 新抓的文件带真站绝对域名，必须重跑 `scripts/localize-origin.mjs --archive ./archive-<站点> --to https://<站点>.localhost`（`capture-shards.mjs` 合并后已自动跑，手工 fast-merge 时要自己补）
 - **登录站回放显示未登录（Sign in）但接口都是登录态数据** → 先看登录态载体：`localStorage` → `inject-auth-seed.mjs`；**非 HttpOnly cookie**（Supabase 的 `sb-<ref>-auth-token.0/.1` 就是这种）→ `page.evaluate(() => document.cookie)` 读出来再 `inject-session-seed.mjs --cookie` 注入；HttpOnly → ego 读不到，只能「录登录态 API 响应 + localize-origin」或重走登录流程。见 dev-docs/experience/2026-12-11-login-state-in-js-visible-cookies.md

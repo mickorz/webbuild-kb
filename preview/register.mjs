@@ -211,17 +211,19 @@ for (const site of targets) {
     engineName = cap && cap.engine ? cap.engine.name : null
   } catch {}
 
+  // 归档在 workspace-game/ 下的站点 = 游戏站，自动归到「游戏站」分类（除非显式 --category / 已有非未分类值）
+  const inGameRoot = arch.dir.startsWith(join(WORKSPACE_GAME, site) + (process.platform === 'win32' ? '\\' : '/')) || arch.dir.startsWith(join(WORKSPACE_GAME, site) + '/')
+  const defaultCategory = inGameRoot ? '游戏站' : '未分类'
   const patch = {
     name: site,
     title,
     entry,
-    category: val('--category') || (existing && existing.category) || '',
     tech: engineName ? ['H5 游戏', engineName] : ((existing && existing.tech) || ['（未登记）']),
     clone: s.entries + ' 条目 · ' + s.endpoints + ' API 端点',
     origin: s.origin || (existing && existing.origin) || '',
     replay: (existing && existing.replay) || (existsSync(join(arch.dir, 'serve.mjs')) ? 'serve.mjs 就绪' : '缺 serve.mjs'),
     note: (existing && existing.note) || '',
-    category: catArg || (existing && existing.category) || '未分类',
+    category: catArg || (existing && existing.category && existing.category !== '未分类' ? existing.category : defaultCategory),
     ready: true
   }
   if (existing) Object.assign(existing, patch)
