@@ -8,13 +8,14 @@
 //
 // 用法（在 workspace/<站点>/ 下）：
 //   node <skill>/scripts/extract-game-detail-links.mjs --archive ./archive-<站点> \
-//     [--pattern '<正则>'] [--exclude '<正则>'] [--urls ./extra.txt] [--sitemap] \
-//     [--out ./game-detail-urls.txt]
+//     [--pattern '<正则>'] [--exclude '<正则>'] [--urls ./extra.txt] \
+//     [--sitemap] [--sitemap-url '<sitemap index/gz 或本地文件>'] [--out ./game-detail-urls.txt]
 //
 // 默认识别启发式：站内链接里「单段根路径 /<slug>/ 或 /<数字id>/」（门户站常见形态），
 // 排除常见栏目/静态前缀（tags、categories、build、media、icons、api 等——可用 --exclude 追加）。
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve, basename } from 'node:path'
+import { gunzipSync } from 'node:zlib'
 
 const argv = process.argv.slice(2)
 const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null }
@@ -62,12 +63,14 @@ function consider(raw, baseUrl) {
   if (!raw || /^(data:|blob:|javascript:|mailto:|#)/i.test(raw)) return
   let u
   try { u = new URL(raw, baseUrl) } catch { return }
-  if (u.host !== host) return
+  // localize-origin 会把归档里的绝对链接改写成 <site>.localhost / *.localhost：按同站处理并还原成 origin
+  const sameHost = u.host === host || u.hostname.endsWith('.localhost') || u.hostname === 'localhost'
+  if (!sameHost) return
   const path = u.pathname.replace(/\/{2,}/g, '/')
   if (exclude && exclude.test(path)) return
   if (!isGameDetail(path)) return
   const norm = path.endsWith('/') ? path : path + '/'
-  if (!candidates.has(norm)) candidates.set(norm, u.origin + norm)
+  if (!candidates.has(norm)) candidates.set(norm, new URL(origin).origin + norm)
 }
 
 // 1) 从归档 HTML 的站内链接里提取
@@ -89,19 +92,46 @@ if (urlsFile && existsSync(urlsFile)) {
   }
 }
 
-// 3) sitemap（归档里已抓的 sitemap.xml 优先，避免联网；否则尝试 fetch 线上 /sitemap.xml）
-if (has('--sitemap')) {
-  let xml = ''
-  const smFiles = htmlFiles.length + (existsSync(filesRoot) ? 1 : 0)
-  const localSm = join(filesRoot, host, 'sitemap.xml')
-  if (existsSync(localSm)) xml = readFileSync(localSm, 'utf8')
-  else if (smFiles) {
-    try {
-      const r = await fetch(origin + '/sitemap.xml', { signal: AbortSignal.timeout(20000) })
-      if (r.ok) xml = await r.text()
-    } catch {}
+// 3) sitemap（支持 sitemap index 递归 + .gz；--sitemap-url 可传 URL 或本地文件路径）
+function parseLocs(xml, base) {
+  const out = []
+  for (const m of xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
+    try { out.push(new URL(m[1].replace(/&amp;/g, '&'), base).href) } catch {}
   }
-  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) consider(m[1], origin)
+  return out
+}
+async function fetchSitemapDoc(u) {
+  if (existsSync(u)) return { buf: readFileSync(u), base: origin }
+  const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36' }, signal: AbortSignal.timeout(25000), redirect: 'follow' })
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  return { buf: Buffer.from(await r.arrayBuffer()), base: r.url || u }
+}
+async function collectSitemap(u, depth = 0, seen = new Set()) {
+  if (depth > 4 || seen.has(u)) return []
+  seen.add(u)
+  let doc
+  try { doc = await fetchSitemapDoc(u) } catch (e) { console.log('  sitemap 读取失败（跳过）: ' + u + ' (' + e.message + ')'); return [] }
+  let buf = doc.buf
+  if (buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b) { try { buf = gunzipSync(buf) } catch {} }
+  const xml = buf.toString('utf8')
+  const locs = parseLocs(xml, doc.base)
+  if (/<sitemapindex/i.test(xml)) {
+    const out = []
+    for (const loc of locs) out.push(...await collectSitemap(loc, depth + 1, seen))
+    return out
+  }
+  return locs
+}
+const sitemapUrl = val('--sitemap-url')
+if (has('--sitemap') || sitemapUrl) {
+  const roots = sitemapUrl ? [sitemapUrl] : [origin + '/sitemap.xml']
+  let smCount = 0
+  for (const root of roots) {
+    const locs = await collectSitemap(root)
+    smCount += locs.length
+    for (const loc of locs) consider(loc, origin)
+  }
+  console.log('  sitemap 页面 URL: ' + smCount)
 }
 
 const all = [...candidates.values()].sort()

@@ -102,6 +102,20 @@ node ../../.claude/skills/uiforge-site-clone/scripts/ego-login.mjs --finish
 - `--finish` 后立刻 grep 一下 `ls-dump.json` / `login-state.json` 的用户信息（如 api_token / user_id），确认登录态到底在 localStorage 还是 cookie
 - 登录态过期 / 会话 TTL 短（掉回登录页）→ 重新 `ego-login.mjs --url ...` → 用户重登 → `--finish`，再继续抓取
 
+## 批量 URL（多个站点一次处理 + 统一登录）
+
+多个站点同时要抓时用 `batch-clone.mjs`（自动逐站建目录、登录检测、统一登录、抓入口页）：
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/batch-clone.mjs \
+  --urls ./sites.txt [--root workspace|workspace-game]
+```
+
+- 登录检测：基于 ego 浏览器逐站打开，识别密码框 / 登录路径 / 登录提示页 / bilibili Toy 登录门等；**需登录的站点会在同一个 ego 空间里保留多个登录 tab 并 handOff**，用户在 ego 窗口一次性登完全部站点
+- 脚本以退出码 4 结束并打印登录地址；登完后重跑同一条命令加 `--resume`：接管登录空间 → 校验已登录 → 逐站导出 `ls-dump.json` → 关闭空间 → 逐站抓入口页（`archive-<site>`）+ 自动 `reload-replay`
+- 清单格式：每行 `https://site/` 或 `site-name https://site/`；`--root workspace-game` 放游戏站；`--skip-login-check` 跳过检测，`--no-replay` 不自动起回放
+- 完成后各站点按常规流程继续（骨架/详情策略/fill-routes/verify-replay）
+
 ## 第 3 步：带登录态抓取 Archive（固定 `--ego`）
 
 ```bash

@@ -160,6 +160,20 @@ node ../../preview/register.mjs --site <站点名> --start
 #   批量补齐历史站点：node ../../preview/register.mjs --scan
 ```
 
+## 批量站点（一次处理多个 URL，含统一登录）
+
+一次传入多个站点 URL：先逐个在 ego 浏览器检查登录墙；**需要登录的站点会一次性在同一个 ego 空间打开多个登录页并 handOff**，用户在 ego 窗口一次性把所有登录做完；`--resume` 接管后导出各站 `ls-dump.json` 并逐站抓入口页。
+
+```bash
+# 1) 登录检测（有需登录的站点会打开多个登录页并退出码 4，等你去 ego 浏览器一次登完）
+node ../../.claude/skills/uiforge-site-clone/scripts/batch-clone.mjs --urls ./sites.txt [--root workspace|workspace-game]
+# 2) 登完后接管校验 + 抓各站入口页（自动建目录 archive-<site> + 可选 reload-replay）
+node ../../.claude/skills/uiforge-site-clone/scripts/batch-clone.mjs --urls ./sites.txt --root workspace --resume
+# 选项：--skip-login-check  --no-replay
+```
+
+`sites.txt` 每行一个站点：`https://example.com/` 或 `site-name https://example.com/`（目录名默认取域名第一段）。游戏站传 `--root workspace-game`。完成后每个站点目录已含入口页归档，后续按常规流程逐站 `fill-routes` / `verify-replay` / 抓详情策略。
+
 ## 大站先搭骨架，验收后再补细节（>500 页必走）
 
 **问题**：页面量一大（门户/聚合/内容站常见几千上万页），一次性抓全耗时数小时以上，中途无法交付、用户只能等，且比例极高的详情页往往根本不需要。
@@ -217,9 +231,19 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 
 ```bash
 node ../../.claude/skills/uiforge-site-clone/scripts/extract-game-detail-links.mjs \
-  --archive ./archive-<站点> [--pattern '<正则>'] [--urls ./extra.txt] [--sitemap]
+  --archive ./archive-<站点> [--pattern '<正则>'] [--urls ./extra.txt] [--sitemap | --sitemap-url '<url或本地文件>']
 # 产出（默认在站点目录）：game-detail-urls.txt —— 全部游戏详情页 URL（一行一个）
+# --sitemap / --sitemap-url 支持 sitemap index 递归 + .gz；门户站优先用 sitemap 拿全集
 ```
+
+常见游戏门户的详情页路径风格（用 `--pattern` 指定，sitemap 用 `--sitemap-url`）：
+
+| 站点 | 详情页 pattern | sitemap |
+|---|---|---|
+| remix.gg | `^/g/[^/]+/?$` | `https://remix.gg/sitemaps/games-1.xml` |
+| poki.com | `^/zh/g/[^/]+/?$` | `https://poki.com/zh/sitemaps/index.xml` |
+| y8.com | `^/games/(?!tags/)[^/]+/?$` | `https://zh.y8.com/sitemaps/y8/zh/sitemap.xml.gz` |
+| coolmathgames.com | `^/[0-9]+-[^/]+/?$` | `https://www.coolmathgames.com/sitemap.xml`（Cloudflare 挡住 curl，用 ego 浏览器 fetch 后存本地传 `--sitemap-url ./sitemap.xml`） |
 
 - 默认启发式认「单段根路径 /<slug>/ 或 /<数字id>/」并排除 tags/build/media 等栏目；若站点详情页是 `/games/<slug>` 这种多层路径，用 `--pattern '^/(?:games|play)/'` 指定
 - **不抓详情页本身**（不要用 capture-shards 批量抓 game-detail-urls.txt 里的地址），除非用户明确要求抓取详情页

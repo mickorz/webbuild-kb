@@ -121,3 +121,4 @@ workspace-game/*/replay-cookies.json
 workspace-game/*/inject-ls.json
 workspace-game/*/save-state.txt
 workspace-game/*/*.png
+.batch-login.json

@@ -730,5 +730,61 @@
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/pogglo/whats-in-the-ice",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "remix-gg",
+    "title": "remix-gg",
+    "entry": "/",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "248 条目 · 23 API 端点",
+    "origin": "https://remix.gg",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "coolmathgames",
+    "title": "coolmathgames",
+    "entry": "/",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "287 条目 · 3 API 端点",
+    "origin": "https://www.coolmathgames.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "y8",
+    "title": "y8",
+    "entry": "/",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "215 条目 · 3 API 端点",
+    "origin": "https://zh.y8.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
+  },
+  {
+    "name": "poki",
+    "title": "poki",
+    "entry": "/zh",
+    "category": "未分类",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "337 条目 · 3 API 端点",
+    "origin": "https://poki.com",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "ready": true
   }
 ]
