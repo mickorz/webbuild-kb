@@ -48,7 +48,7 @@ if (!url) { console.error('缺少 --url（登录页地址）'); process.exit(1) 
 async function loadChromium() {
   const { createRequire } = await import('node:module')
   const req = createRequire(join(process.cwd(), 'package.json'))
-  const paths = [process.cwd(), join(process.cwd(), 'common'), join(process.cwd(), '..', 'common')]
+  const paths = [process.cwd(), join(process.cwd(), 'common'), join(process.cwd(), '..', 'common'), join(process.cwd(), '..', 'workspace', 'common'), join(process.cwd(), '..', '..', 'workspace', 'common')]
   let entry
   try { entry = req.resolve('playwright', { paths }) }
   catch { console.error('找不到 playwright：先在 workspace/common/ 下 npm i -D playwright'); process.exit(1) }

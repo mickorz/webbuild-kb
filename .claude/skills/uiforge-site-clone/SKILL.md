@@ -49,18 +49,20 @@ description_en: >-
 
 ## Workspace 布局
 
-每站一个独立目录，共享依赖放 `common/`：
+每站一个独立目录，共享依赖放 `common/`；**游戏站（游戏门户）统一放 `workspace-game/<站点名>/`**，其余站放 `workspace/<站点名>/`（两层目录深度一致，下方命令里的 `../../` 相对路径两边通用）：
 
 ```text
 workspace/
-├── common/                  # 跨站点共享：package.json + node_modules（playwright）
-└── <站点名>/                # 每站独立目录，所有命令在本目录内执行
-    ├── credentials.json     # 该站登录凭据（gitignored）
-    ├── auth.json            # storageState（gitignored）
-    └── archive-<站点名>/    # 抓取产物（gitignored）
+├─ common/                  # 跨站点共享：package.json + node_modules（playwright）
+└─ <站点名>/                # 非游戏站（每站独立目录，所有命令在本目录内执行）
+    ├─ credentials.json     # 该站登录凭据（gitignored）
+    ├─ auth.json            # storageState（gitignored）
+    └─ archive-<站点名>/    # 抓取产物（gitignored）
+workspace-game/
+└─ <站点名>/                # 游戏站（游戏门户）统一目录（同上结构）
 ```
 
-自有脚本从 `cwd/../common` 解析 playwright；UIForge 工具需 `NODE_PATH` 指向 `common`（见速查命令）。
+自有脚本从 `cwd/../common`（或仓库的 `workspace/common`）解析 playwright；UIForge 工具需 `NODE_PATH` 指向 `common`（见速查命令）。
 
 ## 并发配置：`config.json`
 
@@ -203,6 +205,29 @@ node ../../.claude/skills/uiforge-site-clone/scripts/reload-replay.mjs --site <�
 **验收点必须停下来问用户**，不要自作主张继续抓详情层。两个门都要停：
 
 > **同类子页面只克隆一份（默认策略，强制）**：详情/列表类子页面（`/apps/<id>/<slug>`、`/skills/...`、`/posts/...` 这种同一套模板、只是数据不同的页面）数量大时，**等种类只抓 1~3 个代表样本**（骨架阶段抓 1 个即可，用来验证回放渲染与交互），不要逐条全抓。用户明确要求更多/全量时再扩。流程：先抓骨架（首页 + 全部导航/一级栏目页 + 每类子页面 1 个样本）→ reload-replay 给用户看 → 再问要不要扩
+> **例外（游戏站，用户 2026-12-16 明确要求）**：游戏门户站的「游戏详情页」**只要枚举并保存详情页 URL 清单**（后续抓游戏/按需再处理），**不抓详情页 HTML、不下载游戏本体**——见下方「游戏站（门户）规则」。
+
+## 游戏站（门户）规则（硬性）
+
+判断是游戏站：页面里有大量「游戏详情页」链接（形如 `/<slug>/`、`/<数字id>/`、`/game/<slug>`、`/play/<slug>`、`/g/<slug>` 等，详情页里用 iframe/脚本加载游戏本体）。
+
+**目录约定（强制）**：游戏站的站点目录一律建在 `workspace-game/<站点名>/`（不是 `workspace/`）；已有的旧游戏站也已迁到 `workspace-game/`（sgames、playmyai、pogglo、tapegame、tile-tide、sorceress、aigame-news、gamestats、gameuidatabase）。
+
+遇到游戏站只做一件事：**把游戏详情页的 URL 全部枚举并保存成清单**。
+
+```bash
+node ../../.claude/skills/uiforge-site-clone/scripts/extract-game-detail-links.mjs \
+  --archive ./archive-<站点> [--pattern '<正则>'] [--urls ./extra.txt] [--sitemap]
+# 产出（默认在站点目录）：game-detail-urls.txt —— 全部游戏详情页 URL（一行一个）
+```
+
+- 默认启发式认「单段根路径 /<slug>/ 或 /<数字id>/」并排除 tags/build/media 等栏目；若站点详情页是 `/games/<slug>` 这种多层路径，用 `--pattern '^/(?:games|play)/'` 指定
+- **不抓详情页本身**（不要用 capture-shards 批量抓 game-detail-urls.txt 里的地址），除非用户明确要求抓取详情页
+- **不下载游戏本体**：不拉 `.pck/.wasm/.unityweb/` 游戏 iframe 资源、不点「开始玩」；游戏本体用 `game-clone` skill 的来源适配器另行处理
+- 清单随站点目录保留（`game-detail-urls.txt`），供后续抓游戏或用户自行取用
+
+样例（sgames.org）：tag/分类页里枚举出 14700 个详情页（`https://sgames.org/<slug>/`），已存 `workspace/sgames/game-detail-urls.txt`。
+
 
 **门 1（骨架验收）**：骨架抓完 → `reload-replay.mjs --open` → 汇报「骨架 N 页覆盖哪些栏目 / 站点总页数 / 待定多少」。
 

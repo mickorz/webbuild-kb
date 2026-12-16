@@ -6,15 +6,17 @@
 
 ```text
 workspace/
-├── common/                  # 跨站点共享：package.json + node_modules（playwright）
-└── <站点名>/                # 每站一个独立目录，所有命令在本目录内执行
-    ├── credentials.json     # 该站登录凭据（gitignored）
-    ├── auth.json            # storageState（gitignored）
-    ├── archive-<站点名>/    # 抓取产物（gitignored）
-    └── serve.log            # 回放服务器日志（gitignored）
+├─ common/                  # 跨站点共享：package.json + node_modules（playwright）
+└─ <站点名>/                # 非游戏站（每站一个独立目录，所有命令在本目录内执行）
+    ├─ credentials.json     # 该站登录凭据（gitignored）
+    ├─ auth.json            # storageState（gitignored）
+    ├─ archive-<站点名>/    # 抓取产物（gitignored）
+    └─ serve.log            # 回放服务器日志（gitignored）
+workspace-game/
+└─ <站点名>/                # 游戏站（游戏门户）统一放这里，结构与上面相同
 ```
 
-所有命令默认在 `workspace/<站点名>/` 目录下执行：自有脚本从 `cwd/../common` 解析 playwright；UIForge 工具需 `NODE_PATH` 指向 `common`（见第 3 步）。
+所有命令默认在站点目录（`workspace/<站点名>/` 或 `workspace-game/<站点名>/`）下执行：自有脚本从 `cwd/../common` 或仓库 `workspace/common` 解析 playwright；UIForge 工具需 `NODE_PATH` 指向 `common`（见第 3 步）。
 
 ## 第 0 步：环境准备（一次性）
 
@@ -52,8 +54,12 @@ workspace/*/serve.log
 ## 第 1 步：建站点目录并判断是否需要登录
 
 ```bash
+# 普通站：cd workspace && mkdir -p <站点名> && cd <站点名>
+# 游戏站（游戏门户）：cd workspace-game && mkdir -p <站点名> && cd <站点名>
 cd workspace && mkdir -p <站点名> && cd <站点名>
 ```
+
+> 先判定是不是游戏站（门户）——是的话站点目录一律建在 **`workspace-game/<站点名>/`**（不是 `workspace/`）；游戏站的详情页只枚举 URL 存清单，不抓详情页也不下载游戏本体（见第 3.45 步）。
 
 任选其一快速探测目标站：
 
@@ -192,6 +198,23 @@ node ../../.claude/skills/uiforge-site-clone/scripts/fill-routes.mjs \
 - 跑完必须 **重启回放服务器**（index.json 启动时一次性载入内存）
 - picwish 实战：5 页 → 59 → 199 → sitemap 全集 294 → 367 页 HTML / 8600 条响应 / 缺失 0；没跑这步前用户报的就是「其它链接都没复刻」
 - 坑：301/JS 跳转路由会被存成 `index.html` 盖掉首页（见 dev-docs/experience/uiforge-archive-redirect-overwrites-index-html.md）；`fill-routes` 已在合并时剔除，手工合并后要 `grep -o "<title>[^<]*" files/<域名>/index.html` 自查
+
+## 第 3.45 步：游戏站（门户）——只保存游戏详情页 URL 清单，不抓详情页、不下载游戏本体
+
+**规则（用户 2026-12-16）：游戏站目录统一放 `workspace-game/<站点名>/`；只把游戏详情页的 URL 枚举出来存成清单，不抓取详情页 HTML，也不下载游戏本体。**
+
+适用：门户站里大量「游戏详情页」（`/<slug>/`、`/<数字id>/`、`/game/<slug>`、`/play/<slug>`、`/g/<slug>` 等）。
+
+```bash
+cd workspace-game/<站点名>
+node ../../.claude/skills/uiforge-site-clone/scripts/extract-game-detail-links.mjs \
+  --archive ./archive-<站点名> [--pattern '<正则>'] [--urls ./extra.txt] [--sitemap]
+# → ./game-detail-urls.txt（全部游戏详情页 URL，一行一个，后续抓游戏/按需使用）
+```
+
+- **不要**拿这份清单去 `capture-shards` 批量抓详情页（除非用户明确要求抓取详情页）
+- **不要**下载游戏本体（`.pck/.wasm/.unityweb`、游戏 iframe 资源）；游戏本体用 `game-clone` skill 的来源适配器另行处理
+- sgames 实例：14700 个详情页 URL 已存 `workspace/sgames/game-detail-urls.txt`
 
 ## 第 4 步：补抓每一轮后刷新回放（让用户看到进展）
 

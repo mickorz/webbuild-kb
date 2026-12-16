@@ -33,7 +33,7 @@ if (process.env.UIFORGE_ALLOW_PLAYWRIGHT_LOGIN !== '1') {
 async function loadChromium() {
   const { createRequire } = await import('node:module')
   const req = createRequire(join(process.cwd(), 'package.json'))
-  const paths = [process.cwd(), join(process.cwd(), 'common'), join(process.cwd(), '..', 'common')]
+  const paths = [process.cwd(), join(process.cwd(), 'common'), join(process.cwd(), '..', 'common'), join(process.cwd(), '..', 'workspace', 'common'), join(process.cwd(), '..', '..', 'workspace', 'common')]
   let entry
   try { entry = req.resolve('playwright', { paths }) }
   catch { console.error('找不到 playwright：先在 workspace/common/ 下 npm i -D playwright（版本需匹配本机已缓存的 chromium build，见 clone-flow.md 第 0 步）'); process.exit(3) }

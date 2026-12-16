@@ -53,7 +53,8 @@ const MERGE = join(HERE, 'fast-merge.mjs')
 const CLEANUP = join(HERE, 'ego-cleanup.mjs')
 const LOCALIZE = join(HERE, 'localize-origin.mjs')
 
-const PW = [join(process.cwd(), '..', 'common'), join(process.cwd(), 'common'), process.cwd()]
+// 站点目录可能在 workspace/<site> 或 workspace-game/<site>（游戏站）：两条布局都要能找到 workspace/common 里的 playwright
+const PW = [join(process.cwd(), '..', 'common'), join(process.cwd(), 'common'), join(process.cwd(), '..', 'workspace', 'common'), join(process.cwd(), '..', '..', 'workspace', 'common'), process.cwd()]
   .find(d => existsSync(join(d, 'node_modules', 'playwright')))
 const ENV = { ...process.env, ...(PW ? { NODE_PATH: [PW, process.env.NODE_PATH].filter(Boolean).join(delimiter) } : {}) }
 
@@ -185,7 +186,9 @@ function sanitizeIndex(dir) {
   const before = idx.entries.length
   idx.entries = idx.entries.filter(e => {
     if (/\.(js|mjs|css|woff2?|map)(\?|$)/.test(e.url || '') && /text\/html/.test(e.ct || '')) return false
-    if (/\/index\.html$/.test((e.file || '').split('\\').join('/')) && new URL(e.url || 'http://x/').pathname !== '/') return false
+    // 只剔除「非首页 URL 却写到 host 根目录 index.html」的撞车条目；
+    // 目录式布局的合法页面（如 <host>/dig-out-of-prison/index.html）不能误删
+    if (/^[^/]+\/index\.html$/.test((e.file || '').split('\\').join('/')) && new URL(e.url || 'http://x/').pathname !== '/') return false
     return true
   })
   idx.count = idx.entries.length

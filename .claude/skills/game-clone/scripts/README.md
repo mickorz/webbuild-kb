@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | 门户 iframe 游戏（crazygames 等） | `crazygames/` | A 网络录制 | 门户页 + 独立 CDN 域 iframe，资源懒加载 | `crazygames/capture-game.mjs` |
 | bilibili Toy | `bilibili-toy/` | B 静态源码下载 + 登录墙处理 | URL 为 `www.bilibili.com/toy/<slug>/index.html`，本体在独立域 | `bilibili-toy/capture-game.mjs` |
+| pogglo 门户 | `pogglo/` | 从站点归档抽取 | 游戏自托管在 `pogglo.net/play/<slug>/`，已在 `workspace/pogglo/archive-pogglo` 归档里 | `pogglo/extract-from-archive.mjs` |
 | 直链单页游戏 | `standalone/` | B 静态源码下载 | URL 直接就是游戏入口（pages.dev 等） | `standalone/capture-game.mjs` |
 
 公共层 `common/` 与来源无关：

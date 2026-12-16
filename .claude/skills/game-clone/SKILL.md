@@ -56,6 +56,8 @@ scripts/
 
 > **不同游戏来源 = 独立子目录（脚本 + 处理方法 README + 该来源特有 helper）**：分类表见 `scripts/README.md`，每个子目录自己的 `README.md` 写明识别特征、必做处理链、坑。
 
+其它来源目录：`pogglo/`（从 pogglo 站点归档抽取 `play/<slug>/` 成独立离线游戏，见该目录 `README.md`）。
+
 | 层 | 放什么 | 判断标准 |
 |----|--------|----------|
 | `common/` | 录制引擎/静态下载器、静态服务、参数解析、路径归一化算法 | 换平台无需改动 |
@@ -79,6 +81,7 @@ scripts/
 | 门户页 + 游戏在独立 CDN 域 iframe，资源按需懒加载（crazygames 的 Godot/Unity/Three 游戏） | **A 网络录制** | `scripts/crazygames/capture-game.mjs`（`capture-core.mjs` + engines） |
 | 直链单页游戏页（静态构建 SPA，如 `xxx.pages.dev`） | **B 静态源码下载** | `scripts/standalone/capture-game.mjs`（`common/standalone.mjs`） |
 | bilibili Toy（`www.bilibili.com/toy/<slug>/index.html`） | **B 静态源码下载**（门户页是登录壳/iframe 壳，**只下游戏本体源码，不抓门户网页**） | `scripts/bilibili-toy/capture-game.mjs` |
+| pogglo 门户（`pogglo.net/play/<slug>/`，游戏自托管） | **从站点归档抽取**（`archive-pogglo/files/pogglo.net/play/<slug>/`） | `scripts/pogglo/extract-from-archive.mjs`（见 `scripts/pogglo/README.md`） |
 
 模式 B 做的事：拉入口 HTML → 解析标签/ CSS `url()` / JS 里的资源路径 → 递归下载同域静态资源 → 把外链 SDK 下载到 `vendor/<host>/…` 并改写引用（解决「抓完还引用原站」）→ 写 `_local.html / _manifest.json / _capture.json`（`strategy: "static-download"`）。纯 Node fetch，不需要浏览器。
 

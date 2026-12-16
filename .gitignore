@@ -10,6 +10,24 @@ dist/
 
 # 抓取沙盒（workspace/）：凭据与抓取产物不入库
 # 布局：workspace/common/ 共享依赖；workspace/<站点>/ 每站独立目录
+# 抓取沙盒（workspace/ 与 workspace-game/）：凭据与抓取产物不入库
+# 布局：workspace/common/ 共享依赖；workspace/<站点>/ 非游戏站；workspace-game/<站点>/ 游戏站（游戏门户）
+workspace-game/*/archive-*/
+workspace-game/*/auth.json
+workspace-game/*/credentials.json
+workspace-game/*/ls-dump.json
+workspace-game/*/.ego-login.json
+workspace-game/*/login-state.json
+workspace-game/*/portless-serve.log
+workspace-game/*/serve.log
+workspace-game/*/manual-login.log
+workspace-game/*/capture*.log
+workspace-game/*/recapture.log
+workspace-game/*/tiers/
+workspace-game/*/*-part*/
+workspace-game/*/*-u[0-9]*/
+workspace-game/*/chrome-profile/
+workspace-game/*/capture-failures.jsonl
 workspace/auth.json
 workspace/credentials.json
 workspace/inject-ls.json
@@ -95,3 +113,11 @@ dev-examples/crazygames-hot/verify-report.json
 
 # game-template-analysis 中间产物（提取JS/索引/probe副本）
 dev-examples/game-template-analysis/*/out/
+
+# workspace-game/（游戏站）：补齐与 workspace/ 同等的忽略规则（archive 目录含 archive/ 旧命名）
+workspace-game/*/archive/
+workspace-game/*/prorcookies.json
+workspace-game/*/replay-cookies.json
+workspace-game/*/inject-ls.json
+workspace-game/*/save-state.txt
+workspace-game/*/*.png

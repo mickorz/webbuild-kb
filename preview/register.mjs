@@ -32,6 +32,10 @@ function portlessCliJs() {
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '..')
 const WORKSPACE = join(REPO, 'workspace')
+// 游戏站（门户）统一放 workspace-game/<站点>/；其它站放 workspace/<站点>/
+const WORKSPACE_GAME = join(REPO, 'workspace-game')
+const SITE_ROOTS = [WORKSPACE_GAME, WORKSPACE]
+const siteRootOf = site => SITE_ROOTS.find(r => existsSync(join(r, site))) || null
 const SITES = join(HERE, 'sites.json')
 
 const argv = process.argv.slice(2)
@@ -39,10 +43,11 @@ const vals = n => argv.reduce((a, x, i) => (x === n && argv[i + 1] ? [...a, argv
 const val = n => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null }
 const has = n => argv.includes(n)
 
-// —— 找归档：workspace/<site>/ 下含 index.json 的目录（优先同时有 serve.mjs，多个取最新的） ——
+// —— 找归档：<workspace[-game]>/<site>/ 下含 index.json 的目录（优先同时有 serve.mjs，多个取最新的） ——
 function findArchive(site) {
-  const base = join(WORKSPACE, site)
-  if (!existsSync(base)) return null
+  const root = siteRootOf(site)
+  const base = root ? join(root, site) : null
+  if (!base || !existsSync(base)) return null
   const rows = []
   const consider = dir => {
     const idx = join(dir, 'index.json')
@@ -80,7 +85,7 @@ function stats(archive) {
 }
 
 function startWithPortless(site, archiveDir) {
-  const logFd = openSync(join(WORKSPACE, site, 'portless-serve.log'), 'a')
+  const logFd = openSync(join(siteRootOf(site), site, 'portless-serve.log'), 'a')
   // Windows 下 portless 是 .cmd，需要 shell；用单字符串命令避免 shell+args 的注入/弃用警告
   const cmd = 'portless ' + site + ' node serve.mjs'
   // windowsHide: 不弹新命令行窗口（每个站点一个，站点一多窗口爆炸）；日志仍写 portless-serve.log
@@ -161,7 +166,15 @@ const sites = (() => { try { return JSON.parse(readFileSync(SITES, 'utf8')) } ca
 const before = new Map(sites.map(s => [s.name, JSON.stringify(s)]))
 const start = has('--start')
 const gamesMode = has('--games')
-const targets = gamesMode ? [] : (has('--scan') ? readdirSync(WORKSPACE, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : vals('--site'))
+const allSites = () => {
+  const names = new Set()
+  for (const root of SITE_ROOTS) {
+    if (!existsSync(root)) continue
+    for (const d of readdirSync(root, { withFileTypes: true })) if (d.isDirectory()) names.add(d.name)
+  }
+  return [...names]
+}
+const targets = gamesMode ? [] : (has('--scan') ? allSites() : vals('--site'))
 if (!targets.length && !gamesMode) {
   console.error('用法: node preview/register.mjs --site <名> [--start]  |  --scan [--start]  |  --games [--start]')
   process.exit(1)
@@ -174,7 +187,7 @@ if (gamesMode) {
 }
 for (const site of targets) {
   const arch = findArchive(site)
-  if (!arch) { console.log('跳过 ' + site + ': workspace/' + site + ' 下没有含 index.json 的归档'); skipped++; continue }
+  if (!arch) { console.log('跳过 ' + site + ': workspace/ 或 workspace-game/ 下没有含 index.json 的归档'); skipped++; continue }
   const s = stats(arch)
   const existing = sites.find(x => x.name === site) || null
   // 人工配置过的条目（自带 serveDir/serveCmd，如用复刻站代替归档）不自动覆盖统计与入口：

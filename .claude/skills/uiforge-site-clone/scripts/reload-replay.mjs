@@ -78,6 +78,8 @@ function findPids() {
   return [...pids]
 }
 
+const SITE_ROOTS = [join(REPO, 'workspace-game'), join(REPO, 'workspace')]
+const siteRootOf = s => SITE_ROOTS.find(r => existsSync(join(r, s))) || SITE_ROOTS[1]
 const killed = findPids()
 for (const pid of killed) {
   if (isWin) spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], { encoding: 'utf8' })
@@ -94,9 +96,9 @@ if (!quiet) console.log(out.split('\n').filter(Boolean).slice(-4).join('\n'))
 /* ---------- 3) 兜底手动拉起 ---------- */
 function manualStartPortless(reason) {
   if (!quiet) console.log(`  ⚠ ${reason}，尝试手动拉起 portless`)
-  const base = join(REPO, 'workspace', site)
+  const base = join(siteRootOf(site), site)
   const cands = existsSync(base) ? readdirSync(base).filter(d => existsSync(join(base, d, 'index.json'))) : []
-  if (!cands.length) { console.error(`  ✖ 找不到 workspace/${site}/ 下含 index.json 的归档目录`); return false }
+  if (!cands.length) { console.error(`  ✖ 找不到 workspace-game/或 workspace/ 下 ${site} 含 index.json 的归档目录`); return false }
   cands.sort((a, b) => statSync(join(base, b, 'index.json')).mtimeMs - statSync(join(base, a, 'index.json')).mtimeMs)
   const archiveDir = join(base, cands[0])
   const logPath = join(base, 'portless-serve.log')
@@ -168,7 +170,7 @@ if (status >= 200 && status < 400) {
   console.error(`\n  ✖ 回放刷新失败：${url} → HTTP ${status || '无响应'}`)
   console.error(`    排查步骤：`)
   console.error(`      1) portless list                       # 看 ${site}.localhost 路由是否注册`)
-  console.error(`      2) tail workspace/${site}/portless-serve.log`)
-  console.error(`      3) cd workspace/${site}/<归档目录> && portless ${site} node serve.mjs   # 前台跑看报错`)
+  console.error(`      2) tail workspace/或 workspace-game/${site}/portless-serve.log`)
+  console.error(`      3) cd workspace-game/或 workspace/${site}/<归档目录> && portless ${site} node serve.mjs   # 前台跑看报错`)
   process.exitCode = 1
 }

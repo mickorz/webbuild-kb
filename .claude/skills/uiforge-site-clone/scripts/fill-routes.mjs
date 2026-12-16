@@ -52,8 +52,8 @@ if (!REPO) { console.error('找不到仓库根（thirdparties/UIForge/tools/uifo
 const TOOL = join(REPO, 'thirdparties/UIForge/tools/uiforge-archive.mjs')
 const INJECT = join(REPO, '.claude/skills/uiforge-site-clone/scripts/inject-auth-seed.mjs')
 
-// playwright 解析：UIForge 工具靠 NODE_PATH 找 playwright（workspace/common 共享依赖）
-const PLAYWRIGHT_DIR = [join(process.cwd(), '..', 'common'), join(process.cwd(), 'common'), process.cwd()]
+// playwright 解析：UIForge 工具靠 NODE_PATH 找 playwright（workspace/common 共享依赖；workspace-game/<site> 也要能找到）
+const PLAYWRIGHT_DIR = [join(process.cwd(), '..', 'common'), join(process.cwd(), 'common'), join(process.cwd(), '..', 'workspace', 'common'), join(process.cwd(), '..', '..', 'workspace', 'common'), process.cwd()]
   .find(d => existsSync(join(d, 'node_modules', 'playwright')))
 const CHILD_ENV = {
   ...process.env,
