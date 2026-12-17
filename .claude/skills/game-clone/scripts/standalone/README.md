@@ -29,3 +29,4 @@ node scripts/standalone/capture-game.mjs --url https://game.example/ \
 - 压缩 JS 里的 `a.b.js` 之类标识符会被误当文件路径；扫描只认带 `/` 目录、`./` 开头或根路径，并给扩展名加边界
 - 字体 CSS 里 `url()` 往往有上百个分片文件，递归扫描要允许大量小文件
 - 离线必须走 http（`serve-game.mjs`），`file://` 下 ES module 被浏览器拦
+- **Cloudflare 挡 Node/curl（403）**：`captureStatic` 的裸 fetch 会被 403；改用 ego 浏览器 `page.fetch` 同源下载（含 JS/art 资源，实例：plop.toys）

@@ -1,0 +1,1 @@
+verify-replay: 1001 条路由 → https://xworkmind.localhost（每条等 1800ms，实测约 2.6s/页）
