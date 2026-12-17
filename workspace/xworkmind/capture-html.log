@@ -1,0 +1,270 @@
+capture-shards: 280 个 URL → 每 URL 一进程，3 路并发（并发上限 5，ego 引擎）
+[51/280] FAIL 0.0s/页 https://xworkmind.com/zh-CN/rankings/articles/2127351042069471314
+[53/280] ok 0.4s/页 https://xworkmind.com/zh-CN/rankings/articles/2126284799124165027
+[52/280] ok 0.4s/页 https://xworkmind.com/zh-CN/rankings/articles/2126269790088052769
+[3/280] ok 6.8s/页 https://xworkmind.com/zh-CN/rankings
+[54/280] ok 0.7s/页 https://xworkmind.com/zh-CN/rankings/articles/2126238791744868367
+[56/280] ok 0.7s/页 https://xworkmind.com/zh-CN/studio
+[55/280] ok 0.7s/页 https://xworkmind.com/zh-CN/rankings/articles/2127616282069803223
+[58/280] ok 0.8s/页 https://xworkmind.com/zh-CN/methodology/rankings
+[57/280] ok 1.0s/页 https://xworkmind.com/zh-CN/tools/article-to-image
+[59/280] ok 1.0s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-12-02
+[60/280] ok 1.1s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-29
+  闸门：ego 已开 12 页（含在跑 2）> 上限 5，关掉 7 个残留 space
+[61/280] ok 1.2s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-27
+[62/280] ok 1.2s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-22
+[63/280] ok 1.4s/页 https://xworkmind.com/zh-TW
+[64/280] ok 1.4s/页 https://xworkmind.com/zh-TW/account
+[65/280] ok 1.5s/页 https://xworkmind.com/zh-TW/rankings
+[68/280] ok 1.5s/页 https://xworkmind.com/zh-TW/tools
+[66/280] ok 1.7s/页 https://xworkmind.com/zh-TW/radar
+[67/280] ok 1.7s/页 https://xworkmind.com/zh-TW/prompts
+[69/280] ok 1.8s/页 https://xworkmind.com/zh-TW/groups
+[72/280] ok 1.8s/页 https://xworkmind.com/zh-CN/methodology/patterns
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[70/280] ok 1.8s/页 https://xworkmind.com/zh-TW/referral
+  闸门：ego 已开 6 页（含在跑 2）> 上限 5，关掉 1 个残留 space
+[71/280] ok 1.9s/页 https://xworkmind.com/zh-TW/rankings/articles
+[74/280] ok 1.8s/页 https://xworkmind.com/zh-CN/methodology/revenue
+[73/280] ok 1.9s/页 https://xworkmind.com/zh-CN/methodology/articles
+[76/280] ok 1.9s/页 https://xworkmind.com/zh-TW/methodology/rankings
+[75/280] ok 2.0s/页 https://xworkmind.com/zh-TW/methodology
+[77/280] ok 2.0s/页 https://xworkmind.com/zh-TW/methodology/patterns
+[78/280] ok 2.1s/页 https://xworkmind.com/zh-TW/methodology/articles
+[79/280] ok 2.1s/页 https://xworkmind.com/zh-TW/methodology/revenue
+[80/280] ok 2.1s/页 https://xworkmind.com/zh-TW/guides/x-original-content-rewards
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[81/280] ok 2.2s/页 https://xworkmind.com/zh-TW/about
+[82/280] ok 2.2s/页 https://xworkmind.com/zh-TW/ads
+[83/280] ok 2.3s/页 https://xworkmind.com/zh-TW/polyglot
+[84/280] ok 2.3s/页 https://xworkmind.com/zh-TW/changelog
+[85/280] ok 2.3s/页 https://xworkmind.com/zh-TW/privacy
+[87/280] ok 2.3s/页 https://xworkmind.com/en/methodology
+[89/280] ok 2.3s/页 https://xworkmind.com/en/methodology/patterns
+[86/280] ok 2.4s/页 https://xworkmind.com/zh-TW/terms
+[90/280] ok 2.3s/页 https://xworkmind.com/en/methodology/articles
+[88/280] ok 2.4s/页 https://xworkmind.com/en/methodology/rankings
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[92/280] ok 2.4s/页 https://xworkmind.com/en/guides/x-original-content-rewards
+  闸门：ego 已开 6 页（含在跑 2）> 上限 5，关掉 1 个残留 space
+[91/280] ok 2.4s/页 https://xworkmind.com/en/methodology/revenue
+[94/280] ok 2.5s/页 https://xworkmind.com/en/changelog
+[93/280] ok 2.5s/页 https://xworkmind.com/en/about
+[95/280] ok 2.5s/页 https://xworkmind.com/en/ads
+[98/280] ok 2.5s/页 https://xworkmind.com/en/terms
+[96/280] ok 2.6s/页 https://xworkmind.com/en/polyglot
+[97/280] ok 2.6s/页 https://xworkmind.com/en/privacy
+[100/280] ok 2.5s/页 https://xworkmind.com/en/tools/rewrite-text
+[101/280] ok 2.5s/页 https://xworkmind.com/en/tools/article-to-image
+  闸门：ego 已开 14 页（含在跑 2）> 上限 5，关掉 9 个残留 space
+[99/280] ok 2.6s/页 https://xworkmind.com/zh-TW/tools/article-to-image
+[102/280] ok 2.6s/页 https://xworkmind.com/en/mcp
+[103/280] ok 2.7s/页 https://xworkmind.com/en/rankings/accounts
+[104/280] ok 2.7s/页 https://xworkmind.com/en/rankings/daily
+[105/280] ok 2.7s/页 https://xworkmind.com/en/rankings/burst
+[106/280] ok 2.8s/页 https://xworkmind.com/en/rankings/images
+[107/280] ok 2.8s/页 https://xworkmind.com/en/rankings/prompts
+[108/280] ok 2.8s/页 https://xworkmind.com/en/rankings/deals
+[109/280] ok 2.8s/页 https://xworkmind.com/en/rankings/articles/2128040644493091127
+[110/280] ok 2.9s/页 https://xworkmind.com/en/rankings/articles/2127711989682295062
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[111/280] ok 2.9s/页 https://xworkmind.com/en/rankings/articles/2126647943226937810
+[112/280] ok 2.9s/页 https://xworkmind.com/en/rankings/articles/2127067469160530386
+[115/280] ok 2.9s/页 https://xworkmind.com/en/rankings/articles/2126269790088052769
+[113/280] ok 3.0s/页 https://xworkmind.com/en/rankings/articles/2128267712434765973
+[114/280] ok 3.0s/页 https://xworkmind.com/en/rankings/articles/2126284799124165027
+[116/280] ok 3.0s/页 https://xworkmind.com/en/rankings/articles/2127324076742242780
+[117/280] ok 3.0s/页 https://xworkmind.com/en/rankings/articles/2128097831303143841
+[118/280] ok 3.0s/页 https://xworkmind.com/en/studio
+[119/280] ok 3.1s/页 https://xworkmind.com/en/rankings/daily/2026-12-02
+[121/280] ok 3.1s/页 https://xworkmind.com/en/rankings/daily/2026-11-23
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[120/280] ok 3.1s/页 https://xworkmind.com/en/rankings/daily/2026-11-22
+  闸门：ego 已开 6 页（含在跑 2）> 上限 5，关掉 1 个残留 space
+[122/280] ok 3.2s/页 https://xworkmind.com/en/rankings/daily/2026-11-24
+[124/280] ok 3.2s/页 https://xworkmind.com/en/rankings/daily/2026-12-03
+[123/280] ok 3.2s/页 https://xworkmind.com/en/rankings/daily/2026-11-29
+[125/280] ok 3.2s/页 https://xworkmind.com/zh-CN/rankings/articles/2126239508475867194
+[127/280] ok 3.3s/页 https://xworkmind.com/zh-CN/rankings/articles/2127464613663117461
+[128/280] ok 3.3s/页 https://xworkmind.com/zh-CN/rankings/articles/2127633353893466578
+[129/280] ok 3.4s/页 https://xworkmind.com/zh-CN/rankings/articles/2128488283781116005
+[130/280] ok 3.4s/页 https://xworkmind.com/zh-CN/rankings/darkhorse
+[131/280] ok 3.4s/页 https://xworkmind.com/zh-CN/rankings/hot
+  闸门：ego 已开 14 页（含在跑 2）> 上限 5，关掉 9 个残留 space
+[126/280] FAIL 3.6s/页 https://xworkmind.com/zh-CN/rankings/articles/2127010977082134986
+  闸门：ego 已开 6 页（含在跑 2）> 上限 5，关掉 1 个残留 space
+[132/280] ok 3.5s/页 https://xworkmind.com/zh-CN/rankings/daily/accounts
+[134/280] ok 3.5s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-23
+[133/280] ok 3.5s/页 https://xworkmind.com/zh-CN/rankings/daily/articles
+[135/280] ok 3.6s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-24
+[136/280] ok 3.6s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-12-03
+[137/280] ok 3.6s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-23
+[138/280] ok 3.6s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-19
+[140/280] ok 3.6s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-27
+[139/280] ok 3.7s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-16
+  闸门：ego 已开 14 页（含在跑 2）> 上限 5，关掉 9 个残留 space
+[141/280] ok 3.7s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-17
+[142/280] ok 3.7s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-20
+[143/280] ok 3.7s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-16
+[144/280] ok 3.7s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-25
+[145/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-30
+[146/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-12-03
+[147/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-30
+[148/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-24
+[149/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-20
+[150/280] ok 3.8s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-12-02
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[151/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-12-01
+[152/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-28
+[153/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-19
+[154/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-18
+[155/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-12-01
+[156/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-28
+[157/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-17
+[158/280] ok 4.0s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-18
+[160/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-29
+[159/280] ok 4.0s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-26
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[162/280] ok 3.9s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-22
+[161/280] ok 4.0s/页 https://xworkmind.com/zh-CN/rankings/daily/2026-11-25
+[163/280] ok 4.0s/页 https://xworkmind.com/zh-CN/rankings/daily/articles/2026-11-26
+[164/280] ok 4.0s/页 https://xworkmind.com/zh-TW/mcp
+[165/280] ok 4.0s/页 https://xworkmind.com/zh-TW/rankings/burst
+[166/280] ok 4.0s/页 https://xworkmind.com/zh-TW/rankings/images
+[167/280] ok 4.0s/页 https://xworkmind.com/zh-TW/rankings/prompts
+[168/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/deals
+[169/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/tutorials
+[170/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/accounts
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[171/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/daily
+[172/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/articles/2128267712434765973
+[173/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2127759728386126021
+[174/280] ok 4.1s/页 https://xworkmind.com/zh-TW/rankings/articles/2127254272651968897
+[175/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2128091278269452561
+[176/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2126275292016910454
+[177/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2127351042069471314
+[178/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2126262323526689126
+[179/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2126269790088052769
+[180/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2126284799124165027
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[181/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/articles/2127616282069803223
+[182/280] ok 4.2s/页 https://xworkmind.com/zh-TW/studio
+[183/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-12-02
+[184/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-22
+[185/280] ok 4.2s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-23
+[186/280] ok 4.3s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-24
+[187/280] ok 4.3s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-29
+[188/280] ok 4.3s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-27
+[189/280] ok 4.3s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-12-03
+[190/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2126239508475867194/report
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[191/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2126289958101295245/report
+[192/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2126661354790785099/report
+[193/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127010977082134986/report
+[194/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127233446582091963/report
+[195/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127390179979850070/report
+[196/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127464613663117461/report
+[197/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127633353893466578/report
+[198/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127833882036961399/report
+[199/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2127977232861974939/report
+[200/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2128085231114596514/report
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[201/280] ok 4.3s/页 https://xworkmind.com/en/rankings/articles/2128488283781116005/report
+[203/280] ok 4.3s/页 https://xworkmind.com/en/rankings/daily/articles
+[202/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/accounts
+[206/280] ok 4.3s/页 https://xworkmind.com/en/rankings/hot
+[204/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/2026-11-27
+[205/280] ok 4.4s/页 https://xworkmind.com/en/rankings/darkhorse
+[207/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-24
+[208/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-23
+[209/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-19
+[210/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-16
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[211/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/2026-11-17
+[212/280] ok 4.4s/页 https://xworkmind.com/en/rankings/daily/2026-11-20
+[213/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/2026-11-19
+[214/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-20
+[215/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/2026-11-16
+[216/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-25
+[217/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/2026-11-30
+[218/280] ok 4.5s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-30
+[219/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/articles/2026-12-02
+[220/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/2026-12-01
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[221/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/2026-11-26
+[222/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/2026-11-18
+[223/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/articles/2026-12-01
+[224/280] ok 4.6s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-26
+[225/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-28
+[226/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/2026-11-28
+[227/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/2026-11-25
+[228/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-12-03
+[229/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-17
+[230/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-27
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[231/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-18
+[232/280] ok 4.7s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-29
+[233/280] ok 4.8s/页 https://xworkmind.com/en/rankings/daily/articles/2026-11-22
+[234/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2126239508475867194/report
+[235/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2126289958101295245/report
+[236/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2126661354790785099/report
+[237/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127010977082134986/report
+[238/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127233446582091963/report
+[239/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127390179979850070/report
+[240/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127464613663117461/report
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[241/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127633353893466578/report
+[242/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127833882036961399/report
+[243/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2127977232861974939/report
+[244/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2128040644493091127/report
+[246/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2128488283781116005/report
+[245/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/articles/2128085231114596514/report
+[247/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/darkhorse
+[248/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/accounts
+[249/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles
+[250/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/hot
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[252/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-24
+[251/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-27
+[253/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-23
+[254/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-16
+[255/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-19
+[256/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-17
+[257/280] ok 4.8s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-20
+[258/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-19
+[259/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-30
+[260/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-20
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[261/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-16
+[262/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-25
+[263/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-12-03
+[264/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-30
+[265/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-12-02
+[266/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-12-01
+[268/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-18
+[267/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-26
+[270/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-26
+[269/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-12-01
+  闸门：ego 已开 15 页（含在跑 2）> 上限 5，关掉 10 个残留 space
+[271/280] ok 4.9s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-18
+  闸门：ego 已开 6 页（含在跑 2）> 上限 5，关掉 1 个残留 space
+[272/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-28
+[274/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-25
+[273/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/2026-11-28
+[275/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-17
+[276/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-22
+[277/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/daily/articles/2026-11-29
+[278/280] ok 5.0s/页 https://xworkmind.com/zh-CN/rankings/signals
+[280/280] ok 5.0s/页 https://xworkmind.com/zh-TW/rankings/signals
+[279/280] ok 5.0s/页 https://xworkmind.com/en/rankings/signals
+
+分片完成：ok=278 failed=2 用时 23.4 分钟
+  已备份现有 index.json（5550KB）→ index.json.bak
+合并 279 个归档 → 10992 条条目 | 文件复制 34111 | 跳过已存在 19
+  start: https://xworkmind.com/zh-CN
+  清理毒条目 18 条（伪资源 / 重定向撞车）
+    扫描 20224 个文本文件，改写 5325 个（重启 serve 生效）
+  closed  #239 uiforge-capture 1797476997797 · 风控与收益 · X创意工坊
+  closed  #240 uiforge-capture 1797477003521 · Risk & Payouts · XWorkMind
+  closed  #241 uiforge-capture 1797477007748 · 風控與收益 · X創意工坊
+

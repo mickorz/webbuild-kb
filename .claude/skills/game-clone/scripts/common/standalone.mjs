@@ -115,7 +115,12 @@ export async function captureStatic(opts) {
     for (const raw of refs) {
       if (!raw || /^(data:|blob:|javascript:|mailto:|#)/i.test(raw)) continue
       let u
-      try { u = new URL(raw, cur.url) } catch { continue }
+      try {
+        // JS 里的裸相对路径（非 ./、非 / 开头，如 Vite 资源表里的 `assets/sounds/x.mp3`）
+        // 在浏览器里按文档 URL 解析，而不是按当前 JS 文件 URL；按文件 URL 会拼成 assets/assets/...
+        const baseForRaw = (!/^(?:\.{1,2}\/|\/)/.test(raw) && /\.m?js$/i.test(cur.file)) ? entryBase : cur.url
+        u = new URL(raw, baseForRaw)
+      } catch { continue }
       u.hash = ''
       if (seen.has(u.href)) continue
       const ext = extOf(u.href)

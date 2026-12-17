@@ -32,7 +32,8 @@ for (let i = 0; i < argv.length; i++) if (argv[i] === '--from' && argv[i + 1]) f
 if (!froms.length && idx.origin) froms.push(idx.origin.replace(/\/$/, ''))
 if (!froms.length) { console.error('无法确定 --from（index.json 没有 origin），请显式指定'); process.exit(1) }
 const hostOf = froms[0].replace(/^https?:\/\//, '')
-const to = (val('--to') || `https://${hostOf.split('.').slice(-2).join('.')}.localhost`).replace(/\/$/, '')
+// 默认回放域名取主机名首段：sorceress.games → sorceress.localhost（与 portless/preview 约定一致）
+const to = (val('--to') || `https://${hostOf.split('.')[0]}.localhost`).replace(/\/$/, '')
 const filesRoot = join(archive, 'files')
 if (!existsSync(filesRoot)) { console.error(`归档里没有 files/: ${filesRoot}`); process.exit(1) }
 // 归档里出现过的其他宿主（排除主站与回放域名）自动加入改写列表
@@ -54,9 +55,10 @@ const applyFroms = (text, list) => {
 }
 
 // Next.js App Router 的 RSC flight 数据：inline <script>self.__next_f.push([1,"..."])</script> 里
-// 文本行是 `id:T<十六进制长度>,<内容>` 格式。直接替换 URL 会改变内容长度 → 长度前缀失配 →
-// React 解析到中途“连接关闭”，报 Minified React error #412（页面显 Oops）。
-// 这里把整段 flight 流按行解析：对文本行做域名改写后重新计算长度，并把已损坏的长度前缀修回来。
+// 文本行是 `id:T<十六进制长度>,<内容>`：长度是 **UTF-8 字节数**，且 T 行后面直接跟下一行（无换行分隔），
+// 其余行（1:"..." / 5:X 等）以换行结束。直接用字符串 replace 改域名会改变字节长度 → 长度前缀失配 →
+// React 报 Minified React error #412 / #608（页面显 This page couldn't load）。
+// 这里按真实协议走行：T 行改写后按字节数重算长度，其余行原样改写。
 function repairNextFlight(html, froms) {
   const PUSH_RE = /<script>self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)<\/script>/g
   const matches = [...html.matchAll(PUSH_RE)]
@@ -65,31 +67,33 @@ function repairNextFlight(html, froms) {
   for (const m of matches) {
     try { stream += JSON.parse(m[1]) } catch { return html }
   }
-  const rows = []
+  // 逐行重写：T 行的长度前缀是 **UTF-8 字节数**（不是字符数），且 T 行后没有换行分隔符；
+  // 其它行（JSON/React 节点）以换行结尾。按此解析才能改写后保持合法。
+  const chunks = []
   let i = 0
   while (i < stream.length) {
-    const nl = stream.indexOf('\n', i)
-    const seg = stream.slice(i, nl < 0 ? stream.length : nl)
-    const tm = /^([0-9a-f]+):T([0-9a-f]+),/.exec(seg)
+    const rest = stream.slice(i)
+    const tm = /^([0-9a-f]+):T([0-9a-f]+),/.exec(rest)
     if (tm) {
-      const textStart = i + tm[0].length
       const declared = parseInt(tm[2], 16)
-      const nextRow = /\n(?=[0-9a-f]+:[A-Za-z])/g
-      nextRow.lastIndex = textStart
-      const bm = nextRow.exec(stream)
-      let boundary = bm ? bm.index : stream.length
-      // 长度字段可信时以它为准；失配时用下一个行首边界
-      if (declared > 0 && textStart + declared <= stream.length && (textStart + declared === stream.length || stream[textStart + declared] === '\n')) boundary = textStart + declared
-      const text = applyFroms(stream.slice(textStart, boundary), froms)
-      rows.push(tm[1] + ':T' + text.length.toString(16) + ',' + text)
-      i = boundary < stream.length ? boundary + 1 : stream.length
+      const start = i + tm[0].length
+      let text = ''
+      if (declared > 0) {
+        const restBuf = Buffer.from(stream.slice(start), 'utf8')
+        const endByte = Math.min(declared, restBuf.length)
+        text = restBuf.subarray(0, endByte).toString('utf8')
+      }
+      const newText = applyFroms(text, froms)
+      chunks.push(tm[1] + ':T' + Buffer.byteLength(newText, 'utf8').toString(16) + ',' + newText)
+      i = start + text.length
       continue
     }
-    rows.push(applyFroms(seg, froms))
-    if (nl < 0) break
+    const nl = stream.indexOf('\n', i)
+    if (nl < 0) { chunks.push(applyFroms(stream.slice(i), froms)); break }
+    chunks.push(applyFroms(stream.slice(i, nl + 1), froms))
     i = nl + 1
   }
-  const newStream = rows.join('\n') + (stream.endsWith('\n') ? '\n' : '')
+  const newStream = chunks.join('')
   const CH = 16000
   const blocks = []
   for (let p = 0; p < newStream.length; p += CH) {

@@ -631,7 +631,7 @@
     "name": "appllama",
     "title": "appllama",
     "entry": "/",
-    "category": "未分类",
+    "category": "工作台",
     "tech": [
       "（未登记）"
     ],
@@ -789,17 +789,20 @@
   },
   {
     "name": "xworkmind",
-    "title": "xworkmind",
+    "title": "X创意工坊（workmind）",
     "entry": "/zh-CN",
     "tech": [
-      "（未登记）"
+      "Next.js App Router",
+      "RSC 流",
+      "AI 内容创作平台"
     ],
-    "clone": "4004 条目 · 82 API 端点",
+    "clone": "10984 条目 · 84 API 端点",
     "origin": "https://xworkmind.com",
     "replay": "serve.mjs 就绪",
-    "note": "",
-    "category": "未分类",
-    "ready": true
+    "note": "登录态：HttpOnly cookie 会话（ego profile），回放为游客态；骨架 953→1231 页，详情层抽样 50 页",
+    "category": "工作台",
+    "ready": true,
+    "marker": "创意工坊"
   },
   {
     "name": "game-plop-toys",
@@ -817,6 +820,66 @@
     "ready": true,
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/standalone/plop-toys",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "5iplay",
+    "title": "5iplay",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "35 条目 · 0 API 端点",
+    "origin": "https://5iplay.cc",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "游戏站",
+    "ready": true
+  },
+  {
+    "name": "usecrayon",
+    "title": "usecrayon",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "112 条目 · 2 API 端点",
+    "origin": "https://app.usecrayon.ai",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "游戏站",
+    "ready": true
+  },
+  {
+    "name": "gameskit",
+    "title": "gameskit",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "112 条目 · 1 API 端点",
+    "origin": "https://gameskit.ai",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "游戏工作台",
+    "ready": true
+  },
+  {
+    "name": "game-firewood",
+    "title": "firewood（standalone · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "58 文件 · 8.6 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/firewood · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/firewood",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]

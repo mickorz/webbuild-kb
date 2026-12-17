@@ -1,0 +1,60 @@
+待重抓 HTML 1271 （已完成 0）
+  FAIL /zh-CN/radar/topics/21586 404 text/html; charset=utf-8
+  FAIL /zh-CN/radar/topics/21759 404 text/html; charset=utf-8
+  25/1271
+  50/1271
+  75/1271
+  FAIL /en/radar/topics/21586 404 text/html; charset=utf-8
+  FAIL /en/radar/topics/21759 404 text/html; charset=utf-8
+  100/1271
+  125/1271
+  FAIL /zh-CN/radar/topics/17669 404 text/html; charset=utf-8
+  FAIL /zh-CN/radar/topics/17823 404 text/html; charset=utf-8
+  FAIL /zh-CN/radar/topics/20511 404 text/html; charset=utf-8
+  150/1271
+  FAIL /zh-CN/radar/topics/22050 404 text/html; charset=utf-8
+  175/1271
+  200/1271
+  225/1271
+  250/1271
+  275/1271
+  300/1271
+  325/1271
+  350/1271
+  375/1271
+  400/1271
+  425/1271
+  450/1271
+  475/1271
+  500/1271
+  525/1271
+  550/1271
+  575/1271
+  600/1271
+  625/1271
+  650/1271
+  675/1271
+  700/1271
+  725/1271
+  750/1271
+  775/1271
+  800/1271
+  825/1271
+  850/1271
+  875/1271
+  900/1271
+  925/1271
+  950/1271
+  975/1271
+  1000/1271
+  1025/1271
+  1050/1271
+  1075/1271
+  1100/1271
+  1125/1271
+  1150/1271
+  1175/1271
+  1200/1271
+重抓完成 ok=1209 fail=62
+[300 "xworkmind 重抓 HTML" closed]
+
