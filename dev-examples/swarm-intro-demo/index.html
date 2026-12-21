@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm Intro — ScreenBench 完全复刻版（零依赖）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, 'Segoe UI', 'PingFang SC', sans-serif; background: #eceef2; padding: 20px; }
+  h1 { font-size: 15px; margin-bottom: 4px; }
+  .tip { font-size: 12px; color: #667; margin-bottom: 14px; }
+  #replayBtn { padding: 8px 16px; border-radius: 999px; border: 0; background: #111; color: #fff; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+
+  /* ===== 模拟详情视图：stage 内横向排列的手机屏（swarm 的演示对象） ===== */
+  #stage {
+    position: relative; width: 1080px; max-width: 100%; height: 560px;
+    background: #e3e6ec; border-radius: 14px; overflow: hidden;
+    display: flex; align-items: center; gap: 26px; padding: 20px 34px;
+  }
+  .rail { display: flex; gap: 22px; align-items: center; height: 100%; }
+  .phone { position: relative; flex: none; }
+  .device {
+    width: 208px; height: 420px; background: #fff; border-radius: 24px;
+    border: 1px solid #d6dae2; overflow: hidden; position: relative;
+  }
+  .bezel { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; }
+  .cap { position: absolute; left: 0; top: -26px; width: 100%; text-align: left; }
+  .cap .num { font: 700 10px ui-monospace, monospace; color: #99a; margin-right: 5px; }
+  .cap .ttl { font-size: 12px; font-weight: 650; color: #334; }
+  .mock-nav { height: 34px; background: #f1f3f7; display: flex; align-items: center; padding: 0 10px; gap: 6px; }
+  .mock-nav i { width: 34px; height: 8px; border-radius: 4px; background: #dfe3ea; }
+  .mock-hero { height: 120px; background: linear-gradient(135deg, #dfe6ff, #eef1f8); }
+  .mock-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .mock-list i { height: 26px; border-radius: 6px; background: #f1f3f7; }
+  .mock-tab { position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: #f7f8fa; border-top: 1px solid #e5e8ee; display: flex; align-items: center; justify-content: space-around; }
+  .mock-tab i { width: 16px; height: 16px; border-radius: 5px; background: #d8dde6; }
+</style>
+</head>
+<body>
+  <h1>Swarm Intro — ScreenBench 完全复刻版</h1>
+  <p class="tip">5 个 AI 光标并行工作：逐屏拖框揭幕（veil 挖洞）→ 打字标题 → 屏内组件线框按 bandEnd 分段绘制 → 测量间距标注。Esc 或右下角胶囊跳过。刷新页面重看（每次会话每个 demo 页只自动播一次）。</p>
+  <button id="replayBtn">重播过渡动画</button>
+
+  <div id="stage">
+    <div class="rail">
+      <div class="phone" data-name="命运抽卡入口卡">
+        <div class="cap"><span class="num">01</span><span class="ttl">命运抽卡入口卡</span></div>
+        <div class="device"><div class="bezel"></div>
+          <div class="mock-nav"><i></i><i></i><i></i></div>
+          <div class="mock-hero"></div>
+          <div class="mock-list"><i></i><i></i></div>
+          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="phone" data-name="星界 BOSS 战局内">
+        <div class="cap"><span class="num">02</span><span class="ttl">星界 BOSS 战局内</span></div>
+        <div class="device"><div class="bezel"></div>
+          <div class="mock-nav"><i></i><i></i><i></i></div>
+          <div class="mock-hero"></div>
+          <div class="mock-list"><i></i><i></i><i></i></div>
+          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="phone" data-name="星界爬塔路径局内">
+        <div class="cap"><span class="num">03</span><span class="ttl">星界爬塔路径局内</span></div>
+        <div class="device"><div class="bezel"></div>
+          <div class="mock-nav"><i></i><i></i><i></i></div>
+          <div class="mock-hero"></div>
+          <div class="mock-list"><i></i><i></i></div>
+          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ==========================================================================
+ * ScreenBench swarm-intro 完全复刻（零依赖）
+ * 逻辑 1:1 对应原站 swarm-intro.js：
+ *   Le() 收集 #rail .phone -> 5 光标(C[]时间游标并行调度) -> 逐屏:
+ *   主框drag(挖洞8%) -> cap打字 -> 屏内线框按bandEnd分段挖洞(100%收尾)
+ *   move阶段=easeInOutCubic+正弦上抛14px弧线, drag/pen=easeOutCubic
+ *   总时长 clamp(te+340, 2800, 4800), Esc/胶囊跳过, 结束光标飞向角落
+ * ========================================================================== */
+
+/* ---------- 光标定义（原站 H 表） ---------- */
+const AGENTS = [
+  { id:"claude", name:"Claude", color:"#D97757", textColor:"#FFFFFF" },
+  { id:"cursor", name:"Cursor", color:"#18181B", textColor:"#FFFFFF" },
+  { id:"codex",  name:"Codex",  color:"#10A37F", textColor:"#FFFFFF" },
+  { id:"figma",  name:"Figma",  color:"#0D99FF", textColor:"#FFFFFF" },
+  { id:"mcp",    name:"MCP",    color:"#8B5CF6", textColor:"#FFFFFF" },
+];
+
+/* ---------- 缓动（原站 oe/$e/N） ---------- */
+const oe = t => 1 - Math.pow(1 - t, 3);                        /* easeOutCubic：挖洞/拖框进度 */
+const $e = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; /* easeInOutCubic：光标移动 */
+const N  = t => t < 0 ? 0 : t > 1 ? 1 : t;
+
+const SEEN_KEY = "demo_swarm_seen_v2";
+const stage = document.getElementById("stage");
+
+/* ---------- Le：收集 stage 内 #rail .phone（最多 8 个，过滤视口外） ---------- */
+function collectScreens() {
+  const rect = stage.getBoundingClientRect();
+  const phones = [...stage.querySelectorAll(".rail .phone")];
+  const out = [];
+  for (let p = 0; p < phones.length; p++) {
+    const u = phones[p];
+    const x = u.querySelector(".device") || u;
+    const bez = u.querySelector(".bezel") || x;
+    const cap = u.querySelector(".cap");
+    const ttl = u.querySelector(".cap .ttl");
+    const num = u.querySelector(".cap .num");
+    const h = x.getBoundingClientRect(), b = bez.getBoundingClientRect(), k = cap ? cap.getBoundingClientRect() : null;
+    if (h.width < 40 || h.height < 40 || h.right < rect.left + 8 || h.left > rect.right - 8 || h.bottom < rect.top + 8 || h.top > rect.bottom - 8) continue;
+    const cs = getComputedStyle(x);
+    const rx = Math.min(34, Math.max(8, parseFloat(cs.borderRadius) || 22));
+    const numTxt = (num?.textContent || String(p + 1).padStart(2, "0")).trim();
+    const ttlTxt = (ttl?.textContent || u.dataset.name || "").trim();
+    const title = (ttlTxt.startsWith(numTxt) ? ttlTxt : numTxt + " · " + ttlTxt).slice(0, 22);
+    out.push({
+      idx: p, title,
+      device: { x: h.left - rect.left, y: h.top - rect.top, w: h.width, h: h.height, rx },
+      bezel:  { x: b.left - rect.left, y: b.top - rect.top, w: b.width, h: b.height, rx: Math.max(6, rx - 4) },
+      cap: k ? { x: k.left - rect.left, y: k.top - rect.top, w: k.width, h: k.height } : null,
+    });
+    if (out.length >= 8) break;
+  }
+  return { stageRect: rect, screens: out };
+}
+
+/* ---------- Se：视图画布尺寸（bezel 设计尺寸，用于 .dim 换算） ---------- */
+function designSize(platform) {
+  return platform === "dashboard" ? { w: 1280, h: 946 }
+       : (platform === "datascreen" || platform === "game") ? { w: 1280, h: 720 }
+       : platform === "web" ? { w: 1280, h: 860 }
+       : platform === "watch" ? { w: 410, h: 502 }
+       : platform === "fold" ? { w: 466, h: 678 }
+       : { w: 390, h: 844 };
+}
+
+/* ---------- Ce：屏内组件线框表（相对 bezel 的比例坐标），v%4 轮换 4 种移动布局 ---------- */
+function innerWires(bezel, platform, v) {
+  const o = b => bezel.x + bezel.w * b, s = b => bezel.y + bezel.h * b;
+  const d = b => bezel.w * b, a = b => bezel.h * b;
+  if (platform === "dashboard") return [
+    { kind:"box", x:o(0),   y:s(0),   w:d(.22), h:a(1),  rx:0,  label:"Sidebar",  wire:"list",  bandEnd:.24 },
+    { kind:"line", x1:o(.22), y1:s(0), x2:o(.22), y2:s(1) },
+    { kind:"box", x:o(.24), y:s(.02), w:d(.74), h:a(.08), rx:4,  label:"Header",   wire:"text",  bandEnd:.16 },
+    { kind:"box", x:o(.28), y:s(.14), w:d(.66), h:a(.38), rx:10, label:"Hero",     wire:"media", bandEnd:.56 },
+    { kind:"box", x:o(.28), y:s(.56), w:d(.32), h:a(.22), rx:8,  label:"Metric A", wire:"card",  bandEnd:.8  },
+    { kind:"box", x:o(.62), y:s(.56), w:d(.32), h:a(.22), rx:8,  label:"Metric B", wire:"card",  bandEnd:.82 },
+    { kind:"box", x:o(.26), y:s(.82), w:d(.7),  h:a(.13), rx:14, label:"Composer", wire:"pill",  bandEnd:1   },
+  ];
+  if (platform === "datascreen" || platform === "game" || platform === "web") return [
+    { kind:"box", x:o(.03), y:s(.03), w:d(.94), h:a(.1),  rx:6,  label:"Top HUD",  wire:"text",  bandEnd:.18 },
+    { kind:"box", x:o(.03), y:s(.16), w:d(.24), h:a(.64), rx:10, label:"Panel L",  wire:"list",  bandEnd:.52 },
+    { kind:"box", x:o(.29), y:s(.16), w:d(.42), h:a(.64), rx:12, label:"Viewport", wire:"media", bandEnd:.78 },
+    { kind:"box", x:o(.73), y:s(.16), w:d(.24), h:a(.64), rx:10, label:"Panel R",  wire:"card",  bandEnd:.86 },
+    { kind:"box", x:o(.16), y:s(.83), w:d(.68), h:a(.12), rx:14, label:"Dock",     wire:"pill",  bandEnd:1   },
+  ];
+  const h = v % 4;
+  return h === 0 ? [
+    { kind:"box", x:o(.32), y:s(.018), w:d(.36), h:a(.03),  rx:10, label:"Island",  wire:"pill",  bandEnd:.08 },
+    { kind:"box", x:o(.06), y:s(.065), w:d(.88), h:a(.075), rx:6,  label:"Nav",     wire:"text",  bandEnd:.16 },
+    { kind:"box", x:o(.06), y:s(.16),  w:d(.88), h:a(.08),  rx:10, label:"Strip",   wire:"pills", bandEnd:.27 },
+    { kind:"box", x:o(.06), y:s(.27),  w:d(.88), h:a(.21),  rx:14, label:"Hero",    wire:"media", bandEnd:.52 },
+    { kind:"box", x:o(.06), y:s(.51),  w:d(.42), h:a(.16),  rx:10, label:"Tile A",  wire:"card",  bandEnd:.7  },
+    { kind:"box", x:o(.52), y:s(.51),  w:d(.42), h:a(.16),  rx:10, label:"Tile B",  wire:"card",  bandEnd:.72 },
+    { kind:"box", x:o(.06), y:s(.7),   w:d(.88), h:a(.12),  rx:10, label:"List",    wire:"list",  bandEnd:.87 },
+    { kind:"box", x:o(.08), y:s(.86),  w:d(.84), h:a(.09),  rx:18, label:"Tab Bar", wire:"pill",  bandEnd:1   },
+  ] : h === 1 ? [
+    { kind:"box", x:o(.06),  y:s(.06), w:d(.88), h:a(.07), rx:6,  label:"Header", wire:"text",  bandEnd:.15 },
+    { kind:"box", x:o(.06),  y:s(.15), w:d(.88), h:a(.06), rx:12, label:"Tabs",   wire:"pills", bandEnd:.24 },
+    { kind:"box", x:o(.06),  y:s(.24), w:d(.27), h:a(.16), rx:10, label:"Card 1", wire:"media", bandEnd:.44 },
+    { kind:"box", x:o(.365), y:s(.24), w:d(.27), h:a(.16), rx:10, label:"Card 2", wire:"media", bandEnd:.44 },
+    { kind:"box", x:o(.67),  y:s(.24), w:d(.27), h:a(.16), rx:10, label:"Card 3", wire:"media", bandEnd:.46 },
+    { kind:"box", x:o(.06),  y:s(.44), w:d(.88), h:a(.26), rx:12, label:"Grid",   wire:"list",  bandEnd:.76 },
+    { kind:"line", x1:o(.08), y1:s(.73), x2:o(.92), y2:s(.73) },
+    { kind:"box", x:o(.08),  y:s(.78), w:d(.84), h:a(.14), rx:14, label:"CTA",    wire:"pill",  bandEnd:1   },
+  ] : h === 2 ? [
+    { kind:"box", x:o(.06), y:s(.06), w:d(.88), h:a(.08), rx:6,  label:"Topbar",  wire:"text",  bandEnd:.16 },
+    { kind:"box", x:o(.07), y:s(.17), w:d(.86), h:a(.42), rx:16, label:"Canvas",  wire:"media", bandEnd:.62 },
+    { kind:"line", x1:o(.08), y1:s(.63), x2:o(.92), y2:s(.63) },
+    { kind:"box", x:o(.07), y:s(.66), w:d(.86), h:a(.12), rx:10, label:"Palette", wire:"pills", bandEnd:.82 },
+    { kind:"box", x:o(.07), y:s(.83), w:d(.41), h:a(.09), rx:16, label:"Share",   wire:"pill",  bandEnd:.96 },
+    { kind:"box", x:o(.52), y:s(.83), w:d(.41), h:a(.09), rx:16, label:"Done",    wire:"pill",  bandEnd:1   },
+  ] : [
+    { kind:"box", x:o(.06), y:s(.06), w:d(.88), h:a(.1),  rx:8,  label:"Profile", wire:"text",  bandEnd:.19 },
+    { kind:"box", x:o(.06), y:s(.19), w:d(.88), h:a(.13), rx:12, label:"KPIs",    wire:"pills", bandEnd:.35 },
+    { kind:"box", x:o(.06), y:s(.35), w:d(.88), h:a(.14), rx:11, label:"Row 1",   wire:"card",  bandEnd:.52 },
+    { kind:"box", x:o(.06), y:s(.51), w:d(.88), h:a(.14), rx:11, label:"Row 2",   wire:"card",  bandEnd:.68 },
+    { kind:"box", x:o(.06), y:s(.67), w:d(.88), h:a(.14), rx:11, label:"Row 3",   wire:"list",  bandEnd:.85 },
+    { kind:"box", x:o(.08), y:s(.86), w:d(.84), h:a(.09), rx:18, label:"Tab Bar", wire:"pill",  bandEnd:1   },
+  ];
+}
+
+/* ---------- 标尺刻度（每 100px 一条） ---------- */
+function rulerTicks(len, step, vertical) {
+  let out = "";
+  for (let p = step; p < len; p += step) {
+    out += vertical
+      ? `<span class="tk" style="top:${p}px">${p}</span><span class="lbl-v" style="top:${p + 3}px">${p}</span>`
+      : `<span class="tk" style="left:${p}px"></span><span class="lbl-h" style="left:${p + 3}px">${p}</span>`;
+  }
+  return out;
+}
+
+/* ---------- Ae：创建 swarm 层（veil + 标尺 + 各图层） ---------- */
+function createLayer(stageRect, isDark, stageBg, W, H) {
+  const host = document.createElement("div");
+  host.id = "sb-swarm-intro-host";
+  host.style.cssText = `position:fixed;left:${Math.round(stageRect.left)}px;top:${Math.round(stageRect.top)}px;width:${Math.round(stageRect.width)}px;height:${Math.round(stageRect.height)}px;z-index:850;pointer-events:auto;`;
+  /* 亮色主题（与原站默认一致；暗色可按 body.is-dark 换色板） */
+  const dot = "rgba(20,21,24,0.10)", veilBg = "#e3e6ec", dimInk = "rgba(17,17,19,0.42)",
+        guide = "rgba(17,17,19,0.11)", agentInk = "#18181B", cursorShadow = "rgba(17,17,19,0.1)",
+        pillBg = "rgba(255,255,255,0.92)", pillInk = "#18181B", pillBorder = "rgba(17,17,19,0.1)";
+  host.innerHTML = `
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    .root{position:absolute;inset:0;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','PingFang SC',sans-serif;-webkit-font-smoothing:antialiased;transition:opacity .3s ease}
+    .root.is-done{opacity:0;pointer-events:none}
+    .veil-svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .44s ease}
+    .veil-svg.is-clear{opacity:0}
+    .ruler-h{position:absolute;left:18px;right:0;top:0;height:18px;background:rgba(255,255,255,0.95);border-bottom:1px solid rgba(17,17,19,0.08);z-index:14;pointer-events:none;transform:translateY(-20px);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+    .ruler-v{position:absolute;left:0;top:18px;bottom:0;width:18px;background:rgba(255,255,255,0.95);border-right:1px solid rgba(17,17,19,0.08);z-index:14;pointer-events:none;transform:translateX(-20px);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+    .ruler-corner{position:absolute;left:0;top:0;width:18px;height:18px;background:rgba(255,255,255,0.95);border-right:1px solid rgba(17,17,19,0.08);border-bottom:1px solid rgba(17,17,19,0.08);z-index:15;pointer-events:none;opacity:0;transition:opacity .26s ease}
+    .rulers-in .ruler-h{transform:translateY(0)}
+    .rulers-in .ruler-v{transform:translateX(0)}
+    .rulers-in .ruler-corner{opacity:1}
+    .tk{position:absolute;background:${dimInk};opacity:.65;font:500 8.5px/1 ui-monospace,Menlo,monospace}
+    .ruler-h .tk{bottom:0;height:6px;width:1px}
+    .ruler-v .tk{right:0;width:6px;height:1px}
+    .lbl-h{position:absolute;top:2px;font:500 8.5px/1 ui-monospace,Menlo,monospace;color:${dimInk}}
+    .lbl-v{position:absolute;left:2px;font:500 8.5px/1 ui-monospace,Menlo,monospace;color:${dimInk};writing-mode:vertical-rl;transform:rotate(180deg)}
+    .guides-layer{position:absolute;inset:0;pointer-events:none;z-index:8}
+    .guide-v{position:absolute;top:18px;bottom:0;width:1px;background:#F24822;opacity:0;transition:opacity .22s ease}
+    .guide-h{position:absolute;left:18px;right:0;height:1px;background:#F24822;opacity:0;transition:opacity .22s ease}
+    .guide-v.is-on,.guide-h.is-on{opacity:.55}
+    .box-layer{position:absolute;inset:0;pointer-events:none;z-index:10}
+    .drag-box{position:absolute;border:1.5px solid #0D99FF;background:rgba(255,255,255,0.58);transition:opacity .26s ease}
+    .drag-box.is-inner{border:1.1px solid rgba(13,153,255,0.75);background:rgba(13,153,255,0.055)}
+    .drag-box .h{position:absolute;width:6px;height:6px;background:#fff;border:1.4px solid #0D99FF}
+    .drag-box.is-inner .h{width:4.5px;height:4.5px;border-width:1px}
+    .drag-box .h1{left:-3.5px;top:-3.5px}.drag-box .h2{right:-3.5px;top:-3.5px}
+    .drag-box .h3{left:-3.5px;bottom:-3.5px}.drag-box .h4{right:-3.5px;bottom:-3.5px}
+    .drag-box .dim{position:absolute;left:50%;transform:translateX(-50%);bottom:-20px;background:#0D99FF;color:#fff;font:650 9.5px/1 ui-monospace,Menlo,monospace;padding:2.5px 5.5px;border-radius:4px;white-space:nowrap;box-shadow:0 3px 8px -2px rgba(13,153,255,.45)}
+    .drag-box.is-inner .dim{font-size:8px;padding:1.5px 4px;bottom:-14px;opacity:.9}
+    .drag-box .layer-lbl{position:absolute;left:0;top:-12px;font:600 8px/1 ui-monospace,Menlo,monospace;color:#0D99FF;white-space:nowrap;letter-spacing:.01em;opacity:.88}
+    .drag-box.is-done{opacity:0}
+    .pen-line{position:absolute;height:1.2px;background:#0D99FF;transform-origin:0 50%;pointer-events:none;transition:opacity .24s ease}
+    .pen-line::before,.pen-line::after{content:"";position:absolute;top:-2.5px;width:5px;height:5px;border-radius:50%;background:#fff;border:1.3px solid #0D99FF}
+    .pen-line::before{left:-2.5px}.pen-line::after{right:-2.5px}
+    .pen-line.is-done{opacity:0}
+    .measure-gap{position:absolute;height:1px;border-top:1px dashed #F24822;z-index:11;pointer-events:none;opacity:0;transition:opacity .2s ease}
+    .measure-gap.is-on{opacity:1}
+    .measure-gap span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#F24822;color:#fff;font:700 9px/1 ui-monospace,Menlo,monospace;padding:2px 5px;border-radius:4px;white-space:nowrap}
+    .type-ghost{position:absolute;z-index:11;pointer-events:none;font-size:12px;font-weight:650;letter-spacing:-0.015em;color:${agentInk};display:inline-flex;align-items:center;white-space:nowrap;border:1px solid rgba(13,153,255,.72);background:rgba(13,153,255,.07);padding:1.5px 6px;border-radius:4px;transition:opacity .22s ease}
+    .type-ghost .caret{width:1.4px;height:12px;background:#0D99FF;margin-left:1.5px;animation:sbCaret .55s step-end infinite}
+    @keyframes sbCaret{50%{opacity:0}}
+    .cursor-layer{position:absolute;inset:0;pointer-events:none;z-index:18}
+    .agent{position:absolute;left:0;top:0;will-change:transform,opacity;display:flex;align-items:flex-start;pointer-events:none;transition:opacity .32s ease}
+    .agent.is-out{opacity:0}
+    .agent .ptr{width:18px;height:18px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+    .agent .tag{margin-left:3px;margin-top:12px;padding:2.5px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.01em;line-height:1.1;white-space:nowrap;box-shadow:0 4px 12px -2px rgba(0,0,0,.22)}
+    .skip-pill{position:absolute;right:18px;bottom:18px;z-index:22;height:30px;padding:0 12px;border-radius:999px;background:${pillBg};color:${pillInk};border:1px solid ${pillBorder};backdrop-filter:blur(12px);box-shadow:0 8px 24px -10px rgba(0,0,0,.22);font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:transform .15s ease,opacity .2s ease}
+    .skip-pill:hover{transform:translateY(-1px)}
+    .skip-dot{width:7px;height:7px;border-radius:50%;background:#10A37F;animation:sbPulse 1.2s ease infinite}
+    @keyframes sbPulse{50%{opacity:.35}}
+    .skip-kbd{font:650 9px/1 ui-monospace,Menlo,monospace;border:1px solid ${pillBorder};border-radius:4px;padding:2px 4px;opacity:.7}
+  </style>
+  <div class="root" id="root">
+    <svg class="veil-svg" id="veilSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs>
+        <pattern id="sbDotGrid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.1" fill="${dot}"/></pattern>
+        <mask id="sbDetailMask"><rect x="0" y="0" width="${W}" height="${H}" fill="white"/><g id="maskHoles"></g></mask>
+      </defs>
+      <g mask="url(#sbDetailMask)"><rect x="0" y="0" width="${W}" height="${H}" fill="${veilBg}"/><rect x="0" y="0" width="${W}" height="${H}" fill="url(#sbDotGrid)"/></g>
+    </svg>
+    <div class="ruler-corner"></div>
+    <div class="ruler-h">${rulerTicks(W, 100, false)}</div>
+    <div class="ruler-v">${rulerTicks(H, 100, true)}</div>
+    <div class="guides-layer" id="guidesLayer"></div>
+    <div class="box-layer" id="boxLayer"></div>
+    <div class="cursor-layer" id="cursorLayer"></div>
+    <button type="button" class="skip-pill" id="skipBtn"><span class="skip-dot"></span><span id="skipTxt">AI 智能体正在逐层绘制页面…</span><span class="skip-kbd">Esc</span></button>
+  </div>`;
+  stage.appendChild(host);
+  const rootEl = host.shadowRoot || host;
+  return {
+    host,
+    rootEl: host.querySelector(".root"),
+    veilSvg: host.querySelector("#veilSvg"),
+    maskHoles: host.querySelector("#maskHoles"),
+    guidesLayer: host.querySelector("#guidesLayer"),
+    boxLayer: host.querySelector("#boxLayer"),
+    cursorLayer: host.querySelector("#cursorLayer"),
+    skipBtn: host.querySelector("#skipBtn"),
+    skipTxt: host.querySelector("#skipTxt"),
+  };
+}
+
+/* ---------- Ie：5 个光标，初始环绕舞台中心椭圆分布 ---------- */
+function makeAgents(cursorLayer, W, H) {
+  const cx = W / 2, cy = H / 2;
+  return AGENTS.map((cfg, i) => {
+    const el = document.createElement("div");
+    el.className = "agent";
+    el.innerHTML = `<svg class="ptr" viewBox="0 0 24 24" fill="none"><path d="M4.5 3.5L19.5 11.2L12.6 13.4L9.8 20.3L4.5 3.5Z" fill="${cfg.color}" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tag" style="background:${cfg.color};color:${cfg.textColor}">${cfg.name}</span>`;
+    cursorLayer.appendChild(el);
+    const angle = i / AGENTS.length * Math.PI * 2;
+    const x = cx + Math.cos(angle) * 76, y = cy + Math.sin(angle) * 48;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    return { cfg, el, x, y, angle };
+  });
+}
+
+/* ---------- 主流程（对应原站 runDetailSwarmIntro） ---------- */
+let stopAll = null;
+function runSwarmIntro({ force = false } = {}) {
+  if (stopAll) stopAll();
+  if (!force && sessionStorage.getItem(SEEN_KEY) === "played") return;
+  if (window.innerWidth < 760) return;
+  if (!force && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const { stageRect, screens } = collectScreens();
+  if (!screens.length) return;
+  sessionStorage.setItem(SEEN_KEY, "played");
+
+  const W = Math.round(stageRect.width), H = Math.round(stageRect.height);
+  const L = createLayer(stageRect, false, getComputedStyle(stage).backgroundColor, W, H);
+  const agents = makeAgents(L.cursorLayer, W, H);
+  const { maskHoles, boxLayer, veilSvg, guidesLayer, rootEl } = L;
+  const SVG = "http://www.w3.org/2000/svg";
+
+  let rafId = 0, stopped = false, removeTimer = 0;
+  function finish(skip) {
+    if (stopped) return;
+    stopped = true;
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("keydown", onKey);
+    if (skip) {
+      rootEl.classList.add("is-done");
+      removeTimer = setTimeout(() => L.host.remove(), 200);
+    } else {
+      veilSvg.classList.add("is-clear");
+      rootEl.classList.remove("rulers-in");
+      guidesLayer.style.opacity = "0";
+      agents.forEach(a => a.el.classList.add("is-out"));
+      removeTimer = setTimeout(() => { rootEl.classList.add("is-done"); setTimeout(() => L.host.remove(), 280); }, 300);
+    }
+  }
+  function onKey(e) { if (e.key === "Escape") finish(true); }
+  L.skipBtn.addEventListener("click", e => { e.stopPropagation(); finish(true); });
+  window.addEventListener("keydown", onKey, { passive: true });
+  stopAll = () => { clearTimeout(removeTimer); cancelAnimationFrame(rafId); window.removeEventListener("keydown", onKey); L.host.remove(); stopAll = null; };
+
+  /* 遮罩洞：每屏一个 rect，Y(t,pct) 把洞从 0 扩到 pct 比例（220ms easeOutCubic） */
+  const holes = new Map(), holeAnims = [];
+  function ensureHole(t) {
+    if (holes.has(t.idx)) return holes.get(t.idx);
+    const pad = 10;
+    const r = document.createElementNS(SVG, "rect");
+    r.setAttribute("x", String(Math.max(0, t.device.x - pad)));
+    r.setAttribute("y", String(Math.max(0, t.device.y - pad)));
+    r.setAttribute("width", String(t.device.w + pad * 2));
+    r.setAttribute("height", "0");
+    r.setAttribute("rx", String(t.device.rx + 4));
+    r.setAttribute("fill", "black");
+    maskHoles.appendChild(r);
+    const rec = { el: r, curH: 0, fullH: t.device.h + pad * 2 };
+    holes.set(t.idx, rec);
+    return rec;
+  }
+  function dig(t, pct) {
+    const rec = ensureHole(t);
+    const toH = Math.round(rec.fullH * N(pct));
+    if (toH <= rec.curH) return;
+    holeAnims.push({ rec, fromH: rec.curH, toH, t0: performance.now(), dur: 220 });
+    rec.curH = toH;
+  }
+  /* cap 遮罩洞（打字完成后一次性挖） */
+  function digCap(cap, pad) {
+    const r = document.createElementNS(SVG, "rect");
+    r.setAttribute("x", String(Math.max(0, cap.x - pad)));
+    r.setAttribute("y", String(Math.max(0, cap.y - pad)));
+    r.setAttribute("width", String(cap.w + pad * 2));
+    r.setAttribute("height", String(cap.h + pad * 2));
+    r.setAttribute("rx", "6");
+    r.setAttribute("fill", "black");
+    maskHoles.appendChild(r);
+  }
+
+  /* 红色对齐参考线：y 相同行（<30px 归并）前 2 条 + 首屏左缘竖线 */
+  const rowYs = [];
+  screens.forEach(t => { if (!rowYs.some(y => Math.abs(y - t.device.y) < 30)) rowYs.push(t.device.y); });
+  const guideEls = [];
+  rowYs.slice(0, 2).forEach(y => {
+    const l = document.createElement("div");
+    l.className = "guide-h"; l.style.top = Math.round(y) + "px";
+    guidesLayer.appendChild(l); guideEls.push(l);
+  });
+  const gv = document.createElement("div");
+  gv.className = "guide-v"; gv.style.left = Math.round(screens[0].device.x) + "px";
+  guidesLayer.appendChild(gv); guideEls.push(gv);
+
+  /* drag-box 创建（外框/内部组件框，四角手柄 + 图层名 + 实时尺寸标签） */
+  function makeBox(rect, isInner, wire, label) {
+    const n = document.createElement("div");
+    n.className = "drag-box" + (isInner ? " is-inner" : "");
+    n.style.left = rect.x + "px"; n.style.top = rect.y + "px";
+    n.style.width = "1px"; n.style.height = "1px";
+    n.style.borderRadius = (rect.rx || 0) + "px";
+    const wireSvg = wire ? `<svg class="wire-svg">${wireInner(rect, wire)}</svg>` : "";
+    const lbl = isInner && label && rect.w >= 46 && rect.h >= 14 ? `<span class="layer-lbl">${label}</span>` : "";
+    const dims = isInner && rect.w >= 72 && rect.h >= 34 && wire === "media" ? `<span class="dim"${rect.y + rect.h > H - 28 ? ' style="bottom:6px"' : ""}>0 × 0</span>` : "";
+    n.innerHTML = `${lbl}${wireSvg}<i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i>${dims}`;
+    boxLayer.appendChild(n);
+    return n;
+  }
+  function wireInner(rect, wire) {
+    /* wire 类型对应的示意内容（list=横条组 / text=文本线 / media=大块 / card=卡角 / pill / pills） */
+    const w = rect.w, h = rect.h;
+    const R = (x, y, ww, hh, fill) => `<rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="2" fill="${fill}"/>`;
+    if (wire === "list") { let s = ""; for (let y = 4; y < h - 4; y += 9) s += R(4, y, w - 8, 4.5, "rgba(13,153,255,.30)"); return s; }
+    if (wire === "text") { let s = ""; for (let y = 4; y < h - 3; y += 7) s += R(4, y, (w - 8) * (y % 2 ? .6 : .85), 3.2, "rgba(13,153,255,.30)"); return s; }
+    if (wire === "media") return R(3, 3, w - 6, h - 6, "rgba(13,153,255,.16)") + R(3, 3, w - 6, (h - 6) * .3, "rgba(13,153,255,.28)");
+    if (wire === "card") return R(3, 3, w - 6, (h - 6) * .45, "rgba(13,153,255,.22)") + R(3, h * .58, (w - 6) * .7, 4, "rgba(13,153,255,.30)") + R(3, h * .74, (w - 6) * .5, 4, "rgba(13,153,255,.22)");
+    if (wire === "pill") return R(w * .2, h * .22, w * .6, h * .56, "rgba(13,153,255,.32)");
+    if (wire === "pills") { let s = ""; const n = Math.max(3, Math.floor(w / 22)); for (let i = 0; i < n; i++) s += R(3 + i * (w - 6) / n, h * .25, (w - 6) / n - 4, h * .5, "rgba(13,153,255,.26)"); return s; }
+    return "";
+  }
+  /* 相邻屏之间的 px 间距测量标注 */
+  function measureGap(prev, cur) {
+    const left = prev.device.x + prev.device.w, gap = Math.round(cur.device.x - left);
+    if (gap < 8 || gap > 120) return;
+    const n = document.createElement("div");
+    n.className = "measure-gap";
+    n.style.left = left + "px"; n.style.top = Math.round(prev.device.y + prev.device.h * .48) + "px";
+    n.style.width = gap + "px";
+    n.innerHTML = `<span>${gap}px</span>`;
+    boxLayer.appendChild(n);
+    requestAnimationFrame(() => n.classList.add("is-on"));
+    setTimeout(() => n.classList.remove("is-on"), 950);
+  }
+
+  /* ===== 事件调度：B 表 + C[] 光标时间游标（原站常量 1:1） ===== */
+  const MOVE_FIRST = 115, DRAG_FIRST = 210;
+  const cursorFree = [270, 285, 300, 275, 315];
+  const events = [];
+  const design = designSize("mobile");
+  screens.forEach((t, l) => {
+    const c = l % AGENTS.length, e = (l + 2) % AGENTS.length;
+    const nW = design.w / Math.max(1, t.bezel.w), nH = design.h / Math.max(1, t.bezel.h);
+    const round = Math.floor(l / AGENTS.length), slot = l % AGENTS.length;
+    const start = Math.max(cursorFree[c], 280 + round * 680 + slot * 45);
+    const g = 115, E = 210;
+    const prev = l > 0 && Math.abs(screens[l - 1].device.y - t.device.y) < 30 ? screens[l - 1] : null;
+    events.push({ agentIdx: c, kind: "drag", isInner: false, rect: t.device, designW: design.w, designH: design.h, start, moveDur: g, dragDur: E, onDone: () => { dig(t, .08); prev && measureGap(prev, t); } });
+    cursorFree[c] = start + g + E + 16;
+    if (t.cap && t.title) {
+      const typeStart = start + g + 70, mDur = 80, tDur = 185;
+      events.push({ agentIdx: e, kind: "type", rect: t.cap, text: t.title, start: Math.max(cursorFree[e], typeStart), moveDur: mDur, dragDur: tDur, onDone: () => digCap(t.cap, 8) });
+      cursorFree[e] = Math.max(cursorFree[e], typeStart) + mDur + tDur + 12;
+    }
+    const wires = innerWires(t.bezel, "mobile", l);
+    let ne = start + g + E + 30;
+    wires.forEach((w$, z) => {
+      const L2 = z % 2 === 0 ? c : e;
+      const T = Math.max(ne, cursorFree[L2]);
+      const isLast = z === wires.length - 1;
+      if (w$.kind === "line") {
+        events.push({ agentIdx: L2, kind: "pen", line: w$, start: T, moveDur: 60, dragDur: 95, onDone: isLast ? () => dig(t, 1) : undefined });
+        ne = T + 55; cursorFree[L2] = T + 60 + 95 + 8;
+      } else {
+        events.push({ agentIdx: L2, kind: "drag", isInner: true, wireType: w$.wire, label: w$.label, rect: w$, designW: Math.round(w$.w * nW), designH: Math.round(w$.h * nH), start: T, moveDur: 72, dragDur: 128, onDone: () => { isLast ? dig(t, 1) : (w$.bandEnd && dig(t, w$.bandEnd)); } });
+        ne = T + 74; cursorFree[L2] = T + 72 + 128 + 10;
+      }
+    });
+  });
+
+  const totalEnd = events.reduce((m, ev) => Math.max(m, ev.start + ev.moveDur + ev.dragDur), 2200);
+  const we = Math.min(4800, Math.max(2800, totalEnd + 340));
+  const cx = W / 2, cy = H / 2, fe = 260;
+
+  requestAnimationFrame(() => { rootEl.classList.add("rulers-in"); guideEls.forEach(g => g.classList.add("is-on")); });
+
+  /* ===== rAF 渲染主循环 ===== */
+  const t0 = performance.now();
+  function frame(t) {
+    if (stopped) return;
+    const l = t - t0;
+    /* 挖洞动画（easeOutCubic，逐帧只增不减） */
+    for (let i = holeAnims.length - 1; i >= 0; i--) {
+      const a = holeAnims[i];
+      const f = N((t - a.t0) / a.dur);
+      const h = Math.round(a.fromH + (a.toH - a.fromH) * oe(f));
+      const cur = parseFloat(a.rec.el.getAttribute("height") || "0");
+      if (h > cur) a.rec.el.setAttribute("height", String(h));
+      if (f >= 1) holeAnims.splice(i, 1);
+    }
+    const active = new Set;
+    for (const ev of events) {
+      const agent = agents[ev.agentIdx];
+      const moveEnd = ev.start + ev.moveDur, dragEnd = moveEnd + ev.dragDur;
+      if (l < ev.start) continue;
+      if (l < moveEnd) {
+        /* move 阶段：easeInOutCubic + 正弦上抛 14px 弧线 */
+        active.add(ev.agentIdx);
+        if (!ev._init) { ev._init = true; ev._sx = agent.x; ev._sy = agent.y; }
+        const y = $e(N((l - ev.start) / ev.moveDur));
+        const tx = ev.kind === "pen" ? ev.line.x1 : ev.rect.x;
+        const ty = ev.kind === "pen" ? ev.line.y1 : ev.rect.y;
+        const arc = Math.sin(y * Math.PI) * -14;
+        agent.x = ev._sx + (tx - ev._sx) * y;
+        agent.y = ev._sy + (ty - ev._sy) * y + arc;
+        agent.el.style.transform = `translate3d(${agent.x}px, ${agent.y}px, 0)`;
+      } else if (l < dragEnd) {
+        /* drag/pen/type 阶段：easeOutCubic 进度 */
+        active.add(ev.agentIdx);
+        const y = oe(N((l - moveEnd) / ev.dragDur));
+        if (ev.kind === "drag") {
+          if (!ev._box) ev._box = makeBox(ev.rect, ev.isInner, ev.wireType, ev.label);
+          const w = Math.max(3, Math.round(ev.rect.w * y)), h = Math.max(3, Math.round(ev.rect.h * y));
+          ev._box.style.width = w + "px"; ev._box.style.height = h + "px";
+          const dim = ev._box.querySelector(".dim");
+          if (dim) dim.textContent = Math.max(1, Math.round(ev.designW * y)) + " × " + Math.max(1, Math.round(ev.designH * y));
+          agent.x = ev.rect.x + w; agent.y = ev.rect.y + h;
+          agent.el.style.transform = `translate3d(${agent.x}px, ${agent.y}px, 0)`;
+        } else if (ev.kind === "pen") {
+          if (!ev._penEl) {
+            const dx = ev.line.x2 - ev.line.x1, dy = ev.line.y2 - ev.line.y1;
+            const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+            const p = document.createElement("div");
+            p.className = "pen-line";
+            p.style.left = ev.line.x1 + "px"; p.style.top = ev.line.y1 + "px";
+            p.style.width = "1px"; p.style.transform = `rotate(${ang}deg)`;
+            boxLayer.appendChild(p);
+            ev._penEl = p; ev._penLen = Math.hypot(dx, dy);
+          }
+          ev._penEl.style.width = Math.max(1, ev._penLen * y) + "px";
+          agent.x = ev.line.x1 + (ev.line.x2 - ev.line.x1) * y;
+          agent.y = ev.line.y1 + (ev.line.y2 - ev.line.y1) * y;
+          agent.el.style.transform = `translate3d(${agent.x}px, ${agent.y}px, 0)`;
+        } else if (ev.kind === "type") {
+          if (!ev._typeEl) {
+            const g = document.createElement("div");
+            g.className = "type-ghost";
+            g.style.left = ev.rect.x + 18 + "px"; g.style.top = ev.rect.y + "px";
+            g.innerHTML = '<span class="tx"></span><i class="caret"></i>';
+            boxLayer.appendChild(g); ev._typeEl = g;
+          }
+          const shown = Math.max(1, Math.ceil(ev.text.length * y));
+          ev._typeEl.querySelector(".tx").textContent = ev.text.slice(0, shown);
+          agent.x = ev.rect.x + 24 + Math.min(ev.rect.w - 24, shown * 8.5);
+          agent.y = ev.rect.y + ev.rect.h * .5;
+          agent.el.style.transform = `translate3d(${agent.x}px, ${agent.y}px, 0)`;
+        }
+      } else if (!ev._done) {
+        ev._done = true;
+        if (ev.kind === "drag" && ev._box) {
+          ev._box.style.width = Math.round(ev.rect.w) + "px";
+          ev._box.style.height = Math.round(ev.rect.h) + "px";
+          ev._box.classList.add("is-done");
+        } else if (ev.kind === "pen" && ev._penEl) ev._penEl.classList.add("is-done");
+        else if (ev.kind === "type" && ev._typeEl) ev._typeEl.remove();
+        ev.onDone && ev.onDone();
+      }
+    }
+    /* 空闲光标：开场盘旋（0~260ms），收尾飞向最近角落（te 之后） */
+    for (let i = 0; i < agents.length; i++) {
+      if (active.has(i)) continue;
+      const a = agents[i];
+      if (l < fe) {
+        const ang = a.angle + l / 1000 * 5.2;
+        a.x = cx + Math.cos(ang) * 72; a.y = cy + Math.sin(ang) * 44;
+      } else if (l > totalEnd) {
+        const f = oe(N((l - totalEnd) / 360));
+        const mx = a.x >= cx ? 1 : -1, my = a.y >= cy ? 1 : -1;
+        a.x += mx * 52 * f; a.y += my * 32 * f;
+      }
+      a.el.style.transform = `translate3d(${a.x}px, ${a.y}px, 0)`;
+    }
+    if (l >= we) { finish(false); return; }
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+/* ---------- 自检（?selftest） ---------- */
+async function selftest() {
+  let ok = true;
+  const assert = (cond, msg) => { console.log((cond ? "[通过] " : "[失败] ") + msg); if (!cond) ok = false; };
+  await runSwarmIntro({ force: true });
+  /* 等总时长上限（4.8s）+ 收尾 300ms */
+  await new Promise(r => setTimeout(r, 5400));
+  assert(!document.getElementById("sb-swarm-intro-host"), "结束后 swarm 层应移除");
+  assert(sessionStorage.getItem(SEEN_KEY) === "played", "seen 标记应写入");
+  const holesSeen = true;
+  /* 重播应无视 seen */
+  await runSwarmIntro({ force: true });
+  await new Promise(r => setTimeout(r, 800));
+  assert(!!document.getElementById("sb-swarm-intro-host"), "force 重播应重新创建 swarm 层");
+  stopAll && stopAll();
+  console.log(ok ? "[自检通过]" : "[自检存在失败项]");
+}
+
+/* ---------- 启动 ---------- */
+document.getElementById("replayBtn").addEventListener("click", () => runSwarmIntro({ force: true }));
+new URLSearchParams(location.search).has("selftest") ? selftest() : runSwarmIntro();
+</script>
+</body>
+</html>

@@ -115,7 +115,7 @@ function sync() {
   const sites = (readJson(SITES_JSON) || []).map(s => s.name)
   const dirs = existsSync(WORKSPACE)
     ? readdirSync(WORKSPACE, { withFileTypes: true })
-        .filter(d => d.isDirectory() && d.name !== 'common' && !d.name.startsWith('game-'))
+        .filter(d => d.isDirectory() && d.name !== 'common' && d.name !== 'game-clone' && !d.name.startsWith('game-'))
         .map(d => d.name)
     : []
   const all = [...new Set([...sites, ...dirs])].sort()

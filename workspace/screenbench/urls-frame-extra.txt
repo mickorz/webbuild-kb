@@ -1,0 +1,9 @@
+https://screenbench.dev/en/changelog.html
+https://screenbench.dev/en/guides/ai-ui-generator-workbench.html
+https://screenbench.dev/en/guides/avoid-ai-slop-ui-design-tokens.html
+https://screenbench.dev/en/guides/connect-mcp-claude-code-cursor.html
+https://screenbench.dev/en/guides/screenbench-vs-mobbin-21st-figma.html
+https://screenbench.dev/en/guides/vertical-mini-game-ui-design-system.html
+https://screenbench.dev/en/guides/webgl2-liquid-glass-ui-components.html
+https://screenbench.dev/en/guides/why-ai-ui-looks-generic-mcp.html
+https://screenbench.dev/refund.html
