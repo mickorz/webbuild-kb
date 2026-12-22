@@ -122,3 +122,5 @@ workspace-game/*/inject-ls.json
 workspace-game/*/save-state.txt
 workspace-game/*/*.png
 .batch-login.json
+# itch.io 详情页清单 2,550,000 条 / 109MB 超 GitHub 100MB 限制，本地保留不入库
+workspace-game/itch/game-detail-urls.txt

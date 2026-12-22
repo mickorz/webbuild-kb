@@ -924,7 +924,7 @@
       "Three.js"
     ],
     "category": "小游戏",
-    "clone": "32 文件 · 2.5 MB",
+    "clone": "34 文件 · 2.5 MB",
     "replay": "serve-game.mjs（portless）",
     "note": "来源目录 workspace/game-clone/playtaptap/kintsugi-atelier · 采集策略 static-download",
     "ready": true,
@@ -953,11 +953,723 @@
     "tech": [
       "（未登记）"
     ],
-    "clone": "273 条目 · 6 API 端点",
+    "clone": "392 条目 · 6 API 端点",
     "origin": "https://naphop.online",
     "replay": "serve.mjs 就绪",
     "note": "",
     "category": "游戏站",
     "ready": true
+  },
+  {
+    "name": "plop-toys",
+    "title": "plop-toys",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "17 条目 · 0 API 端点",
+    "origin": "https://plop.toys",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
+    "ready": true
+  },
+  {
+    "name": "itch",
+    "title": "itch",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "97 条目 · 1 API 端点",
+    "origin": "https://itch.io",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "游戏站",
+    "ready": true
+  },
+  {
+    "name": "game-balloons",
+    "title": "balloons（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/balloons · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/balloons",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-bellfall",
+    "title": "bellfall（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/bellfall · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/bellfall",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-bento",
+    "title": "bento（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/bento · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/bento",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-carrots",
+    "title": "carrots（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/carrots · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/carrots",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-chick",
+    "title": "chick（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/chick · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/chick",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-clouds",
+    "title": "clouds（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/clouds · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/clouds",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-cosmic-snack",
+    "title": "cosmic-snack（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/cosmic-snack · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/cosmic-snack",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-duck",
+    "title": "duck（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/duck · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/duck",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-fireflies",
+    "title": "fireflies（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/fireflies · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/fireflies",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-frogs",
+    "title": "frogs（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/frogs · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/frogs",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-jelly",
+    "title": "jelly（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/jelly · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/jelly",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-keys",
+    "title": "keys（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/keys · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/keys",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-kiteway",
+    "title": "kiteway（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/kiteway · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/kiteway",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-lawn",
+    "title": "lawn（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/lawn · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/lawn",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-mail-run",
+    "title": "mail-run（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/mail-run · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/mail-run",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-merge-chain",
+    "title": "merge-chain（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/merge-chain · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/merge-chain",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-mesa-rally",
+    "title": "mesa-rally（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/mesa-rally · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/mesa-rally",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-moon-hop",
+    "title": "moon-hop（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/moon-hop · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/moon-hop",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-mushrooms",
+    "title": "mushrooms（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/mushrooms · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/mushrooms",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-nectar",
+    "title": "nectar（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/nectar · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/nectar",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-orchard",
+    "title": "orchard（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/orchard · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/orchard",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-pebbles",
+    "title": "pebbles（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/pebbles · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/pebbles",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-pig",
+    "title": "pig（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/pig · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/pig",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-pig-dash",
+    "title": "pig-dash（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/pig-dash · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/pig-dash",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-pig-farm",
+    "title": "pig-farm（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/pig-farm · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/pig-farm",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-plants",
+    "title": "plants（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/plants · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/plants",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-pop",
+    "title": "pop（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/pop · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/pop",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-quilt",
+    "title": "quilt（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/quilt · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/quilt",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-records",
+    "title": "records（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/records · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/records",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-reef",
+    "title": "reef（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/reef · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/reef",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-sky-mail",
+    "title": "sky-mail（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/sky-mail · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/sky-mail",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-soap",
+    "title": "soap（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/soap · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/soap",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-stars",
+    "title": "stars（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/stars · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/stars",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-surf",
+    "title": "surf（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/surf · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/surf",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-sushi",
+    "title": "sushi（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/sushi · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/sushi",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-tide-pairs",
+    "title": "tide-pairs（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/tide-pairs · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/tide-pairs",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-toast",
+    "title": "toast（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/toast · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/toast",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-yarn",
+    "title": "yarn（naphop · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "naphop",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "243 文件 · 28.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/naphop/yarn · 采集策略 archive-extract",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/naphop/yarn",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]
