@@ -50,6 +50,7 @@ workspace/*/manual-login.log
 workspace/*/recapture.log
 workspace/*/capture-routes.log
 workspace/*/capture.log
+workspace/*/*.log
 workspace/*/portless-serve.log
 # 抓取中间产物：分级清单、分片归档目录（capture-shards.mjs 生成，合并后即可删）
 workspace/*/tiers/

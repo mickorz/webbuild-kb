@@ -1,0 +1,131 @@
+[
+ {
+  "wait": 3500
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "抠图",
+  "scope": "dialog",
+  "after": 1500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "局部修改",
+  "scope": "dialog",
+  "after": 1500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "跳转至对话",
+  "scope": "dialog",
+  "after": 2500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "重新生图",
+  "scope": "dialog",
+  "after": 4000
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "智能修改",
+  "scope": "dialog",
+  "after": 2500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "超分放大",
+  "scope": "dialog",
+  "after": 2500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "高清修复",
+  "scope": "dialog",
+  "after": 2500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "去除背景",
+  "scope": "dialog",
+  "after": 2500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"thumb_\"]"
+ },
+ {
+  "click": "遮罩抠图",
+  "scope": "dialog",
+  "after": 3500
+ },
+ {
+  "goto": "https://external.xk-devops.com/art-test/?view=asset_hub",
+  "after": 3000
+ },
+ {
+  "after": 2500,
+  "selector": "img[src*=\"task_35357\"]"
+ },
+ {
+  "click": "取消",
+  "scope": "dialog",
+  "after": 1000
+ }
+]

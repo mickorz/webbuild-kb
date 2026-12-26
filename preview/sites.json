@@ -456,7 +456,7 @@
     "tech": [
       "（未登记）"
     ],
-    "clone": "72 条目 · 24 API 端点",
+    "clone": "122 条目 · 31 API 端点",
     "origin": "https://external.xk-devops.com",
     "replay": "serve.mjs 就绪",
     "note": "",
@@ -1671,5 +1671,87 @@
     "marker": "本地离线版",
     "serveDir": "workspace/game-clone/naphop/yarn",
     "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-mochi-orb",
+    "title": "mochi-orb（standalone · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "6 文件 · 1.0 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/mochi-orb · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/mochi-orb",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "makeplay",
+    "title": "makeplay",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "2457 条目 · 225 API 端点",
+    "origin": "https://makeplay.ai",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
+    "ready": true
+  },
+  {
+    "name": "game-ant-carry-party",
+    "title": "ant-carry-party（gamepix · Unity WebGL · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "gamepix",
+      "Unity WebGL"
+    ],
+    "category": "小游戏",
+    "clone": "79 文件 · 37.7 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/gamepix/ant-carry-party · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/gamepix/ant-carry-party",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "game-zangeki-tofu",
+    "title": "zangeki-tofu（standalone · Three.js · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "Three.js"
+    ],
+    "category": "小游戏",
+    "clone": "37 文件 · 7.2 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/zangeki-tofu · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/zangeki-tofu",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "gachago",
+    "title": "gachago",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "729 条目 · 0 API 端点",
+    "origin": "https://www.gachago.net",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
+    "ready": true
   }
 ]

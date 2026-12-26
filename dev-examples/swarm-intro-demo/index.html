@@ -27,18 +27,47 @@
   .cap { position: absolute; left: 0; top: -26px; width: 100%; text-align: left; }
   .cap .num { font: 700 10px ui-monospace, monospace; color: #99a; margin-right: 5px; }
   .cap .ttl { font-size: 12px; font-weight: 650; color: #334; }
-  .mock-nav { height: 34px; background: #f1f3f7; display: flex; align-items: center; padding: 0 10px; gap: 6px; }
-  .mock-nav i { width: 34px; height: 8px; border-radius: 4px; background: #dfe3ea; }
-  .mock-hero { height: 120px; background: linear-gradient(135deg, #dfe6ff, #eef1f8); }
-  .mock-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; }
-  .mock-list i { height: 26px; border-radius: 6px; background: #f1f3f7; }
-  .mock-tab { position: absolute; bottom: 0; left: 0; right: 0; height: 40px; background: #f7f8fa; border-top: 1px solid #e5e8ee; display: flex; align-items: center; justify-content: space-around; }
-  .mock-tab i { width: 16px; height: 16px; border-radius: 5px; background: #d8dde6; }
+  .preview-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+  /* ===== 「如何实现」慢放画布 ===== */
+  .sec { font-size: 13px; margin: 22px 0 10px; color: #334; }
+  #howWrap { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  #howStage { position: relative; flex: none; width: 520px; height: 460px; background: #e3e6ec; border-radius: 14px; overflow: hidden; }
+  .how-phone { position: absolute; left: 165px; top: 28px; width: 190px; height: 404px; border-radius: 24px; overflow: hidden; background: #fff; border: 1px solid #d6dae2; }
+  .how-phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .how-veil { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .44s ease; }
+  .how-veil.is-clear { opacity: 0; }
+  .how-tag { position: absolute; left: 14px; bottom: 12px; background: #18181B; color: #fff; font: 650 10px/1 ui-monospace, Menlo, monospace; padding: 5px 8px; border-radius: 6px; }
+  #howPanel { flex: 1; min-width: 300px; max-width: 560px; font-size: 12px; color: #334; line-height: 1.7; }
+  .how-list { margin: 0 0 12px; padding-left: 18px; }
+  .how-list li { margin-bottom: 6px; }
+  .how-list code { background: #f1f3f7; border-radius: 4px; padding: 1px 4px; font: 500 11px ui-monospace, Menlo, monospace; }
+  .how-read { background: #fff; border: 1px solid #e0e3ea; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .how-read div { display: flex; gap: 10px; }
+  .how-read span { width: 74px; color: #889; flex: none; }
+  .how-read b { font-weight: 650; }
+  .how-ctrl { display: flex; align-items: center; gap: 10px; }
+  .how-ctrl button { padding: 6px 14px; border-radius: 999px; border: 0; background: #111; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; flex: none; }
+  .how-ctrl input[type=range] { flex: 1; accent-color: #111; }
+  .how-ctrl span { font: 500 11px ui-monospace, Menlo, monospace; color: #889; width: 52px; text-align: right; }
+
+  /* ===== 「动画原理」并行时间表 ===== */
+  #tlWrap { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  #tlBoard { position: relative; flex: none; width: 520px; background: #fff; border: 1px solid #e0e3ea; border-radius: 14px; padding: 12px; }
+  .tl-row { display: flex; align-items: center; gap: 8px; height: 30px; }
+  .tl-name { width: 52px; font-size: 11px; font-weight: 700; flex: none; }
+  .tl-track { position: relative; flex: 1; height: 16px; background: #f1f3f7; border-radius: 4px; }
+  .tl-bar { position: absolute; top: 0; height: 16px; border-radius: 4px; opacity: .8; font: 600 9px/1 ui-monospace, Menlo, monospace; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+  .tl-bar.is-inner { opacity: .5; }
+  .tl-bar.is-past { opacity: .2; }
+  .tl-bar.is-active { opacity: 1; outline: 2px solid #111; outline-offset: 1px; }
+  .tl-head { position: absolute; top: 12px; bottom: 12px; width: 1px; background: #111; pointer-events: none; }
+  .tl-tick { position: absolute; top: -2px; font: 500 9px ui-monospace, Menlo, monospace; color: #889; transform: translateX(-50%); }
 </style>
 </head>
 <body>
   <h1>Swarm Intro — ScreenBench 完全复刻版</h1>
-  <p class="tip">5 个 AI 光标并行工作：逐屏拖框揭幕（veil 挖洞）→ 打字标题 → 屏内组件线框按 bandEnd 分段绘制 → 测量间距标注。Esc 或右下角胶囊跳过。刷新页面重看（每次会话每个 demo 页只自动播一次）。</p>
+  <p class="tip">5 个 AI 光标并行工作：逐屏拖框揭幕（veil 挖洞，逐步露出手机内的真实截图）→ 打字标题 → 屏内组件线框按 bandEnd 分段绘制 → 测量间距标注。Esc 或右下角胶囊跳过。刷新页面重看（每次会话每个 demo 页只自动播一次）。</p>
   <button id="replayBtn">重播过渡动画</button>
 
   <div id="stage">
@@ -46,29 +75,88 @@
       <div class="phone" data-name="命运抽卡入口卡">
         <div class="cap"><span class="num">01</span><span class="ttl">命运抽卡入口卡</span></div>
         <div class="device"><div class="bezel"></div>
-          <div class="mock-nav"><i></i><i></i><i></i></div>
-          <div class="mock-hero"></div>
-          <div class="mock-list"><i></i><i></i></div>
-          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+          <img class="preview-shot" src="01-oracle-card.png" alt="命运抽卡入口卡" width="390" height="844">
         </div>
       </div>
       <div class="phone" data-name="星界 BOSS 战局内">
         <div class="cap"><span class="num">02</span><span class="ttl">星界 BOSS 战局内</span></div>
         <div class="device"><div class="bezel"></div>
-          <div class="mock-nav"><i></i><i></i><i></i></div>
-          <div class="mock-hero"></div>
-          <div class="mock-list"><i></i><i></i><i></i></div>
-          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+          <img class="preview-shot" src="02-boss-battle.png" alt="星界 BOSS 战局内" width="390" height="844">
         </div>
       </div>
       <div class="phone" data-name="星界爬塔路径局内">
         <div class="cap"><span class="num">03</span><span class="ttl">星界爬塔路径局内</span></div>
         <div class="device"><div class="bezel"></div>
-          <div class="mock-nav"><i></i><i></i><i></i></div>
-          <div class="mock-hero"></div>
-          <div class="mock-list"><i></i><i></i></div>
-          <div class="mock-tab"><i></i><i></i><i></i><i></i></div>
+          <img class="preview-shot" src="03-dungeon-map.png" alt="星界爬塔路径局内" width="390" height="844">
         </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">它是怎么实现的 —— 遮罩挖洞慢放（与上方同一套算法，对照原版 swarm-intro.js）</h2>
+  <div id="howWrap">
+    <div id="howStage">
+      <div class="how-phone"><img src="01-oracle-card.png" alt="示例屏" width="390" height="844"></div>
+      <svg class="how-veil" id="howVeil" viewBox="0 0 520 460" preserveAspectRatio="none">
+        <defs>
+          <pattern id="howDotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="12" cy="12" r="1.1" fill="rgba(20,21,24,0.10)"/>
+          </pattern>
+          <mask id="howMask">
+            <rect x="0" y="0" width="520" height="460" fill="white"/>
+            <rect id="howHole" x="155" y="18" width="210" height="0" rx="26" fill="black"/>
+          </mask>
+        </defs>
+        <g mask="url(#howMask)">
+          <rect x="0" y="0" width="520" height="460" fill="#e3e6ec"/>
+          <rect x="0" y="0" width="520" height="460" fill="url(#howDotGrid)"/>
+        </g>
+      </svg>
+      <span class="how-tag" id="howTag">mask 黑洞 height = 0</span>
+    </div>
+    <div id="howPanel">
+      <ol class="how-list">
+        <li><b>遮罩</b>：一张铺满画布的 SVG，底色加点阵，套上 <code>&lt;mask&gt;</code>：白色保留遮罩，黑色区域被挖掉，直接露出下面的真实图片（图片本身没被改过）。</li>
+        <li><b>洞</b>：每屏一个黑色 rect，<code>x/width</code> 固定为手机框左右各放宽 10px，<code>y</code> 锚在框顶，<code>height</code> 初始 0，只变高、不变位置。</li>
+        <li><b>驱动</b>：<code>dig(t, pct)</code> 把目标高度算成 <code>fullH × pct</code>，起一个 220ms 的 easeOutCubic tween，且高度只增不减。</li>
+        <li><b>时机</b>：主框拖完 <code>dig(.08)</code> → 每个屏内线框按 <code>bandEnd</code> 依次 <code>dig()</code> → 最后一个线框 <code>dig(1)</code> 挖满 → 整张 veil <code>opacity:0</code> 淡出收尾。</li>
+      </ol>
+      <div class="how-read">
+        <div><span>当前事件</span><b id="howEvt">初始：整块遮罩盖住画布</b></div>
+        <div><span>洞高</span><b id="howHgt">0 / 424 px</b></div>
+        <div><span>挖洞比例</span><b id="howPct">0%</b></div>
+      </div>
+      <div class="how-ctrl">
+        <button id="howPlay" type="button">播放</button>
+        <input id="howSeek" type="range" min="0" max="2800" value="0" step="1">
+        <span id="howTime">0.00s</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">动画的原理 —— 5 个光标的并行时间表（与上方主流程同一份调度数据）</h2>
+  <div id="tlWrap">
+    <div id="tlBoard">
+      <div id="tlLanes"></div>
+      <div class="tl-head" id="tlHead" style="left:0"></div>
+    </div>
+    <div id="howPanel">
+      <ol class="how-list">
+        <li><b>拆任务</b>：每屏拆成 主框 drag → 标题 type → 屏内线框 drag / pen，每件事都有 <code>start / moveDur / dragDur</code>。</li>
+        <li><b>分光标</b>：第 l 屏的主框和双数线框交给光标 <code>l % 5</code>，标题和单数线框交给 <code>(l+2) % 5</code>，所以一个光标手上的事会排队。</li>
+        <li><b>算时间</b>：每个光标一条空闲游标 <code>cursorFree[]</code>（开局 270/285/300/275/315），事件开始 = <code>max(游标, 280 + 680×轮次 + 45×槽位)</code>，完事再把游标搪到结束时刻。</li>
+        <li><b>演</b>：move 段 easeInOutCubic 加 -14px 正弦上抛，drag/pen/type 段 easeOutCubic；每帧只拜一个 rAF 主循环，不靠 CSS 动画。</li>
+        <li><b>收尾</b>：总时长 <code>clamp(totalEnd + 340, 2800, 4800)</code>，之后光标飞向最近角落、veil 淡出。</li>
+      </ol>
+      <div class="how-read">
+        <div><span>总时长</span><b id="tlTotal">—</b></div>
+        <div><span>当前时间</span><b id="tlNow">0.00s</b></div>
+        <div><span>进行中</span><b id="tlAct">—</b></div>
+      </div>
+      <div class="how-ctrl">
+        <button id="tlPlay" type="button">播放</button>
+        <input id="tlSeek" type="range" min="0" max="1000" value="0" step="1">
+        <span id="tlTime">0.00s</span>
       </div>
     </div>
   </div>
@@ -316,6 +404,46 @@ function makeAgents(cursorLayer, W, H) {
   });
 }
 
+/* ---------- 事件调度（原站 B 表 + C[] 光标游标，1:1 常量）：纯数据，主流程与时间表画布共用 ---------- */
+function buildSchedule(screens) {
+  const cursorFree = [270, 285, 300, 275, 315];   /* C[]：每个光标下一次可用时刻 */
+  const design = designSize("mobile");
+  const items = [];
+  screens.forEach((t, l) => {
+    const c = l % AGENTS.length, e = (l + 2) % AGENTS.length;   /* 主框/双数线框=c，标题/单数线框=e */
+    const nW = design.w / Math.max(1, t.bezel.w), nH = design.h / Math.max(1, t.bezel.h);
+    const round = Math.floor(l / AGENTS.length), slot = l % AGENTS.length;
+    const start = Math.max(cursorFree[c], 280 + round * 680 + slot * 45);   /* 全局节拍与光标空闲取大 */
+    const g = 115, E = 210;   /* move 115ms + drag 210ms */
+    const prevIdx = l > 0 && Math.abs(screens[l - 1].device.y - t.device.y) < 30 ? l - 1 : -1;
+    items.push({ screen: l, role: "主框", agentIdx: c, kind: "drag", isInner: false, rect: t.device, designW: design.w, designH: design.h, start, moveDur: g, dragDur: E, prevIdx });
+    cursorFree[c] = start + g + E + 16;
+    if (t.cap && t.title) {
+      const typeStart = start + g + 70, mDur = 80, tDur = 185;
+      const st = Math.max(cursorFree[e], typeStart);
+      items.push({ screen: l, role: "标题", agentIdx: e, kind: "type", rect: t.cap, text: t.title, start: st, moveDur: mDur, dragDur: tDur });
+      cursorFree[e] = st + mDur + tDur + 12;
+    }
+    const wires = innerWires(t.bezel, "mobile", l);
+    let ne = start + g + E + 30;
+    wires.forEach((w$, z) => {
+      const L2 = z % 2 === 0 ? c : e;
+      const T = Math.max(ne, cursorFree[L2]);
+      const isLast = z === wires.length - 1;
+      if (w$.kind === "line") {
+        items.push({ screen: l, role: "线", agentIdx: L2, kind: "pen", line: w$, start: T, moveDur: 60, dragDur: 95, isLast });
+        ne = T + 55; cursorFree[L2] = T + 60 + 95 + 8;
+      } else {
+        items.push({ screen: l, role: "线框", label: w$.label, agentIdx: L2, kind: "drag", isInner: true, wireType: w$.wire, rect: w$, designW: Math.round(w$.w * nW), designH: Math.round(w$.h * nH), start: T, moveDur: 72, dragDur: 128, bandEnd: w$.bandEnd, isLast });
+        ne = T + 74; cursorFree[L2] = T + 72 + 128 + 10;
+      }
+    });
+  });
+  const totalEnd = items.reduce((m, ev) => Math.max(m, ev.start + ev.moveDur + ev.dragDur), 2200);
+  const we = Math.min(4800, Math.max(2800, totalEnd + 340));   /* 总时长 = clamp(totalEnd+340, 2800, 4800) */
+  return { items, totalEnd, we };
+}
+
 /* ---------- 主流程（对应原站 runDetailSwarmIntro） ---------- */
 let stopAll = null;
 function runSwarmIntro({ force = false } = {}) {
@@ -444,43 +572,16 @@ function runSwarmIntro({ force = false } = {}) {
     setTimeout(() => n.classList.remove("is-on"), 950);
   }
 
-  /* ===== 事件调度：B 表 + C[] 光标时间游标（原站常量 1:1） ===== */
-  const MOVE_FIRST = 115, DRAG_FIRST = 210;
-  const cursorFree = [270, 285, 300, 275, 315];
-  const events = [];
-  const design = designSize("mobile");
-  screens.forEach((t, l) => {
-    const c = l % AGENTS.length, e = (l + 2) % AGENTS.length;
-    const nW = design.w / Math.max(1, t.bezel.w), nH = design.h / Math.max(1, t.bezel.h);
-    const round = Math.floor(l / AGENTS.length), slot = l % AGENTS.length;
-    const start = Math.max(cursorFree[c], 280 + round * 680 + slot * 45);
-    const g = 115, E = 210;
-    const prev = l > 0 && Math.abs(screens[l - 1].device.y - t.device.y) < 30 ? screens[l - 1] : null;
-    events.push({ agentIdx: c, kind: "drag", isInner: false, rect: t.device, designW: design.w, designH: design.h, start, moveDur: g, dragDur: E, onDone: () => { dig(t, .08); prev && measureGap(prev, t); } });
-    cursorFree[c] = start + g + E + 16;
-    if (t.cap && t.title) {
-      const typeStart = start + g + 70, mDur = 80, tDur = 185;
-      events.push({ agentIdx: e, kind: "type", rect: t.cap, text: t.title, start: Math.max(cursorFree[e], typeStart), moveDur: mDur, dragDur: tDur, onDone: () => digCap(t.cap, 8) });
-      cursorFree[e] = Math.max(cursorFree[e], typeStart) + mDur + tDur + 12;
-    }
-    const wires = innerWires(t.bezel, "mobile", l);
-    let ne = start + g + E + 30;
-    wires.forEach((w$, z) => {
-      const L2 = z % 2 === 0 ? c : e;
-      const T = Math.max(ne, cursorFree[L2]);
-      const isLast = z === wires.length - 1;
-      if (w$.kind === "line") {
-        events.push({ agentIdx: L2, kind: "pen", line: w$, start: T, moveDur: 60, dragDur: 95, onDone: isLast ? () => dig(t, 1) : undefined });
-        ne = T + 55; cursorFree[L2] = T + 60 + 95 + 8;
-      } else {
-        events.push({ agentIdx: L2, kind: "drag", isInner: true, wireType: w$.wire, label: w$.label, rect: w$, designW: Math.round(w$.w * nW), designH: Math.round(w$.h * nH), start: T, moveDur: 72, dragDur: 128, onDone: () => { isLast ? dig(t, 1) : (w$.bandEnd && dig(t, w$.bandEnd)); } });
-        ne = T + 74; cursorFree[L2] = T + 72 + 128 + 10;
-      }
-    });
-  });
-
-  const totalEnd = events.reduce((m, ev) => Math.max(m, ev.start + ev.moveDur + ev.dragDur), 2200);
-  const we = Math.min(4800, Math.max(2800, totalEnd + 340));
+  /* ===== 事件调度：buildSchedule 产出纯数据，这里挂上挖洞/测量回调 ===== */
+  const sched = buildSchedule(screens);
+  const events = sched.items.map(it => ({
+    ...it,
+    onDone: it.role === "主框" ? () => { dig(screens[it.screen], .08); it.prevIdx >= 0 && measureGap(screens[it.prevIdx], screens[it.screen]); }
+      : it.role === "标题" ? () => digCap(screens[it.screen].cap, 8)
+      : it.role === "线框" ? () => { it.isLast ? dig(screens[it.screen], 1) : (it.bandEnd && dig(screens[it.screen], it.bandEnd)); }
+      : (it.isLast ? () => dig(screens[it.screen], 1) : undefined),
+  }));
+  const { totalEnd, we } = sched;
   const cx = W / 2, cy = H / 2, fe = 260;
 
   requestAnimationFrame(() => { rootEl.classList.add("rulers-in"); guideEls.forEach(g => g.classList.add("is-on")); });
@@ -604,6 +705,167 @@ async function selftest() {
   stopAll && stopAll();
   console.log(ok ? "[自检通过]" : "[自检存在失败项]");
 }
+
+/* ---------- 「如何实现」慢放画布：同一套 mask 挖洞算法，按原版 bandEnd 分步 ---------- */
+const HOW_TOTAL = 2800, HOW_TWEEN = 220, HOW_FULL_H = 424; /* 手机框 404 + 上下 pad 10 */
+/* bandEnd 取自原版 Ce() 手机首屏布局：Island .08 / Nav .16 / Strip .27 / Hero .52 / TileA+B .72 / List .87 / TabBar 1 */
+const HOW_STEPS = [
+  { t: 550,  pct: 0.08, label: "主框 drag 完成 → dig(t, .08)" },
+  { t: 850,  pct: 0.16, label: "Nav 线框完成 → dig(t, .16)" },
+  { t: 1150, pct: 0.27, label: "Strip 线框完成 → dig(t, .27)" },
+  { t: 1550, pct: 0.52, label: "Hero 线框完成 → dig(t, .52)" },
+  { t: 1850, pct: 0.72, label: "Tile A/B 线框完成 → dig(t, .72)" },
+  { t: 2150, pct: 0.87, label: "List 线框完成 → dig(t, .87)" },
+  { t: 2450, pct: 1,    label: "Tab Bar 完成 → dig(t, 1) 挖满" },
+];
+
+(function initHowCanvas() {
+  const hole = document.getElementById("howHole");
+  if (!hole) return;
+  const veil = document.getElementById("howVeil"), tag = document.getElementById("howTag");
+  const evt = document.getElementById("howEvt"), hgt = document.getElementById("howHgt");
+  const pctEl = document.getElementById("howPct"), seek = document.getElementById("howSeek");
+  const playBtn = document.getElementById("howPlay"), timeEl = document.getElementById("howTime");
+
+  /* 给定时间点，算出洞该多高：每步都是 220ms 的 easeOutCubic，只增不减 */
+  function stateAt(ms) {
+    let pct = 0, label = "初始：整块遮罩盖住画布";
+    for (let i = 0; i < HOW_STEPS.length; i++) {
+      const s = HOW_STEPS[i], prev = i ? HOW_STEPS[i - 1].pct : 0;
+      if (ms < s.t) break;
+      pct = prev + (s.pct - prev) * oe(N((ms - s.t) / HOW_TWEEN));
+      label = s.label;
+    }
+    return { pct, label };
+  }
+
+  function render(ms) {
+    const { pct, label } = stateAt(ms);
+    const h = Math.round(HOW_FULL_H * pct);
+    hole.setAttribute("height", String(h));
+    tag.textContent = `mask 黑洞 height = ${h}`;
+    evt.textContent = label;
+    hgt.textContent = `${h} / ${HOW_FULL_H} px`;
+    pctEl.textContent = Math.round(pct * 100) + "%";
+    timeEl.textContent = (ms / 1000).toFixed(2) + "s";
+    seek.value = String(Math.round(ms));
+    veil.classList.toggle("is-clear", ms >= HOW_TOTAL - 260);
+  }
+
+  let t = 0, raf = 0, playing = false, last = 0;
+  function tick(now) {
+    if (!playing) return;
+    t = Math.min(HOW_TOTAL, t + (now - last)); last = now;
+    render(t);
+    if (t >= HOW_TOTAL) { playing = false; playBtn.textContent = "重播"; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function play(from) {
+    cancelAnimationFrame(raf);
+    t = from; last = performance.now(); playing = true;
+    playBtn.textContent = "暂停";
+    render(t);
+    raf = requestAnimationFrame(tick);
+  }
+  playBtn.addEventListener("click", () => {
+    if (playing) { playing = false; cancelAnimationFrame(raf); playBtn.textContent = "播放"; return; }
+    play(t >= HOW_TOTAL - 1 ? 0 : t);
+  });
+  seek.addEventListener("input", () => {
+    playing = false; cancelAnimationFrame(raf); playBtn.textContent = "播放";
+    t = Number(seek.value); render(t);
+  });
+  render(0);
+  play(0); /* 进页面自动慢放一遍，可随时拖动时间轴 */
+})();
+
+/* ---------- 「动画原理」并行时间表：直接用 buildSchedule 的同一份调度数据画甘特图 ---------- */
+(function initTimeline() {
+  const lanesEl = document.getElementById("tlLanes");
+  if (!lanesEl) return;
+  const board = document.getElementById("tlBoard");
+  const { items, totalEnd, we } = buildSchedule(collectScreens().screens);
+  const head = document.getElementById("tlHead"), seek = document.getElementById("tlSeek");
+  const playBtn = document.getElementById("tlPlay"), timeEl = document.getElementById("tlTime");
+  const nowEl = document.getElementById("tlNow"), actEl = document.getElementById("tlAct");
+  document.getElementById("tlTotal").textContent =
+    `${(we / 1000).toFixed(2)}s = clamp(${(totalEnd / 1000).toFixed(2)}s + 0.34s, 2.8s, 4.8s)`;
+  seek.max = String(Math.round(we));
+
+  /* 每个光标一条泳道 */
+  const tracks = AGENTS.map(cfg => {
+    const row = document.createElement("div");
+    row.className = "tl-row";
+    row.innerHTML = `<span class="tl-name" style="color:${cfg.color}">${cfg.name}</span><span class="tl-track"></span>`;
+    lanesEl.appendChild(row);
+    return row.querySelector(".tl-track");
+  });
+  /* 每件事一根条：left = start / we，宽 = (move + drag) / we */
+  const bars = items.map(it => {
+    const b = document.createElement("i");
+    b.className = "tl-bar" + (it.isInner ? " is-inner" : "");
+    b.style.left = (it.start / we * 100) + "%";
+    b.style.width = Math.max(0.6, (it.moveDur + it.dragDur) / we * 100) + "%";
+    b.style.background = AGENTS[it.agentIdx].color;
+    b.textContent = it.role === "线框" ? (it.label || "") : it.role;
+    tracks[it.agentIdx].appendChild(b);
+    return { el: b, it, end: it.start + it.moveDur + it.dragDur };
+  });
+  /* 底部时间刻度 */
+  const rulerRow = document.createElement("div");
+  rulerRow.className = "tl-row";
+  rulerRow.innerHTML = `<span class="tl-name"></span><span class="tl-track"></span>`;
+  lanesEl.appendChild(rulerRow);
+  const ruler = rulerRow.querySelector(".tl-track");
+  for (let ms = 0; ms <= we; ms += 1000) {
+    const tk = document.createElement("span");
+    tk.className = "tl-tick";
+    tk.style.left = (ms / we * 100) + "%";
+    tk.textContent = (ms / 1000).toFixed(0) + "s";
+    ruler.appendChild(tk);
+  }
+
+  function render(t) {
+    const tr = tracks[0].getBoundingClientRect(), br = board.getBoundingClientRect();
+    head.style.left = (tr.left - br.left + tr.width * (t / we)) + "px";
+    const act = [];
+    for (const { el, it, end } of bars) {
+      const on = t >= it.start && t < end;
+      el.classList.toggle("is-active", on);
+      el.classList.toggle("is-past", t >= end);
+      if (on) act.push(`${AGENTS[it.agentIdx].name}·${it.role}${it.label ? " " + it.label : ""}（${t < it.start + it.moveDur ? "移动" : "执行"}）`);
+    }
+    actEl.textContent = act.length ? act.join(" | ") : "空闲 / 收尾（光标飞向角落、veil 淡出）";
+    nowEl.textContent = (t / 1000).toFixed(2) + "s";
+    timeEl.textContent = (t / 1000).toFixed(2) + "s";
+    seek.value = String(Math.round(t));
+  }
+
+  let t = 0, raf = 0, playing = false, last = 0;
+  function tick(now) {
+    if (!playing) return;
+    t = Math.min(we, t + (now - last)); last = now;
+    render(t);
+    if (t >= we) { playing = false; playBtn.textContent = "重播"; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function play(from) {
+    cancelAnimationFrame(raf);
+    t = from; last = performance.now(); playing = true;
+    playBtn.textContent = "暂停";
+    render(t);
+    raf = requestAnimationFrame(tick);
+  }
+  playBtn.addEventListener("click", () => {
+    if (playing) { playing = false; cancelAnimationFrame(raf); playBtn.textContent = "播放"; return; }
+    play(t >= we - 1 ? 0 : t);
+  });
+  seek.addEventListener("input", () => {
+    playing = false; cancelAnimationFrame(raf); playBtn.textContent = "播放";
+    t = Number(seek.value); render(t);
+  });
+  render(0);
+})();
 
 /* ---------- 启动 ---------- */
 document.getElementById("replayBtn").addEventListener("click", () => runSwarmIntro({ force: true }));

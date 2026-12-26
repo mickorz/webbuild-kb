@@ -11,7 +11,8 @@ import { join, dirname, resolve, posix } from 'node:path'
 import { detectEngine } from './detect.mjs'
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-const ASSET_EXT = '(?:json|mjs|js|css|html?|jpeg|jpg|png|webp|gif|svg|ico|mp3|ogg|wav|m4a|glb|gltf|bin|wasm|woff2?|ttf|otf|hdr|ktx2|webm|mp4)'
+// unityweb: Unity WebGL 的 data/framework/wasm 产物后缀（gamepix 这类直链 Unity 构建靠内联 config 引用它）
+const ASSET_EXT = '(?:json|mjs|js|css|html?|jpeg|jpg|png|webp|gif|svg|ico|mp3|ogg|wav|m4a|glb|gltf|bin|wasm|unityweb|woff2?|ttf|otf|hdr|ktx2|webm|mp4)'
 // JS/内联脚本里的相对资源路径（必须带目录或 ./ 或根路径，避免把压缩代码里的 a.b.js 误当资源）
 const REL_ASSET_RE = new RegExp(`(?:\\.\\/[A-Za-z0-9._@~-]+|\\/[A-Za-z0-9._@~-]+|(?:[A-Za-z0-9._@~-]+\\/)+[A-Za-z0-9._@~-]+)\\.${ASSET_EXT}(?![A-Za-z0-9])(?:\\?[^"'\\s<>()]*)?`, 'g')
 
@@ -22,6 +23,8 @@ function extractRefs(text, file) {
     for (const m of text.matchAll(/\b(?:src|href|data-file|poster)\s*=\s*["']([^"']+)["']/gi)) out.add(m[1])
     for (const m of text.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/gi)) out.add(m[1])
     for (const m of text.matchAll(REL_ASSET_RE)) out.add(m[0])
+    // 裸文件名（无目录前缀，如 loading-bg.jpg）：只认带引号的字符串，避开压缩代码里的 a.b.js 标识符
+    for (const m of text.matchAll(/["']([A-Za-z0-9._@~-]+\.(?:json|mjs|js|css|jpe?g|png|webp|gif|svg|ico|mp3|ogg|wav|m4a|glb|gltf|bin|wasm|unityweb|woff2?|ttf|otf|hdr|ktx2|webm|mp4))["']/gi)) out.add(m[1])
   } else if (/\.css$/i.test(file)) {
     for (const m of text.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/gi)) out.add(m[1])
     for (const m of text.matchAll(/@import\s+["']([^"']+)["']/gi)) out.add(m[1])
@@ -32,10 +35,12 @@ function extractRefs(text, file) {
 }
 
 const textExt = f => /\.(html?|css|m?js|json|txt|xml)$/i.test(f)
-const extOf = u => { try { return (new URL(u).pathname.match(/\.[a-z0-9]{1,6}$/i) || [''])[0].toLowerCase() } catch { return '' } }
+// 扩展名最多 12 位：unityweb(8) 这类长后缀之前被 {1,6} 截断，导致整份 Unity 构建被当成“无扩展名”跳过
+const extOf = u => { try { return (new URL(u).pathname.match(/\.[a-z0-9]{1,12}$/i) || [''])[0].toLowerCase() } catch { return '' } }
 
+// CDN 大文件（unityweb 十几 MB 起步）经常超过 25s，超时要能包住整段 body 读取
 async function fetchBuf(url, headers) {
-  const r = await fetch(url, { headers, signal: AbortSignal.timeout(25000), redirect: 'follow' })
+  const r = await fetch(url, { headers, signal: AbortSignal.timeout(120000), redirect: 'follow' })
   if (!r.ok) return { status: r.status, url: r.url }
   const ct = (r.headers.get('content-type') || '').toLowerCase()
   const buf = Buffer.from(await r.arrayBuffer())
@@ -74,13 +79,14 @@ function localRelFor(u, { entry, extraMatch }) {
  * @param {string} [opts.title]          启动壳标题
  * @param {string[]} [opts.extraAssets]  允许一起下载并本地化的外部资源（精确 URL 或 URL 前缀）
  * @param {string[]} [opts.extraHosts]   允许一起下载并本地化的外部域（如 s1.hdslb.com）
+ * @param {string[]} [opts.extraPaths]   入口同域下「代码里扫不出来」的资源相对路径（如 Unity Addressables 的 bundle / StreamingAssets），入口目录为基准
  * @param {string} [opts.referer]        下载时携带的 Referer
  * @param {string} [opts.notes]
  */
 export async function captureStatic(opts) {
   const {
     entryUrl, out, platform = 'standalone', source, title,
-    extraAssets = [], extraHosts = [], notes = '',
+    extraAssets = [], extraHosts = [], extraPaths = [], notes = '',
   } = opts
   if (!entryUrl) throw new Error('captureStatic 需要 entryUrl')
   const OUT = resolve(out)
@@ -106,49 +112,53 @@ export async function captureStatic(opts) {
   log('  saved index.html', first.buf.length + 'B', '←', entryResolved)
 
   // 2) 广度优先：从入口 HTML 出发解析引用并递归下载
-  const queue = [{ file: 'index.html', url: entryResolved, text: html }]
+  const queue = []
   const seen = new Set([entryResolved])
   let downloaded = 0
+  /** 下载单个 URL；fromFile/fromUrl 是引用它的文件（决定裸相对路径的解析基准） */
+  const downloadRef = async (raw, fromFile, fromUrl) => {
+    if (!raw || /^(data:|blob:|javascript:|mailto:|#)/i.test(raw)) return
+    let u
+    try {
+      // JS 里的裸相对路径（非 ./、非 / 开头，如 Vite 资源表里的 `assets/sounds/x.mp3`）
+      // 在浏览器里按文档 URL 解析，而不是按当前 JS 文件 URL；按文件 URL 会拼成 assets/assets/...
+      const baseForRaw = (!/^(?:\.{1,2}\/|\/)/.test(raw) && /\.m?js$/i.test(fromFile)) ? entryBase : fromUrl
+      u = new URL(raw, baseForRaw)
+    } catch { return }
+    u.hash = ''
+    if (seen.has(u.href)) return
+    const ext = extOf(u.href)
+    const allowedExternal = extraMatch(u.href)
+    // 只接受资源类路径，或显式允许的外部资源
+    if (!ext && !allowedExternal) return
+    seen.add(u.href)
+    const rel = localRelFor(u, { entry: entryResolved, extraMatch })
+    if (!rel) { if (ext && !/\.m?js$/i.test(fromFile)) externalRefs.add(u.href); return }
+    if (saved.has(rel)) { urlMap.set(u.href, rel); return }
+    if (saved.size > 2000) { skipped.push(u.href + ' (too many files)'); return }
+    let res
+    try { res = await fetchBuf(u.href, headers) } catch (e) { skipped.push(u.href + ' (' + e.message + ')'); return }
+    if (res.status !== 200) { skipped.push(u.href + ` (HTTP ${res.status})`); return }
+    const ct = res.ct || ''
+    if (looksLikeHtmlForAsset(ct, ext)) { skipped.push(u.href + ' (SPA fallback html)'); return }
+    const dest = join(OUT, rel)
+    mkdirSync(dirname(dest), { recursive: true })
+    writeFileSync(dest, res.buf)
+    saved.set(rel, { bytes: res.buf.length })
+    urlMap.set(u.href, rel)
+    urlMap.set(u.href.split('?')[0], rel)
+    downloaded++
+    log('  saved', rel, res.buf.length + 'B')
+    if (textExt(rel) && res.buf.length < 20 * 1024 * 1024) {
+      queue.push({ file: rel, url: res.url || u.href, text: res.buf.toString('utf8') })
+    }
+  }
+
+  queue.push({ file: 'index.html', url: entryResolved, text: html })
+  for (const p of extraPaths) await downloadRef(p, 'index.html', entryBase)
   while (queue.length) {
     const cur = queue.shift()
-    const refs = extractRefs(cur.text, cur.file)
-    for (const raw of refs) {
-      if (!raw || /^(data:|blob:|javascript:|mailto:|#)/i.test(raw)) continue
-      let u
-      try {
-        // JS 里的裸相对路径（非 ./、非 / 开头，如 Vite 资源表里的 `assets/sounds/x.mp3`）
-        // 在浏览器里按文档 URL 解析，而不是按当前 JS 文件 URL；按文件 URL 会拼成 assets/assets/...
-        const baseForRaw = (!/^(?:\.{1,2}\/|\/)/.test(raw) && /\.m?js$/i.test(cur.file)) ? entryBase : cur.url
-        u = new URL(raw, baseForRaw)
-      } catch { continue }
-      u.hash = ''
-      if (seen.has(u.href)) continue
-      const ext = extOf(u.href)
-      const allowedExternal = extraMatch(u.href)
-      // 只接受资源类路径，或显式允许的外部资源
-      if (!ext && !allowedExternal) continue
-      seen.add(u.href)
-      const rel = localRelFor(u, { entry: entryResolved, extraMatch })
-      if (!rel) { if (ext && !/\.m?js$/i.test(cur.file)) externalRefs.add(u.href); continue }
-      if (saved.has(rel)) { urlMap.set(u.href, rel); continue }
-      if (saved.size > 2000) { skipped.push(u.href + ' (too many files)'); continue }
-      let res
-      try { res = await fetchBuf(u.href, headers) } catch (e) { skipped.push(u.href + ' (' + e.message + ')'); continue }
-      if (res.status !== 200) { skipped.push(u.href + ` (HTTP ${res.status})`); continue }
-      const ct = res.ct || ''
-      if (looksLikeHtmlForAsset(ct, ext)) { skipped.push(u.href + ' (SPA fallback html)'); continue }
-      const dest = join(OUT, rel)
-      mkdirSync(dirname(dest), { recursive: true })
-      writeFileSync(dest, res.buf)
-      saved.set(rel, { bytes: res.buf.length })
-      urlMap.set(u.href, rel)
-      urlMap.set(u.href.split('?')[0], rel)
-      downloaded++
-      log('  saved', rel, res.buf.length + 'B')
-      if (textExt(rel) && res.buf.length < 20 * 1024 * 1024) {
-        queue.push({ file: rel, url: res.url || u.href, text: res.buf.toString('utf8') })
-      }
-    }
+    for (const raw of extractRefs(cur.text, cur.file)) await downloadRef(raw, cur.file, cur.url)
   }
 
   // 3) 改写原文里指向原站/外部的绝对 URL → 本地相对路径；去掉「顶层打开就跳回原站」的防淥用重定向

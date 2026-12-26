@@ -8,6 +8,8 @@
 | bilibili Toy | `bilibili-toy/` | B 静态源码下载 + 登录墙处理 | URL 为 `www.bilibili.com/toy/<slug>/index.html`，本体在独立域 | `bilibili-toy/capture-game.mjs` |
 | pogglo 门户 | `pogglo/` | 从站点归档抽取 | 游戏自托管在 `pogglo.net/play/<slug>/`，已在 `workspace/pogglo/archive-pogglo` 归档里 | `pogglo/extract-from-archive.mjs` |
 | 直链单页游戏 | `standalone/` | B 静态源码下载 | URL 直接就是游戏入口（pages.dev 等） | `standalone/capture-game.mjs` |
+| GamePix 门户 | `gamepix/` | B 静态源码下载 | `play.gamepix.com/<slug>/embed`，本体在 `games.builds.gamepix.com/<gid>/<version>/`（API 解析），Unity + Addressables | `gamepix/capture-game.mjs` |
+| naphop 门户 | `naphop/` | 从站点归档抽取 | 游戏页 `naphop.online/play/<slug>`，Next.js SPA 自带 JS bundle 渲染 canvas/WebGL，资源在 `assets.naphop.online/game-assets/` | `naphop/extract-from-archive.mjs` |
 
 公共层 `common/` 与来源无关：
 

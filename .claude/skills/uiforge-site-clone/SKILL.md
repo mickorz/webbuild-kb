@@ -299,6 +299,8 @@ node ../../.claude/skills/uiforge-site-clone/scripts/capture-shards.mjs \
 
 ## API 覆盖率审计与交互补采
 
+登录站交互补采（ego 模式，不依赖 auth.json）：`uiforge-archive.mjs <url> --out-dir ./archive-ops --ego --steps ./ops-steps.json`，steps 支持 `{wait}` / `{goto}` / `{selector}`(CSS 点击) / `{click}`(按钮文本前缀,可带 `scope:"dialog"`) / `{key}`；补采完 `fast-merge --prefer-new` 合并并重注入种子。经验见 dev-docs/experience/2026-12-23-ego-capture-interactive-steps.md。
+
 自动探索覆盖不到多步导航/中文按钮才能到达的子视图（见 dev-docs/experience/uiforge-explore-misses-interaction-gated-views.md），需要补采 + 审计闭环（设计方案见 dev-docs/design/2026-11-28-api-capture-audit-mvp.md）：
 
 ```bash

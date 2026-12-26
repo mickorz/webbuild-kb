@@ -57,6 +57,8 @@ scripts/
 > **不同游戏来源 = 独立子目录（脚本 + 处理方法 README + 该来源特有 helper）**：分类表见 `scripts/README.md`，每个子目录自己的 `README.md` 写明识别特征、必做处理链、坑。
 
 其它来源目录：`pogglo/`（从 pogglo 站点归档抽取 `play/<slug>/` 成独立离线游戏，见该目录 `README.md`）。
+  `naphop/`（从 naphop 站点归档抽取 `play/<slug>` 成独立离线游戏，整包拷 game-assets + 录制 API，见该目录 `README.md`）。
+  `gamepix/`（从 `play.gamepix.com/<slug>/embed` 采集，API 解析 gid/version → 静态下载 Unity 构建 + Addressables 补采，见该目录 `README.md`）。
 
 | 层 | 放什么 | 判断标准 |
 |----|--------|----------|
@@ -82,6 +84,8 @@ scripts/
 | 直链单页游戏页（静态构建 SPA，如 `xxx.pages.dev`） | **B 静态源码下载** | `scripts/standalone/capture-game.mjs`（`common/standalone.mjs`） |
 | bilibili Toy（`www.bilibili.com/toy/<slug>/index.html`） | **B 静态源码下载**（门户页是登录壳/iframe 壳，**只下游戏本体源码，不抓门户网页**） | `scripts/bilibili-toy/capture-game.mjs` |
 | pogglo 门户（`pogglo.net/play/<slug>/`，游戏自托管） | **从站点归档抽取**（`archive-pogglo/files/pogglo.net/play/<slug>/`） | `scripts/pogglo/extract-from-archive.mjs`（见 `scripts/pogglo/README.md`） |
+| naphop 门户（`naphop.online/play/<slug>`，Next.js SPA 自带 JS bundle 渲染 canvas/WebGL，资源在 `assets.naphop.online/game-assets/`） | **从站点归档抽取**（先补全 game-assets，再抽 `play/<slug>`） | `scripts/naphop/extract-from-archive.mjs`（见 `scripts/naphop/README.md`） |
+| GamePix 门户（`play.gamepix.com/<slug>/embed`） | **B 静态源码下载**（本体地址靠 API 解析，Unity Addressables 需补采 bundle） | `scripts/gamepix/capture-game.mjs`（见 `scripts/gamepix/README.md`） |
 
 模式 B 做的事：拉入口 HTML → 解析标签/ CSS `url()` / JS 里的资源路径 → 递归下载同域静态资源 → 把外链 SDK 下载到 `vendor/<host>/…` 并改写引用（解决「抓完还引用原站」）→ 写 `_local.html / _manifest.json / _capture.json`（`strategy: "static-download"`）。纯 Node fetch，不需要浏览器。
 
