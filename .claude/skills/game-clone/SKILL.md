@@ -59,6 +59,7 @@ scripts/
 其它来源目录：`pogglo/`（从 pogglo 站点归档抽取 `play/<slug>/` 成独立离线游戏，见该目录 `README.md`）。
   `naphop/`（从 naphop 站点归档抽取 `play/<slug>` 成独立离线游戏，整包拷 game-assets + 录制 API，见该目录 `README.md`）。
   `gamepix/`（从 `play.gamepix.com/<slug>/embed` 采集，API 解析 gid/version → 静态下载 Unity 构建 + Addressables 补采，见该目录 `README.md`）。
+  `x282665/`（`x282665.com/games/<slug>/` 自托管静态单页，静态下载 + 剥入口 HTML 的 `#frame-guard` 防嵌脚本，见该目录 `README.md`）。
 
 | 层 | 放什么 | 判断标准 |
 |----|--------|----------|

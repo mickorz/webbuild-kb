@@ -14,7 +14,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 // unityweb: Unity WebGL 的 data/framework/wasm 产物后缀（gamepix 这类直链 Unity 构建靠内联 config 引用它）
 const ASSET_EXT = '(?:json|mjs|js|css|html?|jpeg|jpg|png|webp|gif|svg|ico|mp3|ogg|wav|m4a|glb|gltf|bin|wasm|unityweb|woff2?|ttf|otf|hdr|ktx2|webm|mp4)'
 // JS/内联脚本里的相对资源路径（必须带目录或 ./ 或根路径，避免把压缩代码里的 a.b.js 误当资源）
-const REL_ASSET_RE = new RegExp(`(?:\\.\\/[A-Za-z0-9._@~-]+|\\/[A-Za-z0-9._@~-]+|(?:[A-Za-z0-9._@~-]+\\/)+[A-Za-z0-9._@~-]+)\\.${ASSET_EXT}(?![A-Za-z0-9])(?:\\?[^"'\\s<>()]*)?`, 'g')
+const REL_ASSET_RE = new RegExp(`(?:\\.\\/[A-Za-z0-9._@~-]+|\\/(?:[A-Za-z0-9._@~-]+\\/)+[A-Za-z0-9._@~-]+|\\/[A-Za-z0-9._@~-]+|(?:[A-Za-z0-9._@~-]+\\/)+[A-Za-z0-9._@~-]+)\\.${ASSET_EXT}(?![A-Za-z0-9])(?:\\?[^"'\\s<>()]*)?`, 'g')
 
 /** 按文件类型提取引用：HTML 标签属性 / CSS url() / JS 相对路径 */
 function extractRefs(text, file) {

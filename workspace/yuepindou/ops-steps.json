@@ -1,0 +1,5 @@
+[
+  { "wait": 1500 },
+  { "goto": "https://yuepindou.com/?pattern=cat", "after": 6000 },
+  { "wait": 2000 }
+]

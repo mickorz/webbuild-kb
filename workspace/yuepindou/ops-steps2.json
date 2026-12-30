@@ -1,0 +1,4 @@
+[
+  { "goto": "https://yuepindou.com/?pattern=cat", "after": 4000 },
+  { "click": "导出", "after": 4000 }
+]

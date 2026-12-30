@@ -10,6 +10,7 @@
 | 直链单页游戏 | `standalone/` | B 静态源码下载 | URL 直接就是游戏入口（pages.dev 等） | `standalone/capture-game.mjs` |
 | GamePix 门户 | `gamepix/` | B 静态源码下载 | `play.gamepix.com/<slug>/embed`，本体在 `games.builds.gamepix.com/<gid>/<version>/`（API 解析），Unity + Addressables | `gamepix/capture-game.mjs` |
 | naphop 门户 | `naphop/` | 从站点归档抽取 | 游戏页 `naphop.online/play/<slug>`，Next.js SPA 自带 JS bundle 渲染 canvas/WebGL，资源在 `assets.naphop.online/game-assets/` | `naphop/extract-from-archive.mjs` |
+| x282665 门户式静态单页 | `x282665/` | B 静态源码下载 + 剥防嵌 guard | URL `x282665.com/games/<slug>/`，自托管单页、入口 HTML 顶部有 `#frame-guard` 防嵌脚本 | `x282665/capture-game.mjs` |
 
 公共层 `common/` 与来源无关：
 
