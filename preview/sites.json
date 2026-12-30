@@ -1803,5 +1803,69 @@
     "note": "",
     "category": "未分类",
     "ready": true
+  },
+  {
+    "name": "game-peel-the-goguma",
+    "title": "peel-the-goguma（standalone · 未知（Canvas/WebGL） · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "standalone",
+      "未知（Canvas/WebGL）"
+    ],
+    "category": "小游戏",
+    "clone": "8 文件 · 0.5 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/standalone/peel-the-goguma · 采集策略 static-download",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/standalone/peel-the-goguma",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
+  },
+  {
+    "name": "xiaobeiai",
+    "title": "xiaobeiai",
+    "entry": "/",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "80 条目 · 5 API 端点",
+    "origin": "https://xiaobeiai.shop",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
+    "ready": true
+  },
+  {
+    "name": "projecth-vault",
+    "title": "projecth-vault",
+    "entry": "/catalog.html",
+    "tech": [
+      "（未登记）"
+    ],
+    "clone": "7 条目 · 0 API 端点",
+    "origin": "https://22-projecth-vault.deed.page",
+    "replay": "serve.mjs 就绪",
+    "note": "",
+    "category": "未分类",
+    "ready": true
+  },
+  {
+    "name": "game-project-h",
+    "title": "project-h（itch · Unity WebGL · 离线小游戏）",
+    "entry": "/",
+    "tech": [
+      "H5 游戏",
+      "itch",
+      "Unity WebGL"
+    ],
+    "category": "小游戏",
+    "clone": "8 文件 · 132.6 MB",
+    "replay": "serve-game.mjs（portless）",
+    "note": "来源目录 workspace/game-clone/itch/project-h · 采集策略 unity",
+    "ready": true,
+    "marker": "本地离线版",
+    "serveDir": "workspace/game-clone/itch/project-h",
+    "serveCmd": "node ../../../../.claude/skills/game-clone/scripts/common/serve-game.mjs --dir . --no-open"
   }
 ]

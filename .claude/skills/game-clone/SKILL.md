@@ -60,6 +60,7 @@ scripts/
   `naphop/`（从 naphop 站点归档抽取 `play/<slug>` 成独立离线游戏，整包拷 game-assets + 录制 API，见该目录 `README.md`）。
   `gamepix/`（从 `play.gamepix.com/<slug>/embed` 采集，API 解析 gid/version → 静态下载 Unity 构建 + Addressables 补采，见该目录 `README.md`）。
   `x282665/`（`x282665.com/games/<slug>/` 自托管静态单页，静态下载 + 剥入口 HTML 的 `#frame-guard` 防嵌脚本，见该目录 `README.md`）。
+  `itch/`（itch.io 直链 H5：`html-classic.itch.zone/html/<id>/index.html`，顶层页录制 + 剥 `static.itch.io/htmlgame.js` 反热链脚本，见该目录 `README.md`）。
 
 | 层 | 放什么 | 判断标准 |
 |----|--------|----------|
@@ -83,6 +84,7 @@ scripts/
 |---|---|---|
 | 门户页 + 游戏在独立 CDN 域 iframe，资源按需懒加载（crazygames 的 Godot/Unity/Three 游戏） | **A 网络录制** | `scripts/crazygames/capture-game.mjs`（`capture-core.mjs` + engines） |
 | 直链单页游戏页（静态构建 SPA，如 `xxx.pages.dev`） | **B 静态源码下载** | `scripts/standalone/capture-game.mjs`（`common/standalone.mjs`） |
+| itch.io 直链 H5（`html-classic.itch.zone/html/<id>/index.html`） | **A 直链顶层页录制** | `scripts/itch/capture-game.mjs` |
 | bilibili Toy（`www.bilibili.com/toy/<slug>/index.html`） | **B 静态源码下载**（门户页是登录壳/iframe 壳，**只下游戏本体源码，不抓门户网页**） | `scripts/bilibili-toy/capture-game.mjs` |
 | pogglo 门户（`pogglo.net/play/<slug>/`，游戏自托管） | **从站点归档抽取**（`archive-pogglo/files/pogglo.net/play/<slug>/`） | `scripts/pogglo/extract-from-archive.mjs`（见 `scripts/pogglo/README.md`） |
 | naphop 门户（`naphop.online/play/<slug>`，Next.js SPA 自带 JS bundle 渲染 canvas/WebGL，资源在 `assets.naphop.online/game-assets/`） | **从站点归档抽取**（先补全 game-assets，再抽 `play/<slug>`） | `scripts/naphop/extract-from-archive.mjs`（见 `scripts/naphop/README.md`） |

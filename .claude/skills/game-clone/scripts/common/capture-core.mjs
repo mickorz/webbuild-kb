@@ -228,6 +228,15 @@ export async function captureGame(opts) {
     await page.waitForTimeout(500)
   }
   if (!frame) {
+    // 直链游戏页（如 itch.io 的 html-classic.itch.zone/html/<id>/index.html）：
+    // 顶层文档本身就是游戏，没有 iframe 可找，直接用它
+    const main = page.mainFrame()
+    if (hosts.some(h => main.url().includes(h))) {
+      frame = main
+      log('游戏直接跑在顶层页面（无 iframe）:', main.url().slice(0, 110))
+    }
+  }
+  if (!frame) {
     // 宁可直接失败，也不把广告 iframe 当游戏写进归档（会产生「有 index.html 但内容是广告」的假产物）
     console.error('没找到游戏 iframe（域名: ' + hosts.join(', ') + '）——已尝试点击门户页 Play')
     await browser.close()

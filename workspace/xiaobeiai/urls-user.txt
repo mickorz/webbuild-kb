@@ -1,0 +1,5 @@
+https://xiaobeiai.shop/user/dashboard/index
+https://xiaobeiai.shop/user/personal/purchaseRecord
+https://xiaobeiai.shop/user/recharge/index
+https://xiaobeiai.shop/user/security/personal
+https://xiaobeiai.shop/user/index/query
